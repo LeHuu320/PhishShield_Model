@@ -1,0 +1,24 @@
+{
+  "input_file": "PhiUSIIL_Extended_WHOIS_DNS.csv",
+  "dataset_sha256": "65c96e00d8587f4a53dbf400d8fe3a74c3be507c07974d60f7198b02c0223353",
+  "rows": 235795,
+  "unique_domain_groups": 220086,
+  "label_mapping": {
+    "0": "Phishing",
+    "1": "Legitimate"
+  },
+  "random_state": 42,
+  "split_method": "Nested StratifiedGroupKFold by normalized Domain",
+  "split_rows": {
+    "train": 141477,
+    "validation": 47159,
+    "test": 47159
+  },
+  "domain_overlap": 0,
+  "excluded_features": [
+    "URLSimilarityIndex",
+    "TLDLegitimateProb",
+    "URLCharProb"
+  ],
+  "max_validation_fpr": 0.01
+}
