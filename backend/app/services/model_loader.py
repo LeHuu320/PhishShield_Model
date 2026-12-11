@@ -1,105 +1,41 @@
-
+"""Load the validated V2 main and backup model bundles."""
 from functools import lru_cache
 from pathlib import Path
-
 import joblib
 
-
-# Xác định đường dẫn đến file mô hình
-MODEL_PATH = (
-    Path(__file__).resolve().parents[2]
-    / "models"
-    / "selected_model_xgboost.joblib"
-)
-
-# Số lượng đặc trưng đầu vào của mô hình
+ROOT = Path(__file__).resolve().parents[3]
+MODEL_DIR = ROOT / "PhishShield_Week4_Model_Training_V2_Results"
+MAIN_MODEL_PATH = MODEL_DIR / "phishshield_main_model_v2.joblib"
+BACKUP_MODEL_PATH = MODEL_DIR / "phishshield_backup_model_v2.joblib"
+EXPECTED_LABEL_MAPPING = {0: "Phishing", 1: "Legitimate"}
 EXPECTED_FEATURE_COUNT = 66
 
-# Ánh xạ nhãn phân loại
-EXPECTED_LABEL_MAPPING = {
-    0: "Phishing",
-    1: "Legitimate"
-}
-
-# Các thành phần bắt buộc trong file mô hình
-REQUIRED_KEYS = {
-    "pipeline",
-    "feature_columns",
-    "label_mapping",
-    "model_name",
-    "configuration"
-}
-
+def _load_and_validate(path: Path, role: str) -> dict:
+    if not path.is_file():
+        raise FileNotFoundError(f"Không tìm thấy artifact {role}: {path}")
+    bundle = joblib.load(path)
+    required = {"pipeline", "feature_columns", "label_mapping", "model_name", "configuration", "threshold"}
+    if not isinstance(bundle, dict) or required - set(bundle):
+        raise ValueError(f"Artifact {role} không đúng schema: thiếu {sorted(required - set(bundle or {}))}")
+    columns = bundle["feature_columns"]
+    if len(columns) != EXPECTED_FEATURE_COUNT or len(set(columns)) != EXPECTED_FEATURE_COUNT:
+        raise ValueError(f"Artifact {role} phải có đúng 66 đặc trưng duy nhất.")
+    if bundle["label_mapping"] != EXPECTED_LABEL_MAPPING:
+        raise ValueError(f"Ánh xạ nhãn của {role} không hợp lệ.")
+    pipeline = bundle["pipeline"]
+    if not hasattr(pipeline, "predict_proba") or not {"imputer", "model"}.issubset(pipeline.named_steps):
+        raise ValueError(f"Pipeline {role} không hợp lệ.")
+    if list(pipeline.named_steps["model"].classes_) != [0, 1]:
+        raise ValueError(f"Thứ tự lớp của {role} phải là [0, 1].")
+    if not 0.0 <= float(bundle["threshold"]) <= 1.0:
+        raise ValueError(f"Threshold của {role} nằm ngoài [0, 1].")
+    return bundle
 
 @lru_cache(maxsize=1)
-def load_model_bundle():
-    """
-    Nạp mô hình XGBoost và kiểm tra cấu trúc dữ liệu.
-    Chỉ nạp một lần trong mỗi tiến trình Backend.
-    """
+def load_model_bundle() -> dict:
+    """Giữ tương thích tên hàm cũ; trả về bundle V2 chính."""
+    return _load_and_validate(MAIN_MODEL_PATH, "main")
 
-    # Kiểm tra file mô hình có tồn tại hay không
-    if not MODEL_PATH.is_file():
-        raise FileNotFoundError(
-            f"Không tìm thấy file mô hình: {MODEL_PATH}"
-        )
-
-    # Nạp mô hình đã huấn luyện
-    # Chỉ sử dụng file mô hình đáng tin cậy do dự án tạo ra.
-    bundle = joblib.load(MODEL_PATH)
-
-    # Kiểm tra cấu trúc file
-    if not isinstance(bundle, dict):
-        raise TypeError("File mô hình không đúng định dạng.")
-
-    missing_keys = REQUIRED_KEYS - set(bundle.keys())
-
-    if missing_keys:
-        raise ValueError(
-            f"File mô hình thiếu các thành phần: {missing_keys}"
-        )
-
-    # Kiểm tra danh sách đặc trưng
-    feature_columns = bundle["feature_columns"]
-
-    if len(feature_columns) != EXPECTED_FEATURE_COUNT:
-        raise ValueError(
-            f"Mô hình yêu cầu {EXPECTED_FEATURE_COUNT} đặc trưng, "
-            f"nhưng nhận được {len(feature_columns)}."
-        )
-
-    if len(set(feature_columns)) != EXPECTED_FEATURE_COUNT:
-        raise ValueError("Danh sách đặc trưng có tên bị trùng.")
-
-    # Kiểm tra ánh xạ nhãn
-    if bundle["label_mapping"] != EXPECTED_LABEL_MAPPING:
-        raise ValueError("Ánh xạ nhãn không khớp với cấu hình dự án.")
-
-    # Kiểm tra Pipeline
-    pipeline = bundle["pipeline"]
-
-    if not hasattr(pipeline, "predict"):
-        raise TypeError("Pipeline không có phương thức predict.")
-
-    if not hasattr(pipeline, "predict_proba"):
-        raise TypeError("Pipeline không có phương thức predict_proba.")
-
-    if getattr(pipeline, "n_features_in_", None) != EXPECTED_FEATURE_COUNT:
-        raise ValueError("Số lượng đặc trưng của Pipeline không hợp lệ.")
-
-    # Kiểm tra các bước bên trong Pipeline
-    if not {"imputer", "model"}.issubset(pipeline.named_steps.keys()):
-        raise ValueError("Pipeline thiếu bước imputer hoặc model.")
-
-    # Kiểm tra thứ tự lớp phân loại
-    classes = pipeline.named_steps["model"].classes_
-
-    if list(classes) != [0, 1]:
-        raise ValueError("Thứ tự lớp phân loại không đúng.")
-
-    print("Đã nạp mô hình thành công.")
-    print(f"Tên mô hình: {bundle['model_name']}")
-    print(f"Cấu hình: {bundle['configuration']}")
-    print(f"Số lượng đặc trưng: {len(feature_columns)}")
-
-    return bundle
+@lru_cache(maxsize=1)
+def load_backup_model_bundle() -> dict:
+    return _load_and_validate(BACKUP_MODEL_PATH, "backup")

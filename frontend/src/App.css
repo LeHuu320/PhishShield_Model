@@ -655,3 +655,19 @@
   margin-top: 10px;
   line-height: 1.5;
 }
+
+/* Explainable AI / TreeSHAP */
+.explanation-section { margin-top: 1.5rem; padding: 1.1rem; border: 1px solid #dbe4ef; border-radius: 14px; background: rgba(248,250,252,.8); text-align: left; }
+.explanation-section h3 { margin: 0 0 .45rem; color: #172554; font-size: 1.05rem; }
+.explanation-note { margin: 0 0 .8rem; color: #64748b; font-size: .85rem; line-height: 1.5; }
+.explanation-list { list-style: none; margin: 0; padding: 0; }
+.explanation-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: .7rem 0; border-top: 1px solid #e2e8f0; }
+.explanation-item > div { display: grid; gap: .2rem; }
+.explanation-item strong { font-size: .92rem; }
+.explanation-item > span { font-size: .82rem; text-align: right; }
+.explanation-value { color: #64748b; font-size: .8rem; }
+.shap-phishing { color: #dc2626 !important; font-weight: 800; }
+.shap-legitimate { color: #15803d !important; font-weight: 700; }
+.xai-warning, .review-note { margin-top: .9rem; padding: .8rem 1rem; border-radius: 10px; background: #fff7ed; color: #9a3412; font-size: .88rem; line-height: 1.5; text-align: left; }
+.review-danger { background: #fef2f2; color: #b91c1c; font-weight: 600; }
+@media (max-width: 600px) { .explanation-item { flex-direction: column; gap: .35rem; } .explanation-item > span { text-align: left; } }

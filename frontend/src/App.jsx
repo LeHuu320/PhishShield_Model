@@ -210,6 +210,48 @@ function App() {
                   {getRiskInfo(result.risk_level).description}
                 </p>
 
+                {result.model_disagreement && (
+                  <div className="xai-warning" role="alert">
+                    Hai mô hình chính và dự phòng đưa ra kết luận khác nhau. Hãy xem đây là trường hợp cần kiểm tra thủ công; hệ thống không tự động ghi đè kết quả mô hình chính.
+                  </div>
+                )}
+
+                {result.explanation?.length > 0 && (
+                  <section className="explanation-section" aria-label="Giải thích quyết định AI">
+                    <h3>Vì sao AI đưa ra kết luận này?</h3>
+                    <p className="explanation-note">
+                      Các yếu tố dưới đây được xếp theo mức đóng góp vào quyết định của mô hình (TreeSHAP), không phải bằng chứng chắc chắn hay quan hệ nhân quả.
+                    </p>
+                    <ul className="explanation-list">
+                      {result.explanation.map((item) => (
+                        <li key={item.feature} className="explanation-item">
+                          <div>
+                            <strong className={item.direction === 'phishing' ? 'shap-phishing' : item.direction === 'legitimate' ? 'shap-legitimate' : ''}>
+                              {item.display_name}
+                            </strong>
+                            <span className="explanation-value">Giá trị: {Number(item.value).toLocaleString('vi-VN', { maximumFractionDigits: 3 })}</span>
+                          </div>
+                          <span className={item.direction === 'phishing' ? 'shap-phishing' : 'shap-legitimate'}>
+                            {item.direction === 'phishing' ? 'Tăng xu hướng Phishing' : item.direction === 'legitimate' ? 'Tăng xu hướng hợp lệ' : 'Trung tính'}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+
+                {result.needs_manual_review && (
+                  <p className="review-note">
+                    Khuyến nghị: xác minh tên miền, nhà cung cấp và đường dẫn bằng kênh chính thức trước khi nhập thông tin nhạy cảm.
+                  </p>
+                )}
+
+                {result.prediction === 0 && (
+                  <p className="review-note review-danger">
+                    Không đăng nhập, không tải tệp và không cung cấp mật khẩu, mã OTP hoặc thông tin thanh toán trên website này.
+                  </p>
+                )}
+
                 <div className="probability-list">
                   <div className="probability-item">
                     <div className="probability-heading">
