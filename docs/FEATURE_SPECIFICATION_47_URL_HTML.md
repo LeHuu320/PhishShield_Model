@@ -24,7 +24,7 @@
 
 | # | Tên cột | Định nghĩa / công thức đang dùng trong Backend | Trạng thái | Việc cần xác minh |
 |---:|---|---|---|---|
-| 1 | URLLength | `max(len(raw_url)-1, 1)`; raw URL được strip, chưa thêm scheme nếu thiếu. | Tái tạo/heuristic | Xác định dataset đếm URL trước/sau chuẩn hóa, có scheme/www hay không, và vì sao trừ 1. |
+| 1 | URLLength | `max(len(raw_url)-1, 1)`; raw URL được strip, chưa thêm scheme nếu thiếu. | Sai khác trong spot-check | Trên 200 dòng đầu, công thức khớp 181/200 (90.5%). Không được khẳng định công thức này khớp CSV; cần xác định các trường hợp lệch theo scheme, slash cuối và dạng URL. |
 | 2 | DomainLength | Số ký tự của hostname đã lowercase và bỏ dấu chấm cuối. | Đối chiếu cấu trúc cao | So với cột DomainLength trên các URL mẫu; xác định IDN dùng Unicode hay punycode. |
 | 3 | IsDomainIP | 1 nếu phát hiện token IPv4 hợp lệ trong hostname; ngược lại 0. | Đối chiếu cấu trúc cao | Xác minh dataset có tính IPv6, IP dạng integer/hex hoặc chỉ IPv4. |
 | 4 | CharContinuationRate | Backend hiện trả `None`; CSV có giá trị số (ví dụ 1.0, 0.8666667, 0.625). Paper mô tả lấy độ dài các chuỗi alphabet/digit/special-character dài nhất rồi chia cho tổng độ dài URL, nhưng phần mô tả truy xuất được chưa đủ chi tiết để tái tạo chính xác. | Sai lệch parity P0 | Không được giữ cách trả `None`. Cần xác minh cách tách chuỗi, xử lý scheme, dấu phân cách, Unicode và mẫu số bằng mã nguồn/fixtures gốc; không tự đặt công thức. |
@@ -33,15 +33,15 @@
 | 7 | HasObfuscation | 1 nếu URL chứa ít nhất một token percent-encoded `%XX`. | Tái tạo/heuristic | Xác minh có bao gồm @, //, IP, hex, Unicode hay chỉ percent encoding. |
 | 8 | NoOfObfuscatedChar | 3 × số token `%XX`. | Tái tạo/heuristic | Xác minh dataset đếm 3 ký tự biểu diễn hay số byte/chuỗi đã decode. |
 | 9 | ObfuscationRatio | `NoOfObfuscatedChar / URLLength`, làm tròn 3 chữ số. | Tái tạo/heuristic | Xác minh mẫu số và độ chính xác làm tròn. |
-| 10 | NoOfLettersInURL | Đếm ký tự alphabetic trong URL sau khi bỏ scheme và tiền tố www. | Tái tạo/heuristic | Xác minh phạm vi chuỗi, Unicode, hostname/path/query và www. |
-| 11 | LetterRatioInURL | Số chữ cái / URLLength, làm tròn 3 chữ số. | Tái tạo/heuristic | Xác minh mẫu số có cùng phép chuẩn hóa với NoOfLettersInURL. |
+| 10 | NoOfLettersInURL | Đếm ký tự alphabetic trong URL sau khi bỏ scheme và tiền tố www. | Sai khác lớn trong spot-check | Trên 200 dòng đầu, khớp 34/200 (17%). Ví dụ southbankmosaics.com: Dataset=18, công thức hiện tại=19. Phải xác minh chính xác phần domain/TLD/path được giữ lại. |
+| 11 | LetterRatioInURL | Số chữ cái / URLLength, làm tròn 3 chữ số. | Sai khác lớn trong spot-check | Trên 200 dòng đầu, khớp 15/200 (7.5%). Cần xác minh đồng thời tử số, mẫu số và quy tắc làm tròn. |
 | 12 | NoOfDegitsInURL | Đếm ký tự số trong toàn bộ raw URL. | Đối chiếu cấu trúc cao | Kiểm tra raw URL hay chuỗi bỏ scheme/www; tên cột dataset giữ nguyên lỗi chính tả “Degits”. |
 | 13 | DegitRatioInURL | Số chữ số / URLLength, làm tròn 3 chữ số. | Tái tạo/heuristic | Xác minh mẫu số và cách chuẩn hóa. |
 | 14 | NoOfEqualsInURL | `raw_url.count('=')`. | Đối chiếu cấu trúc cao | Kiểm tra raw URL có được canonicalize trước khi đếm. |
 | 15 | NoOfQMarkInURL | `raw_url.count('?')`. | Đối chiếu cấu trúc cao | Kiểm tra raw URL có được canonicalize trước khi đếm. |
-| 16 | NoOfAmpersandInURL | `raw_url.count('&')`. | Tái tạo/heuristic | Kiểm tra entity encoding và phạm vi URL được đếm. |
-| 17 | NoOfOtherSpecialCharsInURL | Đếm ký tự không phải chữ/số, loại trừ `=`, `?`, `&`, trên URL đã bỏ scheme và www. | Tái tạo/heuristic | Xác minh chính xác tập ký tự đặc biệt và phạm vi chuỗi. |
-| 18 | SpacialCharRatioInURL | Số ký tự đặc biệt ở #17 / URLLength, làm tròn 3 chữ số. | Tái tạo/heuristic | Xác minh tên cột chính tả “Spacial” và mẫu số gốc. |
+| 16 | NoOfAmpersandInURL | `raw_url.count('&')`. | Có sai khác trong spot-check | Trên 200 dòng đầu, khớp 197/200 (98.5%); có URL chứa dấu & nhưng CSV ghi 0. Cần kiểm tra quy tắc trích xuất gốc và cách canonicalize query. |
+| 17 | NoOfOtherSpecialCharsInURL | Đếm ký tự không phải chữ/số, loại trừ `=`, `?`, `&`, trên URL đã bỏ scheme và www. | Sai khác trong spot-check | Trên 200 dòng đầu, khớp 182/200 (91%). Ví dụ URL có dấu gạch nối và slash cuối cho thấy số đếm Backend cao hơn Dataset; cần xác định nhóm ký tự được tính. |
+| 18 | SpacialCharRatioInURL | Số ký tự đặc biệt ở #17 / URLLength, làm tròn 3 chữ số. | Sai khác trong spot-check | Trên 200 dòng đầu, khớp 164/200 (82%). Cần giải quyết parity của NoOfOtherSpecialCharsInURL và URLLength trước. |
 | 19 | IsHTTPS | 1 nếu parsed scheme là https, ngược lại 0. | Đối chiếu cấu trúc cao | URL thiếu scheme đang được giả định http; cần xác nhận cách dataset xử lý URL thiếu scheme. |
 
 ### Quy tắc chuẩn hóa URL đang có
@@ -155,3 +155,31 @@ Bank, Pay, Crypto và HasSocialNet là tín hiệu ngữ cảnh, không phải d
 - DomainTitleMatchScore: trong phần bài báo truy xuất được chưa tìm thấy algorithm tương ứng đủ chi tiết; giữ trạng thái heuristic cho đến khi có nguồn/implementation xác nhận.
 
 Nguồn tham khảo: Prasad & Chandra, “PhiUSIIL: A diverse security profile empowered phishing URL detection framework based on similarity index and incremental learning”, Computers & Security 136 (2024), 103545. Bản nội dung truy xuất: https://www.scribd.com/document/1046276748/PhiUSIIL-ResearchPaper. Metadata dataset chính thức: https://archive.ics.uci.edu/dataset/967/phiusiil%2Bphishing%2Burl%2Bwebsite.
+
+
+## 10. Kết quả spot-check thực nghiệm 200 dòng đầu CSV
+
+Đã so sánh công thức URL hiện tại trong Backend với 200 dòng đầu tiên (sau header) của PhiUSIIL_Extended_WHOIS_DNS.csv. Đây là spot-check tuần tự, chưa phải mẫu ngẫu nhiên/đại diện toàn bộ Dataset. Kết quả exact match:
+
+| Feature | Exact match | Tỷ lệ |
+|---|---:|---:|
+| DomainLength | 200/200 | 100% |
+| IsDomainIP | 200/200 | 100% |
+| TLDLength | 200/200 | 100% |
+| NoOfSubDomain | 200/200 | 100% |
+| HasObfuscation | 200/200 | 100% |
+| NoOfObfuscatedChar | 200/200 | 100% |
+| NoOfDegitsInURL | 200/200 | 100% |
+| NoOfEqualsInURL | 200/200 | 100% |
+| NoOfQMarkInURL | 200/200 | 100% |
+| IsHTTPS | 200/200 | 100% |
+| URLLength | 181/200 | 90.5% |
+| ObfuscationRatio | 199/200 | 99.5% |
+| NoOfAmpersandInURL | 197/200 | 98.5% |
+| DegitRatioInURL | 188/200 | 94.0% |
+| NoOfOtherSpecialCharsInURL | 182/200 | 91.0% |
+| SpacialCharRatioInURL | 164/200 | 82.0% |
+| NoOfLettersInURL | 34/200 | 17.0% |
+| LetterRatioInURL | 15/200 | 7.5% |
+
+CharContinuationRate chưa được so sánh vì Backend chưa có công thức. Tỷ lệ trên được tính bằng cách chạy lại các phép đếm/công thức hiện tại trên chuỗi URL và đối chiếu giá trị CSV; các trường hợp sai khác cần được phân tích theo từng loại URL trước khi sửa. Không ngoại suy các tỷ lệ này ra toàn bộ 235.795 dòng.
