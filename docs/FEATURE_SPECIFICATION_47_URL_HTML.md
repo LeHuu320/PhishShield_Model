@@ -9,7 +9,7 @@
 - Notebook V2 khai báo đúng 19 URL/Domain, 28 HTML/DOM và 19 RDAP/DNS; tổng 66 tên cột duy nhất.
 - Backend hiện cũng khai báo đúng 19 + 28 tên cột và thứ tự riêng cho hai nhóm.
 - Tuy nhiên, **đúng tên và thứ tự cột không chứng minh cùng định nghĩa/công thức**. Các extractor ghi rõ nhiều công thức là heuristic/tái tạo.
-- `CharContinuationRate` hiện trả `None`; pipeline median-impute. Điều này chỉ an toàn khi imputer được fit trên đúng tập huấn luyện và luôn giữ nguyên.
+- **Đính chính sau khi đọc trực tiếp CSV:** `CharContinuationRate` có giá trị thực trong Dataset (ví dụ 1.0, 0.8666667, 0.625); Backend hiện trả `None`, nên đây là sai lệch parity rõ ràng, không phải cột vốn thiếu trong dữ liệu. Vì V2 huấn luyện với cột này, inference đang làm mất tín hiệu đã học khi luôn truyền `None`.
 - Các thuộc tính HTML/DOM phụ thuộc việc tải trang. Khi fetch lỗi, extractor trả `None` cho cả 28 trường; không được diễn giải như các giá trị 0 hoặc bằng chứng phishing.
 - `NoOfExternalRef` là số lượng liên kết ngoài được đếm theo quy tắc hiện tại, không phải một chỉ báo độc lập đủ để kết luận phishing.
 
@@ -17,7 +17,7 @@
 
 - **Đối chiếu cấu trúc cao**: phép đo đơn giản, xác định trực tiếp từ URL/HTML hoặc cờ giao thức; vẫn cần xác nhận cách chuẩn hóa đúng với dataset.
 - **Tái tạo/heuristic**: định nghĩa do implementation hiện tại đặt ra; chưa có bằng chứng nó giống cách sinh cột trong PhiUSIIL.
-- **Chưa tái tạo**: chưa có công thức tương thích; đang để thiếu và cần xem xét cơ chế missingness.
+- **Chưa tái tạo**: chưa có công thức tương thích. Riêng `CharContinuationRate`, Dataset có giá trị nhưng Backend chưa tái tạo được, cần khôi phục công thức hoặc thiết kế lại và huấn luyện lại.
 - Không có thuộc tính nào trong tài liệu này được gắn nhãn “công thức gốc đã xác minh” chỉ dựa trên source code hiện tại.
 
 ## 3. 19 thuộc tính URL/Domain
@@ -27,7 +27,7 @@
 | 1 | URLLength | `max(len(raw_url)-1, 1)`; raw URL được strip, chưa thêm scheme nếu thiếu. | Tái tạo/heuristic | Xác định dataset đếm URL trước/sau chuẩn hóa, có scheme/www hay không, và vì sao trừ 1. |
 | 2 | DomainLength | Số ký tự của hostname đã lowercase và bỏ dấu chấm cuối. | Đối chiếu cấu trúc cao | So với cột DomainLength trên các URL mẫu; xác định IDN dùng Unicode hay punycode. |
 | 3 | IsDomainIP | 1 nếu phát hiện token IPv4 hợp lệ trong hostname; ngược lại 0. | Đối chiếu cấu trúc cao | Xác minh dataset có tính IPv6, IP dạng integer/hex hoặc chỉ IPv4. |
-| 4 | CharContinuationRate | Trả `None`; pipeline median-impute. | Chưa tái tạo | Cần định nghĩa gốc; không tự thay bằng 0. Kiểm tra tỷ lệ missing trong CSV và median train. |
+| 4 | CharContinuationRate | Backend hiện trả `None`; CSV có giá trị số (ví dụ 1.0, 0.8666667, 0.625). | Sai lệch parity P0 | Không được giữ cách trả `None` như hiện tại. Cần lấy định nghĩa từ paper/implementation gốc hoặc tái tạo và đối chiếu nhiều dòng; không tự đặt công thức. |
 | 5 | TLDLength | Độ dài nhãn cuối cùng của hostname, ví dụ `com`. | Đối chiếu cấu trúc cao | Kiểm tra TLD nhiều nhãn như `co.uk`: dataset lấy độ dài `uk`, `co.uk` hay suffix PSL. |
 | 6 | NoOfSubDomain | `max(hostname.count('.') - 1, 0)`. | Đối chiếu cấu trúc cao | Kiểm tra cách xử lý domain gốc, www, public suffix và subdomain sâu. |
 | 7 | HasObfuscation | 1 nếu URL chứa ít nhất một token percent-encoded `%XX`. | Tái tạo/heuristic | Xác minh có bao gồm @, //, IP, hex, Unicode hay chỉ percent encoding. |
@@ -87,6 +87,16 @@
 
 ## 5. Rủi ro ưu tiên cần xử lý
 
+### P0 – CharContinuationRate không được trích xuất ở Backend
+
+Đối chiếu các dòng CSV thật cho thấy thuộc tính này có giá trị khác nhau, ví dụ `https://www.southbankmosaics.com` có 1.0, `https://www.voicefmradio.co.uk` có 0.8666667 và `https://www.ooty.ind.in` có 0.625. Trong khi đó `url_feature_extractor.py` trả `None` cho mọi URL. Đây là khác biệt trực tiếp giữa feature distribution lúc train và inference. Không được kết luận rằng median imputation giải quyết được vấn đề: nó chỉ thay missing bằng median học từ train, không tái tạo thông tin của feature. Cần xác định công thức gốc trước khi sửa.
+
+### P0 – CSV có dữ liệu, không đồng nghĩa Backend tái tạo được dữ liệu
+
+Đã kiểm tra trực tiếp header và các dòng mẫu của `PhiUSIIL_Extended_WHOIS_DNS.csv`. Các URL mẫu xác nhận `URLLength` có vẻ khớp `len(URL)-1` (ví dụ URL dài 32 ký tự có URLLength=31; URL dài 30 có URLLength=29), `NoOfLettersInURL` khớp cách đếm chữ cái sau khi bỏ scheme và `www.` ở một số mẫu, và `TLDLength`/`NoOfSubDomain` khớp quy tắc đơn giản trên các ví dụ đã xem. Đây mới là kiểm tra mẫu nhỏ, không phải xác nhận toàn bộ 235.795 dòng.
+
+CSV extended chứa cả dữ liệu URL, Domain, TLD, Title, label và các trường mở rộng WHOIS/DNS; không chứa HTML snapshot gốc để tái tạo chính xác 28 thuộc tính HTML/DOM. Vì vậy, parity của các thuộc tính HTML/DOM chưa thể chứng minh bằng cách tải lại trang hiện tại; cần snapshot gốc hoặc quy trình thu thập tương đương thời điểm tạo Dataset.
+
 ### P0 – NoOfExternalRef / NoOfSelfRef
 
 Backend hiện phân loại site dựa trên hostname so khớp exact hoặc suffix. Logic này có thể không đồng nhất với ranh giới registered domain (eTLD+1). Ví dụ subdomain của cùng một website có thể bị đếm thành external hoặc ngược lại tùy chiều so sánh. Phải chuẩn hóa theo Public Suffix List nếu đó là định nghĩa được dataset sử dụng.
@@ -111,7 +121,7 @@ Bank, Pay, Crypto và HasSocialNet là tín hiệu ngữ cảnh, không phải d
 
 ## 6. Kế hoạch kiểm chứng parity (không dùng Test để chỉnh công thức)
 
-1. Chọn một tập con có URL gốc và 47 feature columns từ CSV, phân tầng theo label và loại website.
+1. Chọn một tập con có URL gốc và 47 feature columns từ CSV, phân tầng theo label và loại website. Ưu tiên xử lý `CharContinuationRate` trước vì Backend hiện đang bỏ mất giá trị Dataset có sẵn.
 2. Chạy extractor đúng snapshot/HTML có thể tái tạo (nếu dataset có lưu HTML hoặc nguồn thu thập ban đầu).
 3. So sánh từng cột: exact match rate cho số nguyên/boolean; MAE, median absolute error và phân phối cho số thực.
 4. Với feature không thể tái tạo vì thiếu HTML snapshot hoặc thời điểm thu thập, đánh dấu “không thể xác minh từ CSV hiện có”; không suy diễn công thức gốc từ tên cột.
