@@ -1,0 +1,95 @@
+{
+  "input_file": "PhiUSIIL_Extended_WHOIS_DNS.csv",
+  "dataset_sha256": "65c96e00d8587f4a53dbf400d8fe3a74c3be507c07974d60f7198b02c0223353",
+  "rows": 235795,
+  "unique_domain_groups": 220086,
+  "label_mapping": {
+    "0": "Phishing",
+    "1": "Legitimate"
+  },
+  "random_state": 42,
+  "split_method": "Nested StratifiedGroupKFold by normalized Domain",
+  "split_rows": {
+    "train": 141477,
+    "validation": 47159,
+    "test": 47159
+  },
+  "domain_overlap": 0,
+  "excluded_features": [
+    "URLSimilarityIndex",
+    "TLDLegitimateProb",
+    "URLCharProb"
+  ],
+  "max_validation_fpr": 0.01,
+  "main_model": {
+    "configuration": "All_Three_Groups",
+    "algorithm": "XGBoost",
+    "threshold": 0.395,
+    "validation_selection": {
+      "Configuration": "All_Three_Groups",
+      "Model": "XGBoost",
+      "Threshold": 0.395,
+      "Validation_FPR": 7.415647015202076e-05,
+      "Validation_FNR": 0.0,
+      "Validation_F1_Macro": 0.9999566954600214,
+      "Validation_PR_AUC_Phishing": 0.9999999901870833,
+      "Validation_Recall_Phishing": 1.0,
+      "FPR_Constraint_Met": true
+    },
+    "test_metrics": {
+      "Accuracy": 0.9998727708390763,
+      "Precision_Phishing": 0.9999009263387328,
+      "Recall_Phishing": 0.9998018723067017,
+      "F1_Phishing": 0.9998513968694274,
+      "Precision_Legitimate": 0.9998516980572445,
+      "Recall_Legitimate": 0.9999258435298479,
+      "F1_Legitimate": 0.9998887694190056,
+      "F1_Macro": 0.9998700831442164,
+      "FPR_Legitimate_Flagged_As_Phishing": 7.415647015202076e-05,
+      "FNR_Phishing_Missed": 0.00019812769329833078,
+      "Specificity_Legitimate": 0.9999258435298479,
+      "TP_Phishing": 20185,
+      "FN_Phishing": 4,
+      "FP_Phishing": 2,
+      "TN_Phishing": 26968,
+      "ROC_AUC_Phishing": 0.9999976987949603,
+      "PR_AUC_Phishing": 0.9999970218061416
+    }
+  },
+  "backup_model": {
+    "configuration": "All_Three_Groups",
+    "algorithm": "LightGBM",
+    "threshold": 0.555,
+    "validation_selection": {
+      "Configuration": "All_Three_Groups",
+      "Model": "LightGBM",
+      "Threshold": 0.555,
+      "Validation_FPR": 3.707823507601038e-05,
+      "Validation_FNR": 4.9531923324582696e-05,
+      "Validation_F1_Macro": 0.9999566949207996,
+      "Validation_PR_AUC_Phishing": 0.9999999901874479,
+      "Validation_Recall_Phishing": 0.9999504680766754,
+      "FPR_Constraint_Met": true
+    },
+    "test_metrics": {
+      "Accuracy": 0.9998939756992302,
+      "Precision_Phishing": 1.0,
+      "Recall_Phishing": 0.9997523403833771,
+      "F1_Phishing": 0.9998761548559681,
+      "Precision_Legitimate": 0.9998146431881372,
+      "Recall_Legitimate": 1.0,
+      "F1_Legitimate": 0.9999073130039855,
+      "F1_Macro": 0.9998917339299769,
+      "FPR_Legitimate_Flagged_As_Phishing": 0.0,
+      "FNR_Phishing_Missed": 0.0002476596166229135,
+      "Specificity_Legitimate": 1.0,
+      "TP_Phishing": 20184,
+      "FN_Phishing": 5,
+      "FP_Phishing": 0,
+      "TN_Phishing": 26970,
+      "ROC_AUC_Phishing": 0.9999990229520501,
+      "PR_AUC_Phishing": 0.9999987120195148
+    }
+  },
+  "warning": "Cần kiểm định bổ sung trên website độc lập ngoài PhiUSIIL."
+}
