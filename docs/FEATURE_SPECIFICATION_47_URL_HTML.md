@@ -27,7 +27,7 @@
 | 1 | URLLength | `max(len(raw_url)-1, 1)`; raw URL được strip, chưa thêm scheme nếu thiếu. | Tái tạo/heuristic | Xác định dataset đếm URL trước/sau chuẩn hóa, có scheme/www hay không, và vì sao trừ 1. |
 | 2 | DomainLength | Số ký tự của hostname đã lowercase và bỏ dấu chấm cuối. | Đối chiếu cấu trúc cao | So với cột DomainLength trên các URL mẫu; xác định IDN dùng Unicode hay punycode. |
 | 3 | IsDomainIP | 1 nếu phát hiện token IPv4 hợp lệ trong hostname; ngược lại 0. | Đối chiếu cấu trúc cao | Xác minh dataset có tính IPv6, IP dạng integer/hex hoặc chỉ IPv4. |
-| 4 | CharContinuationRate | Backend hiện trả `None`; CSV có giá trị số (ví dụ 1.0, 0.8666667, 0.625). | Sai lệch parity P0 | Không được giữ cách trả `None` như hiện tại. Cần lấy định nghĩa từ paper/implementation gốc hoặc tái tạo và đối chiếu nhiều dòng; không tự đặt công thức. |
+| 4 | CharContinuationRate | Backend hiện trả `None`; CSV có giá trị số (ví dụ 1.0, 0.8666667, 0.625). Paper mô tả lấy độ dài các chuỗi alphabet/digit/special-character dài nhất rồi chia cho tổng độ dài URL, nhưng phần mô tả truy xuất được chưa đủ chi tiết để tái tạo chính xác. | Sai lệch parity P0 | Không được giữ cách trả `None`. Cần xác minh cách tách chuỗi, xử lý scheme, dấu phân cách, Unicode và mẫu số bằng mã nguồn/fixtures gốc; không tự đặt công thức. |
 | 5 | TLDLength | Độ dài nhãn cuối cùng của hostname, ví dụ `com`. | Đối chiếu cấu trúc cao | Kiểm tra TLD nhiều nhãn như `co.uk`: dataset lấy độ dài `uk`, `co.uk` hay suffix PSL. |
 | 6 | NoOfSubDomain | `max(hostname.count('.') - 1, 0)`. | Đối chiếu cấu trúc cao | Kiểm tra cách xử lý domain gốc, www, public suffix và subdomain sâu. |
 | 7 | HasObfuscation | 1 nếu URL chứa ít nhất một token percent-encoded `%XX`. | Tái tạo/heuristic | Xác minh có bao gồm @, //, IP, hex, Unicode hay chỉ percent encoding. |
@@ -60,7 +60,7 @@
 | 2 | LargestLineLength | Độ dài lớn nhất trong các dòng HTML. | Tái tạo/heuristic | Encoding, newline và source response có được giải nén/chuẩn hóa không. |
 | 3 | HasTitle | 1 nếu có thẻ title với text không rỗng. | Đối chiếu cấu trúc cao | Xác minh title rỗng/whitespace và title động. |
 | 4 | DomainTitleMatchScore | Tập token domain so với title; giao / số token domain. | Tái tạo/heuristic | Xác minh tokenization, domain gốc/hostname, stopwords và thang điểm gốc. |
-| 5 | URLTitleMatchScore | Token từ hostname + path so với title; giao / số token URL. | Tái tạo/heuristic | Xác minh query string, TLD, tokenization và công thức gốc. |
+| 5 | URLTitleMatchScore | Backend dùng token overlap: số token URL giao title / số token URL; URL text gồm hostname + path. | Sai khác với Algorithm 1 trong paper | Paper mô tả bỏ http/https, www và TLD để lấy root domain; title được split thành token; mỗi token tìm thấy trong root-domain text cộng điểm theo độ dài token trên độ dài root-domain text, rồi xóa token đã khớp. Cần triển khai đúng algorithm và kiểm tra parity trước khi dùng. |
 | 6 | HasFavicon | 1 nếu có link rel chứa “icon”. | Đối chiếu cấu trúc cao | Xác minh favicon có thể là link tương đối, HTTP status hay favicon mặc định. |
 | 7 | Robots | 1 nếu có meta robots hoặc robots.txt cùng origin trả 200 và body không rỗng. | Tái tạo/heuristic | Cần xác minh dataset có đo robots.txt hay chỉ meta robots; robots.txt không phải chỉ báo độ tin cậy. |
 | 8 | IsResponsive | 1 nếu có meta viewport. | Tái tạo/heuristic | Xác minh dataset dùng viewport hay cách đánh giá responsive khác. |
@@ -86,6 +86,10 @@
 | 28 | NoOfExternalRef | Số a/area có URL http/https và hostname bị coi là ngoài site theo phép so sánh hiện tại. | Tái tạo/heuristic | Xác minh cùng registered domain, canonicalization, subdomain, tracking links, social/CDN và cách xử lý redirect. Không dùng riêng lẻ để kết luận phishing. |
 
 ## 5. Rủi ro ưu tiên cần xử lý
+
+### P0 – URLTitleMatchScore không theo Algorithm 1 của paper
+
+Algorithm 1 trong bài PhiUSIIL mô tả cách tính URLTitleMatchScore dựa trên root domain (bỏ scheme, www và TLD), title.split(), điểm cơ sở 100 / độ dài root-domain text, cộng điểm theo độ dài từng token được tìm thấy rồi xóa token đã khớp. Backend hiện dùng phép giao giữa hai tập token và mẫu số là số token URL, đồng thời đưa hostname + path vào URL text. Hai cách tính không tương đương. Cần sửa sau khi có fixture xác nhận; không nên gọi công thức hiện tại là parity PhiUSIIL.
 
 ### P0 – CharContinuationRate không được trích xuất ở Backend
 
@@ -142,3 +146,12 @@ Bank, Pay, Crypto và HasSocialNet là tín hiệu ngữ cảnh, không phải d
 - Unit tests cho các trường hợp biên và regression fixtures.
 - Có kiểm thử độc lập website hợp pháp/phishing; báo cáo FPR, FNR, Precision, Recall, F1 và PR-AUC.
 - SHAP chỉ giải thích mô hình; không được trình bày như quan hệ nhân quả hay bằng chứng xác thực website.
+
+
+## 9. Đối chiếu bổ sung với bài báo PhiUSIIL
+
+- Bài báo mô tả CharContinuationRate ở mức khái niệm: tổng độ dài các chuỗi alphabet/digit/special-character dài nhất chia cho tổng độ dài URL. Phần mô tả truy xuất được không đưa ra pseudocode đủ chi tiết về cách xác định chuỗi, chuẩn hóa scheme hoặc mẫu số; do đó chưa đủ căn cứ để tự viết một công thức thay thế.
+- Algorithm 1 trong bài báo đưa ra quy trình cụ thể cho URLTitleMatchScore. Backend hiện tại dùng token-set overlap nên không tương đương algorithm này.
+- DomainTitleMatchScore: trong phần bài báo truy xuất được chưa tìm thấy algorithm tương ứng đủ chi tiết; giữ trạng thái heuristic cho đến khi có nguồn/implementation xác nhận.
+
+Nguồn tham khảo: Prasad & Chandra, “PhiUSIIL: A diverse security profile empowered phishing URL detection framework based on similarity index and incremental learning”, Computers & Security 136 (2024), 103545. Bản nội dung truy xuất: https://www.scribd.com/document/1046276748/PhiUSIIL-ResearchPaper. Metadata dataset chính thức: https://archive.ics.uci.edu/dataset/967/phiusiil%2Bphishing%2Burl%2Bwebsite.
