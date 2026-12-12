@@ -1,0 +1,5 @@
+split,label,total,accepted,zero_subdomain_v2,zero_subdomain_v3
+train,0,60567,60567,7872,27127
+train,1,80910,80910,0,78635
+validation,0,20189,20189,2689,9117
+validation,1,26970,26970,0,26141
