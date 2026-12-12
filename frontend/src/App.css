@@ -42,3 +42,4 @@ summary{cursor:pointer;font-weight:650;color:#086e60;margin-bottom:10px}
 footer{padding:24px 0;border-top:1px solid #dee7ea;color:#536976;font-size:14px}
 @media(max-width:820px){.grid{grid-template-columns:1fr}.radar{display:none}.hero form{max-width:none}.hero{padding:36px 6%}header .row{flex-wrap:wrap;padding:14px 0}.choices{gap:14px}}
 @media(max-width:600px){.search{display:grid;grid-template-columns:auto 1fr;padding:12px}.search button{grid-column:1/-1}.search input{padding:7px 0}.row{flex-wrap:wrap}.score{text-align:left}nav button{padding:9px 12px}.panel,article{padding:20px}.intro p{font-size:16px}main.wrap{margin-top:20px}.eyebrow{font-size:10px}}
+.consent{display:block;color:#c4dce3;font-size:14px;margin-top:12px}.consent input{accent-color:#61e5c0;margin:0 4px 0 0}

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import axios from 'axios'
 import './App.css'
+import History from './History'
 
 function Shield({ size = 34 }) {
   return <svg width={size} height={size} viewBox="0 0 100 100" fill="none" aria-hidden="true">
@@ -51,6 +52,7 @@ function Checker() {
   const [mode,setMode]=useState('v2')
   const [result,setResult]=useState(null)
   const [error,setError]=useState('')
+  const [save,setSave]=useState(false)
   const [busy,setBusy]=useState(false)
   async function submit(e) {
     e.preventDefault()
@@ -64,7 +66,7 @@ function Checker() {
     } catch {setError('Hãy nhập địa chỉ HTTP hoặc HTTPS đầy đủ, không chứa thông tin đăng nhập.');return}
     setBusy(true)
     try {
-      const {data}=await axios.post(mode==='v3'?'/api/v3/predict-url':'/api/predict-url',{url:value},{timeout:mode==='v3'?8000:90000})
+      const {data}=await axios.post(save?'/api/history/check?mode='+mode:mode==='v3'?'/api/v3/predict-url':'/api/predict-url',{url:value},{timeout:mode==='v3'?8000:90000})
       setResult(data)
     } catch(err) {
       setError(({422:'Địa chỉ không hợp lệ.',503:'Dịch vụ đang bận.',504:'Quá thời gian dự đoán.'})[err.response?.status] || 'Không thể hoàn tất kiểm tra. Vui lòng thử lại sau.')
@@ -84,10 +86,13 @@ function Checker() {
         </div>
         <div className="choices">{[['v2','V2 · Đa nguồn'],['v3','V3 · Chỉ URL']].map(([key,text])=>
           <label key={key}><input type="radio" name="mode" checked={mode===key} disabled={busy} onChange={()=>{setMode(key);setResult(null);setError('')}}/>{text}</label>)}</div>
+        <label className="consent"><input type="checkbox" disabled={busy} checked={save} onChange={e=>setSave(e.target.checked)}/> Lưu tên miền và kết quả trong 30 ngày</label>
       </form>
     </section>
     {error && <p role="alert" className="notice">{error}</p>}
     {mode==='v3' && <p className="notice"><strong>V3 đang thử nghiệm.</strong> Trên tập ngoài, mô hình cảnh báo nhầm 521/700 URL hợp pháp, gồm cả 360 URL có đường dẫn con. Chỉ dùng kết quả để tham khảo.</p>}
+    {result?.saved===false&&<p role="alert" className="notice">Có kết quả nhưng chưa lưu được lịch sử.</p>}
+    {result?.saved===true&&<p role="status">Đã lưu kết quả vào lịch sử.</p>}
     {result && <Result result={result}/>}
     <section className="info"><h2>Trước khi kiểm tra</h2><div className="grid">
       <article><small>01 · DỮ LIỆU</small><h3>{mode==='v3'?'Chỉ đọc địa chỉ':'Phân tích đa nguồn'}</h3><p>{mode==='v3'?'V3 đọc 18 đặc trưng từ URL, không tải trang.':'V2 có thể truy cập trang để phân tích HTML, tên miền và dữ liệu mạng.'}</p></article>
@@ -98,10 +103,12 @@ function Checker() {
 }
 
 export default function App() {
+  const [tab,setTab]=useState('Kiểm tra')
+  const tabs=['Kiểm tra','Lịch sử']
   return <><header><div className="wrap row">
     <div className="brand"><Shield/>PhishShield <span>AI</span></div>
-    <nav><button aria-current="page">Kiểm tra</button></nav>
+    <nav>{tabs.map(t=><button key={t} aria-current={tab===t?'page':undefined} onClick={()=>setTab(t)}>{t}</button>)}</nav>
   </div></header>
-  <main className="wrap"><Checker/></main>
+  <main className="wrap">{tab==='Kiểm tra'?<Checker/>:<History/>}</main>
   <footer className="wrap">PhishShield AI · Bản nghiên cứu</footer></>
 }
