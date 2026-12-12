@@ -6,7 +6,40 @@ Trên 2.000 URL ngoài, chỉ 583/1.000 mẫu phishing được cảnh báo và
 34/1.000 URL hợp pháp bị báo nhầm. 946 URL cần xác minh thêm.
 Xem [đánh giá V3.1 và cách tái lập](docs/V31.md).
 
-## Chạy thử trên máy cá nhân
+## Chạy V3.1 trong VS Code trên Windows
+
+Dùng Python 3.12 và Node.js 24. Để giữ nguyên thư mục đang làm việc, mở
+PowerShell ở thư mục cha rồi lấy bản V3.1 vào thư mục mới.
+
+```powershell
+git clone --depth 1 --branch research/complete-v3 https://github.com/LeHuu320/PhishShield_Model.git PhishShield-V31
+cd PhishShield-V31
+py -3.12 run_v3.py --setup
+```
+
+Nếu đã có đúng nhánh, chạy `git status` và `git pull --ff-only` khi thư mục
+làm việc sạch, rồi chạy lệnh cuối. Lần đầu cần mạng để cài thư viện trong
+.venv-v3 và chạy npm ci, npm run build. Chạy lại --setup khi cập nhật thư
+viện hoặc giao diện. Không cần kích hoạt môi trường hay huấn luyện lại.
+
+Đợi dòng `OK | V3.1.0 | URL | 39 | TreeSHAP` và thông báo Uvicorn,
+rồi mở [ứng dụng](http://127.0.0.1:8310). Cả API và giao diện dùng chung
+cổng. Dừng bằng Ctrl+C. Các lần sau dùng `py -3.12 run_v3.py`.
+Dùng `--port 8311` nếu cổng bận, hoặc `--check` để chỉ kiểm tra rồi thoát.
+
+- [Kiểm tra Backend](http://127.0.0.1:8310/api/health) phải có version
+  3.1.0, feature_count 39 và inference_checked bằng true. Endpoint thực hiện
+  một dự đoán mẫu và kiểm tra TreeSHAP. Không tải nội dung trang đích.
+- Nếu còn tùy chọn V2, kiểm tra lại nhánh và địa chỉ trên trình duyệt.
+  Không dùng cửa sổ Vite cũ ở cổng 5173 khi chạy theo cách này.
+- Bản cài mới với pandas 3.1.2 và XGBoost 3.1.3 đã tái hiện lỗi mất tên cột
+  lúc dự đoán. Dùng --setup để cài pandas 2.2.3 và NumPy 2.3.5 theo repo.
+  Nếu báo sai mã băm mô hình, lấy lại đúng cặp url.joblib và registry.json
+  cùng phiên bản trong backend/models/v3. Không bỏ qua kiểm tra mã băm.
+- Kết quả review có điểm số và giải thích là trạng thái cần xác minh.
+  Trạng thái unavailable báo lỗi mô hình. Ứng dụng không chuyển về V2.
+
+## Chạy riêng Backend và Frontend khi phát triển
 
 Dùng Python 3.12, Node.js 24 và hai cửa sổ terminal. Từ thư mục gốc:
 

@@ -68,9 +68,17 @@ function Checker() {
     setBusy(true)
     try {
       const {data}=await axios.post(save?'/api/history/check':'/api/v3/predict-url',{url:value},{timeout:8000})
+      if (data.verdict === 'unavailable') {
+        setError('V3.1 chưa nạp được mô hình. Kiểm tra Terminal của Backend và chạy run_v3.py --check.')
+        return
+      }
+      if (data.model_version !== '3.1.0' || data.configuration !== 'url') {
+        setError('Sai phiên bản Backend. Mở lại ứng dụng từ địa chỉ do run_v3.py cung cấp.')
+        return
+      }
       setResult(data)
     } catch(err) {
-      setError(({422:'Địa chỉ không hợp lệ.',503:'Dịch vụ đang bận.',504:'Quá thời gian dự đoán.'})[err.response?.status] || 'Không thể hoàn tất kiểm tra. Vui lòng thử lại sau.')
+      setError(({404:'Không tìm thấy API V3.1. Kiểm tra phiên bản Backend.',422:'Địa chỉ không hợp lệ.',503:'Dịch vụ đang bận.',504:'Quá thời gian dự đoán.'})[err.response?.status] || 'Không thể hoàn tất kiểm tra. Vui lòng thử lại sau.')
     } finally {setBusy(false)}
   }
   return <>

@@ -10,3 +10,5 @@ node_modules/
 dist/
 .pytest_cache/
 .ipynb_checkpoints/
+
+.venv-v3/

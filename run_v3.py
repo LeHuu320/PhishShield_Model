@@ -1,0 +1,100 @@
+"""Khởi động PhishShield V3.1 cục bộ với giao diện và API cùng nguồn."""
+import argparse
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parent
+ENV = ROOT / ".venv-v3"
+PYTHON = ENV / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
+FRONT = ROOT / "frontend"
+DIST = FRONT / "dist"
+
+
+def setup():
+    npm = shutil.which("npm.cmd" if sys.platform == "win32" else "npm")
+    if not npm or not shutil.which("node"):
+        raise SystemExit("Cần Node.js 24 và npm. Cài đặt rồi mở lại Terminal.")
+    if not PYTHON.is_file():
+        subprocess.run([sys.executable, "-m", "venv", ENV], check=True)
+    subprocess.run([PYTHON, "-m", "pip", "install", "-r", ROOT / "requirements.txt"], check=True)
+    for args in (["ci"], ["run", "build"]):
+        subprocess.run([npm, *args], cwd=FRONT, check=True)
+
+
+def local_app():
+    sys.path.insert(0, str(ROOT / "backend"))
+    from starlette.applications import Starlette
+    from starlette.responses import FileResponse
+    from starlette.routing import Mount, Route
+    from starlette.staticfiles import StaticFiles
+    from app.main import app
+    from app.services.model_loader import load_v3
+
+    if not (DIST / "index.html").is_file():
+        raise RuntimeError("Thiếu giao diện. Chạy lại với --setup.")
+    # Nạp trước khi nhận yêu cầu để tách lỗi gói khỏi thời gian dự đoán.
+    if load_v3("url") is None:
+        raise RuntimeError("Không tìm thấy cấu hình URL của V3.1.")
+
+    async def index(request):
+        return FileResponse(DIST / "index.html", headers={"Cache-Control": "no-store"})
+
+    return Starlette(routes=[
+        Route("/", index),
+        Mount("/assets", app=StaticFiles(directory=DIST / "assets")),
+        Mount("/", app=app),
+    ])
+
+
+def check(app):
+    from starlette.testclient import TestClient
+    with TestClient(app) as client:
+        client.get("/").raise_for_status()
+        health = client.get("/api/health")
+        if health.status_code != 200:
+            raise RuntimeError("Kiểm tra dự đoán V3.1 thất bại. Chạy lại với --setup và kiểm tra tệp mô hình.")
+        model = health.json()["model"]
+        if (model.get("version"), model.get("configuration"), model.get("feature_count")) != ("3.1.0", "url", 39):
+            raise RuntimeError("Backend không đúng V3.1 URL 39 đặc trưng.")
+        response = client.post("/api/v3/predict-url", json={"url": "https://example.org/user/profile?id=12"})
+        response.raise_for_status()
+        result = response.json()
+        if (result.get("model_version") != model["version"] or result.get("phishing_probability") is None
+                or result.get("verdict") not in {"alert", "review", "below"}
+                or result.get("explanation_method") != "TreeSHAP" or not result.get("explanation")):
+            raise RuntimeError("Không nhận được điểm và giải thích TreeSHAP của V3.1.")
+    print("OK | V3.1.0 | URL | 39 | TreeSHAP", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--setup", action="store_true", help="Cài thư viện và biên dịch giao diện")
+    parser.add_argument("--check", action="store_true", help="Kiểm tra rồi thoát")
+    parser.add_argument("--port", type=int, default=8310)
+    args = parser.parse_args()
+    if not 1 <= args.port <= 65535:
+        parser.error("Cổng phải từ 1 đến 65535.")
+    if sys.version_info[:2] != (3, 12):
+        parser.error("Dùng Python 3.12 cho môi trường đã kiểm thử. Trên Windows dùng py -3.12 run_v3.py --setup")
+    if args.setup:
+        setup()
+    if Path(sys.prefix).resolve() != ENV.resolve():
+        if not PYTHON.is_file():
+            parser.error("Chưa có môi trường V3. Hãy chạy thêm --setup lần đầu.")
+        options = ["--port", str(args.port)] + (["--check"] if args.check else [])
+        return subprocess.call([PYTHON, Path(__file__).resolve(), *options], cwd=ROOT)
+
+    import uvicorn
+    app = local_app()
+    check(app)
+    if not args.check:
+        uvicorn.run(app, host="127.0.0.1", port=args.port)
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (ImportError, OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
+        sys.exit(f"Không thể chạy V3.1. {exc}")
