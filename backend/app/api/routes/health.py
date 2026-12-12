@@ -1,7 +1,7 @@
 
 from fastapi import APIRouter, HTTPException
 
-from app.services.model_loader import load_model_bundle
+from app.services.model_loader import load_v3
 
 
 # Khởi tạo Router
@@ -17,7 +17,7 @@ def health_check():
 
     try:
         # Kiểm tra mô hình có thể được nạp và sử dụng
-        bundle = load_model_bundle()
+        bundle = load_v3("url")
 
         return {
             "status": "healthy",
@@ -26,17 +26,17 @@ def health_check():
                 "name": bundle["model_name"],
                 "configuration": bundle["configuration"],
                 "feature_count": len(bundle["feature_columns"]),
+                "version": bundle["version"],
                 "loaded": True
             }
         }
 
-    except Exception as error:
+    except Exception:
         # Trả về lỗi 503 nếu mô hình không sẵn sàng
         raise HTTPException(
             status_code=503,
             detail={
                 "status": "unhealthy",
                 "message": "Model is not available.",
-                "error": str(error)
             }
         )

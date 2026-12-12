@@ -1,5 +1,5 @@
 """Vector nghiên cứu V3 dùng chung. Chỉ xử lý dữ liệu có sẵn, không truy vấn mạng."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from hashlib import sha256
 import json
 import math
@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 
 from . import html_features_v3 as html
 from . import rdap_dns_v3 as network
+from .profile_v3 import extract
 from . import url_features_v3 as url_features
 
 VERSION = "3.0.0"
@@ -67,6 +68,7 @@ def validate(features):
 class Row:
     features: dict
     quality: dict
+    profile: dict = field(default_factory=dict)
 
     def vector(self):
         validate(self.features)
@@ -85,7 +87,7 @@ def _combine(url, page, net):
                    observed=observed, available=len(COLUMNS) - len(missing),
                    complete=not missing, missing=missing, html_status=page.status,
                    rdap_status=net.rdap_status, dns_status=net.dns_status)
-    return Row(values, quality)
+    return Row(values, quality, extract(url))
 
 
 def _root(value):
@@ -123,7 +125,7 @@ def from_snapshot(url, utc, *, page=None, rdap=None, records=None):
 
 
 def from_backend(url, utc, *, response=None, history=None, final_url=None, rdap=None, answers=None):
-    """Nhận phản hồi HTTP và kết quả dnspython trước khi rút gọn thành vector V2."""
+    """Nhận phản hồi HTTP và kết quả dnspython cho nghiên cứu V3."""
     if response is None:
         document = html.Observation("not_observed", dict.fromkeys(html.COLUMNS))
     else:

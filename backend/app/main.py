@@ -1,13 +1,13 @@
 
 from fastapi import FastAPI
 
-from app.api.routes import health, prediction, research_v3, history, admin
+from app.api.routes import health, research_v3, history, admin
 
 
 app = FastAPI(
     title="PhishShield AI API",
     description="API hỗ trợ phát hiện website lừa đảo bằng Machine Learning.",
-    version="1.0.0"
+    version="3.1.0"
 )
 
 
@@ -16,14 +16,6 @@ app.include_router(
     health.router,
     prefix="/api",
     tags=["Health Check"]
-)
-
-
-# API dự đoán website
-app.include_router(
-    prediction.router,
-    prefix="/api",
-    tags=["Prediction"]
 )
 
 

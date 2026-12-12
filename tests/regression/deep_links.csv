@@ -1,0 +1,9 @@
+case,name,url,expected
+DL01,YouTube,https://www.youtube.com/watch?v=abcdefghijk&list=PL12345&index=10,1
+DL02,GitHub,https://github.com/LeHuu320/PhishShield_Model,1
+DL03,ChatGPT,https://chatgpt.com/c/701d9978-5537-4125-8892-122376845321,1
+DL04,Đăng ký môn học TDMU,https://dkmh.tdmu.edu.vn/SinhVien/DangKyMonHoc,1
+DL05,Dân trí,https://dantri.com.vn/giao-duc.htm,1
+DL06,YouTube,https://www.youtube.com/@example/videos,1
+DL07,Wikipedia,https://vi.wikipedia.org/wiki/Tr%C3%AD_tu%E1%BB%87_nh%C3%A2n_t%E1%BA%A1o,1
+DL08,Google,https://www.google.com/search?q=nghien+cuu+tri+tue+nhan+tao&hl=vi,1

@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from analysis.shap_analysis_v2 import MODELS, OUT, merge_indicators, outcomes
+from analysis.historical_metrics import MODELS, OUT, merge_indicators, outcomes
 
 
 class ShapTest(unittest.TestCase):

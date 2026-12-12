@@ -1,0 +1,17 @@
+case,name,expected,v30,v31,verdict
+TC001,YouTube,1,1,1,review
+TC002,ChatGPT,1,1,1,review
+TC003,Dân trí,1,1,1,below
+TC004,Đăng ký môn học TDMU,1,1,1,review
+TC005,Google,1,1,1,review
+TC006,Wikipedia,1,1,1,review
+TC007,GitHub,1,1,1,review
+TC008,TDMU,1,1,1,below
+DL01,YouTube,1,0,1,review
+DL02,GitHub,1,0,1,below
+DL03,ChatGPT,1,0,1,review
+DL04,Đăng ký môn học TDMU,1,0,1,review
+DL05,Dân trí,1,0,1,review
+DL06,YouTube,1,0,1,review
+DL07,Wikipedia,1,0,1,review
+DL08,Google,1,0,1,review

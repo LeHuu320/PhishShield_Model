@@ -4,7 +4,8 @@ import pandas as pd
 import numpy as np
 
 from backend.app.services.calibration_v3 import calibrated
-from backend.app.services.model_loader import load_v3
+import joblib
+from .dataset import sha
 from .dataset import ROOT, OUT, group, source, save
 from .splits import load
 from .train import metrics
@@ -12,7 +13,10 @@ from .train import metrics
 
 def verify():
     data = load()
-    bundle = load_v3("url")
+    path = OUT / "baseline/url.joblib"
+    if sha(path) != json.loads((OUT / "baseline/registry.json").read_text())["available"]["url"]:
+        raise ValueError("Sai gói đối chứng")
+    bundle = joblib.load(path)
     columns = bundle["feature_columns"]
     test = data[data.split.eq("test")]
     p = calibrated(bundle["pipeline"].predict_proba(test[columns])[:, 0], bundle["calibration"])
