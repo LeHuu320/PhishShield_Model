@@ -5,7 +5,19 @@ import pandas as pd
 from scipy.special import expit
 import xgboost as xgb
 
-from .explain_service import FEATURE_LABELS
+from .profile_v3 import LABELS
+
+FEATURE_LABELS = LABELS | {
+    "URLLength": "Độ dài URL", "DomainLength": "Độ dài hostname",
+    "IsDomainIP": "Địa chỉ IP", "TLDLength": "Độ dài hậu tố miền",
+    "NoOfSubDomain": "Số cấp tên miền phụ", "HasObfuscation": "Có ký tự mã hóa",
+    "NoOfObfuscatedChar": "Độ dài phần mã hóa", "ObfuscationRatio": "Tỷ lệ phần mã hóa",
+    "NoOfLettersInURL": "Số chữ cái", "LetterRatioInURL": "Tỷ lệ chữ cái",
+    "NoOfDegitsInURL": "Số chữ số", "DegitRatioInURL": "Tỷ lệ chữ số",
+    "NoOfEqualsInURL": "Số dấu bằng", "NoOfQMarkInURL": "Số dấu hỏi",
+    "NoOfAmpersandInURL": "Số dấu &", "NoOfOtherSpecialCharsInURL": "Số ký tự đặc biệt khác",
+    "SpacialCharRatioInURL": "Tỷ lệ ký tự đặc biệt khác", "IsHTTPS": "Sử dụng HTTPS",
+}
 
 
 def explain(bundle, frame, raw_phishing, top_k=8):

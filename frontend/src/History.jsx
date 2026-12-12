@@ -17,13 +17,13 @@ export default function History(){
   }
   return <section className="panel">
     <div className="row"><h2>Lịch sử kiểm tra</h2>{rows?.length>0&&<button onClick={clear}>Xóa tất cả</button>}</div>
-    <p>Tối đa 100 lượt gần nhất trên trình duyệt này trong 30 ngày qua.</p>
+    <p>Tối đa 100 lượt V3.1 gần nhất trên trình duyệt này trong 30 ngày qua.</p>
     {error&&<p className="notice" role="alert">{error}</p>}
     {!rows&&!error&&<p>Đang tải…</p>}
     {rows?.length===0&&<p className="notice">Chưa có lượt đã lưu. Chọn lưu lịch sử trước khi kiểm tra.</p>}
     {rows?.map(r=><div className="factor" key={r.id}>
       <div><strong>{r.host}</strong><br/><small>{r.mode.toUpperCase()} · {new Date(r.created.replace(' ','T')+'Z').toLocaleString('vi-VN')}</small></div>
-      <b className={r.prediction===0?'danger':'ok'}>{r.prediction==null?'Chưa đủ dữ liệu':(r.prediction===0?'Cảnh báo':'Dưới ngưỡng')+' · '+(100*r.score).toFixed(1)+'%'}</b>
+      <b className={r.prediction===0?'danger':'ok'}>{r.prediction==null?(r.score==null?'Chưa đủ dữ liệu':'Cần xác minh'):(r.prediction===0?'Cảnh báo':'Dưới ngưỡng')+' · '+(100*r.score).toFixed(1)+'%'}</b>
     </div>)}
   </section>
 }

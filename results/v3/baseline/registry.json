@@ -1,0 +1,12 @@
+{
+  "version": "3.0.0",
+  "schema_sha256": "f0380d68d0a917d123bfc6600fd65968db1eeb8c65702d94ff7441c70054e746",
+  "research_only": true,
+  "available": {
+    "url": "acb67383fc535f88fb050bb67c1f4c6c1ce4bcbbe8cdda4615d343abddcb910b"
+  },
+  "unavailable": {
+    "network": "missing_verified_network",
+    "main": "missing_verified_html_and_network"
+  }
+}

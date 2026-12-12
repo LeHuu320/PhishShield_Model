@@ -32,7 +32,7 @@ class QualityTests(unittest.TestCase):
             assess(row)
 
     def test_registry(self):
-        self.assertEqual([len(cols) for cols in PROFILES.values()], [56, 32, 18])
+        self.assertEqual([len(cols) for cols in PROFILES.values()], [56, 32, 39])
         self.assertIsNone(load_v3("main"))
         self.assertIsNone(load_v3("network"))
         self.assertEqual(tuple(load_v3("url")["feature_columns"]), PROFILES["url"])
@@ -60,7 +60,9 @@ class RoutingTests(unittest.TestCase):
                 predict_url(value)
         result = predict_url("https://example.org/")
         self.assertEqual(result["quality"]["available"], 18)
-        self.assertEqual(result["prediction"], int(result["phishing_probability"] < result["threshold"]))
+        score = result["phishing_probability"]
+        expected = 0 if score >= result["threshold"] else None if score >= result["review_threshold"] else 1
+        self.assertEqual(result["prediction"], expected)
 
 
 class ExplanationTests(unittest.TestCase):

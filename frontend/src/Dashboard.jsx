@@ -32,7 +32,7 @@ export default function Dashboard(){
       <div className="grid">{[['LƯỢT ĐÃ LƯU',stats.total],['CẢNH BÁO',stats.flagged],['CHƯA KẾT LUẬN',stats.inconclusive]].map(([title,n])=>
         <article key={title}><small>{title}</small><h2>{n.toLocaleString('vi-VN')}</h2></article>)}</div>
       <section className="panel"><h2>Lượt kiểm tra theo ngày</h2>
-        <p>UTC · V2 đa nguồn {stats.total-stats.url_model} lượt · V3 chỉ URL {stats.url_model} lượt</p>
+        <p>UTC · V3.1 chỉ URL {stats.url_model} lượt</p>
         {!stats.total&&<p className="notice">Chưa có dữ liệu.</p>}
         {stats.days.map(d=><div className="day" key={d.day}>
           <span>{d.day}</span><div><div style={{width:100*d.total/peak+'%'}}/></div>

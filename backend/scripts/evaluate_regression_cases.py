@@ -22,8 +22,6 @@ sys.path[:0] = [str(ROOT), str(ROOT / "backend")]
 from analysis.ablation_study import FULL, HTML_DOM, OUT, V2, configurations, data, make_models
 from app.services import html_dom_feature_extractor as html
 from app.services import phishshield_feature_extractor as extractor
-from app.services.prediction_service import predict_website
-from app.services.model_loader import load_model_bundle
 
 CASES = ROOT / "tests/regression/legitimate_websites.csv"
 RESULTS = ROOT / "results/regression"
@@ -133,11 +131,7 @@ def contributions(model, x):
 
 def evaluate(folder):
     cases = pd.read_csv(CASES).set_index("case")
-    bundles = {"D": load_model_bundle()}
-    baseline = pd.read_csv(OUT / "baseline_check.csv")
-    main = bundles["D"]
-    counts = baseline[(baseline.model == main["model_name"]) &
-                      (baseline.threshold == main["threshold"])].set_index("outcome").task07
+    bundles = {}
     registry = []
     for code, algo in CANDIDATES.items():
         path = folder / "models" / f"{code}.joblib"
@@ -148,12 +142,12 @@ def evaluate(folder):
     predictions, explanations = [], []
     for code, b in bundles.items():
         cols, pipe = b["feature_columns"], b["pipeline"]
-        path = V2 / "phishshield_main_model_v2.joblib" if code == "D" else folder / "models" / f"{code}.joblib"
+        path = folder / "models" / f"{code}.joblib"
         if list(pipe["imputer"].feature_names_in_) != cols or list(pipe["model"].classes_) != [0,1]:
             raise ValueError("Schema/nhãn không khớp")
         registry.append(dict(code=code, algorithm=b["model_name"], columns=len(cols),
                              threshold=b["threshold"], sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
-                             validation_fp=counts["FP"] if code == "D" else b["validation_fp"], validation_fn=counts["FN"] if code == "D" else b["validation_fn"]))
+                             validation_fp=b["validation_fp"], validation_fn=b["validation_fn"]))
         for scenario, frame in variants(folder):
             selected = frame[cols]
             x = pipe["imputer"].transform(selected)
@@ -168,15 +162,9 @@ def evaluate(folder):
                 missing = selected.iloc[i].isna()
                 label = int(prob[i] < b["threshold"])
                 key = dict(scenario=scenario, case=case, code=code)
-                details = {}
-                if code == "D":
-                    result = predict_website(frame.iloc[i].to_dict())
-                    if result["prediction"] != label or not np.isclose(result["phishing_probability"], prob[i]):
-                        raise ValueError("Không khớp Backend")
-                    details = dict(backup=result["backup_prediction"], review=result["needs_manual_review"])
                 predictions.append(dict(**key, threshold=b["threshold"], p_phishing=prob[i],
                     label=label, expected=cases.loc[case,"expected"], missing=int(missing.sum()),
-                    html_missing=int(missing.reindex(HTML_DOM, fill_value=False).sum()), **details))
+                    html_missing=int(missing.reindex(HTML_DOM, fill_value=False).sum())))
                 for rank, j in enumerate(np.argsort(-np.abs(phi[i,:-1]))[:8], 1):
                     explanations.append(dict(**key, rank=rank, feature=names[j], input_used=x[i,j],
                         imputed=bool(missing.get(names[j], False)), shap_legitimate=phi[i,j]))
@@ -209,7 +197,7 @@ def plot(folder):
     for ax, scenario, title in zip(axes, ["snapshot", "snapshot_no_slash"],
                                     ["Có dấu / ở cuối", "Bỏ dấu / ở cuối"]):
         frame = results[results.scenario == scenario].pivot(index="case", columns="code", values="label")
-        frame = frame.loc[cases.index, ["D", *CANDIDATES]]
+        frame = frame.loc[cases.index, list(CANDIDATES)]
         ax.imshow(frame, cmap=ListedColormap(["#AE3C23", "#076856"]), vmin=0, vmax=1, aspect="auto")
         for i, row in enumerate(frame.values):
             for j, label in enumerate(row):
@@ -225,12 +213,12 @@ def plot(folder):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--output", type=Path, default=RESULTS)
+    parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--build", action="store_true")
     parser.add_argument("--capture", action="store_true")
     parser.add_argument("--snapshots", type=Path)
     args = parser.parse_args()
-    if (args.build or args.capture or args.snapshots) and args.output.resolve() == RESULTS.resolve():
+    if args.output.resolve() == RESULTS.resolve():
         parser.error("Dùng --output khác thư mục kết quả tham chiếu khi thu lại hoặc huấn luyện.")
     args.output.mkdir(parents=True, exist_ok=True)
     if args.build:

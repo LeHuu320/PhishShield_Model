@@ -25,7 +25,7 @@ def package(work):
                   threshold=threshold, calibration=config["params"], feature_columns=columns,
                   schema_sha256=DIGEST, version=VERSION, research_only=True,
                   label_mapping={0: "Phishing", 1: "Legitimate"})
-    directory = ROOT / "backend/models/v3"
+    directory = OUT / "baseline"
     directory.mkdir(exist_ok=True, parents=True)
     path = directory / "url.joblib"
     joblib.dump(bundle, path, compress=3)

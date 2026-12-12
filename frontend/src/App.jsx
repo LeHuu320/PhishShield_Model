@@ -27,14 +27,15 @@ function Illustration() {
 const pct = n => (100*n).toLocaleString('vi-VN',{maximumFractionDigits:2})+'%'
 
 function Result({ result: r }) {
-  if (r.prediction == null) return <section className="panel" role="status">Không đủ dữ liệu để kết luận. Hãy kiểm tra lại nguồn của đường dẫn.</section>
-  const danger = r.prediction === 0
+  if (r.phishing_probability == null) return <section className="panel" role="status">Không đủ dữ liệu để kết luận. Hãy kiểm tra lại nguồn của đường dẫn.</section>
+  const danger = r.verdict === 'alert'
+  const review = r.verdict === 'review'
   return <section className="panel" aria-live="polite">
-    <div className="row"><div><small>{r.model_name} · {r.configuration === 'url' ? 'V3 · Chỉ URL' : 'V2 · Đa nguồn'}</small>
-      <h2 className={danger?'danger':'ok'}>{danger?'Có dấu hiệu đáng ngờ':'Điểm dưới ngưỡng cảnh báo'}</h2></div>
+    <div className="row"><div><small>{r.model_name} · V{r.model_version} · Chỉ URL</small>
+      <h2 className={danger?'danger':review?'':'ok'}>{danger?'Có dấu hiệu đáng ngờ':review?'Chưa kết luận · Cần xác minh':'Điểm dưới ngưỡng kiểm tra'}</h2></div>
       <div className="score"><b>{pct(r.phishing_probability)}</b>Điểm phishing</div></div>
-    <div className="meter"><div style={{width:pctCSS(r.phishing_probability),background:danger?'#c04a2f':'#058472'}}/><i style={{left:pctCSS(r.threshold ?? r.decision_threshold)}}/></div>
-    <p>Ngưỡng cảnh báo {pct(r.threshold ?? r.decision_threshold)}. {r.quality && 'Dữ liệu một phần · '+r.quality.available+'/56 đặc trưng.'}</p>
+    <div className="meter"><div style={{width:pctCSS(r.phishing_probability),background:danger?'#c04a2f':review?'#996000':'#058472'}}/><i style={{left:pctCSS(r.threshold)}}/></div>
+    <p>Kiểm tra thêm từ {pct(r.review_threshold)} · Cảnh báo từ {pct(r.threshold)}. {r.feature_count} đặc trưng URL.</p>
     <p className="notice">{r.needs_manual_review && 'Cần kiểm tra thêm. '}Điểm mô hình không xác nhận website an toàn. Hãy đối chiếu tên miền với nguồn chính thức trước khi nhập thông tin.</p>
     {r.explanation?.length>0 && <details><summary>Vì sao có kết quả này? · TreeSHAP</summary>
       <p>{r.explanation_note}</p>
@@ -50,7 +51,6 @@ function pctCSS(n) { return (n*100)+'%' }
 
 function Checker() {
   const [url,setUrl]=useState('')
-  const [mode,setMode]=useState('v2')
   const [result,setResult]=useState(null)
   const [error,setError]=useState('')
   const [save,setSave]=useState(false)
@@ -67,10 +67,18 @@ function Checker() {
     } catch {setError('Hãy nhập địa chỉ HTTP hoặc HTTPS đầy đủ, không chứa thông tin đăng nhập.');return}
     setBusy(true)
     try {
-      const {data}=await axios.post(save?'/api/history/check?mode='+mode:mode==='v3'?'/api/v3/predict-url':'/api/predict-url',{url:value},{timeout:mode==='v3'?8000:90000})
+      const {data}=await axios.post(save?'/api/history/check':'/api/v3/predict-url',{url:value},{timeout:8000})
+      if (data.verdict === 'unavailable') {
+        setError('V3.1 chưa nạp được mô hình. Kiểm tra Terminal của Backend và chạy run_v3.py --check.')
+        return
+      }
+      if (data.model_version !== '3.1.0' || data.configuration !== 'url') {
+        setError('Sai phiên bản Backend. Mở lại ứng dụng từ địa chỉ do run_v3.py cung cấp.')
+        return
+      }
       setResult(data)
     } catch(err) {
-      setError(({422:'Địa chỉ không hợp lệ.',503:'Dịch vụ đang bận.',504:'Quá thời gian dự đoán.'})[err.response?.status] || 'Không thể hoàn tất kiểm tra. Vui lòng thử lại sau.')
+      setError(({404:'Không tìm thấy API V3.1. Kiểm tra phiên bản Backend.',422:'Địa chỉ không hợp lệ.',503:'Dịch vụ đang bận.',504:'Quá thời gian dự đoán.'})[err.response?.status] || 'Không thể hoàn tất kiểm tra. Vui lòng thử lại sau.')
     } finally {setBusy(false)}
   }
   return <>
@@ -85,20 +93,18 @@ function Checker() {
           <input aria-label="Địa chỉ website" placeholder="https://example.org" type="text" inputMode="url" autoComplete="off" maxLength={2048} required value={url} disabled={busy} onChange={e=>{setUrl(e.target.value);setResult(null);setError('')}}/>
           <button disabled={busy}>{busy?'Đang phân tích…':'Kiểm tra  →'}</button>
         </div>
-        <div className="choices">{[['v2','V2 · Đa nguồn'],['v3','V3 · Chỉ URL']].map(([key,text])=>
-          <label key={key}><input type="radio" name="mode" checked={mode===key} disabled={busy} onChange={()=>{setMode(key);setResult(null);setError('')}}/>{text}</label>)}</div>
         <label className="consent"><input type="checkbox" disabled={busy} checked={save} onChange={e=>setSave(e.target.checked)}/> Lưu tên miền và kết quả trong 30 ngày</label>
       </form>
     </section>
     {error && <p role="alert" className="notice">{error}</p>}
-    {mode==='v3' && <p className="notice"><strong>V3 đang thử nghiệm.</strong> Trên tập ngoài, mô hình cảnh báo nhầm 521/700 URL hợp pháp, gồm cả 360 URL có đường dẫn con. Chỉ dùng kết quả để tham khảo.</p>}
+    <p className="notice"><strong>V3.1 đang thử nghiệm.</strong> Mô hình chỉ đọc URL. Kết quả có thể báo nhầm hoặc bỏ sót trang giả mạo.</p>
     {result?.saved===false&&<p role="alert" className="notice">Có kết quả nhưng chưa lưu được lịch sử.</p>}
     {result?.saved===true&&<p role="status">Đã lưu kết quả vào lịch sử.</p>}
     {result && <Result result={result}/>}
     <section className="info"><h2>Trước khi kiểm tra</h2><div className="grid">
-      <article><small>01 · DỮ LIỆU</small><h3>{mode==='v3'?'Chỉ đọc địa chỉ':'Phân tích đa nguồn'}</h3><p>{mode==='v3'?'V3 đọc 18 đặc trưng từ URL, không tải trang.':'V2 có thể truy cập trang để phân tích HTML, tên miền và dữ liệu mạng.'}</p></article>
+      <article><small>01 · DỮ LIỆU</small><h3>Chỉ đọc địa chỉ</h3><p>Phân tích riêng tên miền, đường dẫn và tham số mà không tải nội dung trang.</p></article>
       <article><small>02 · RIÊNG TƯ</small><h3>Loại bỏ dữ liệu riêng tư</h3><p>Không gửi đường dẫn đặt lại mật khẩu, liên kết đăng nhập cá nhân hoặc URL có mã truy cập.</p></article>
-      <article><small>03 · KẾT QUẢ</small><h3>Đọc điểm và lý do</h3><p>So sánh điểm với ngưỡng của từng mô hình. Mở phần giải thích để xem yếu tố ảnh hưởng.</p></article>
+      <article><small>03 · KẾT QUẢ</small><h3>Đọc điểm và lý do</h3><p>So sánh điểm với ngưỡng cảnh báo. Mở phần giải thích để xem yếu tố ảnh hưởng.</p></article>
     </div></section>
   </>
 }

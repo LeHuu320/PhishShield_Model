@@ -2,10 +2,9 @@ import secrets
 import sqlite3
 from typing import Literal
 
-from fastapi import APIRouter, Cookie, HTTPException, Request, Response
+from fastapi import APIRouter, Cookie, Request, Response
 from starlette.concurrency import run_in_threadpool
 
-from app.api.routes.prediction import predict_url
 from app.api.routes.research_v3 import predict_url_research
 from app.schemas.prediction import URLPredictionRequest
 from app.services import history
@@ -14,14 +13,13 @@ router = APIRouter()
 
 
 @router.post("/check")
-async def check(body: URLPredictionRequest, mode: Literal["v2", "v3"], request: Request,
-                response: Response, ps_history: str | None = Cookie(None)):
-    result = (await predict_url_research(body) if mode == "v3"
-              else await run_in_threadpool(predict_url, body))
+async def check(body: URLPredictionRequest, request: Request, response: Response,
+                mode: Literal["v3"] = "v3", ps_history: str | None = Cookie(None)):
+    result = await predict_url_research(body)
     token = ps_history or secrets.token_urlsafe(32)
     response.headers["Cache-Control"] = "no-store"
     try:
-        await run_in_threadpool(history.save, token, body.url, mode, result)
+        await run_in_threadpool(history.save, token, body.url, "v3.1", result)
     except (sqlite3.Error, OSError, ValueError):
         return {**result, "saved": False}
     response.set_cookie("ps_history", token, httponly=True, samesite="strict",

@@ -66,7 +66,7 @@ async def predict_url_research(request: URLPredictionRequest):
             raise HTTPException(status_code=503, detail="Dịch vụ chưa sẵn sàng") from None
         future.add_done_callback(lambda _: _slots.release())
         result = await asyncio.wait_for(asyncio.wrap_future(future), timeout=TIMEOUT)
-        if result.get("explanation") and result["prediction"] is not None:
+        if result.get("explanation") and result.get("phishing_probability") is not None:
             _store(key, result)
         return result
     except asyncio.TimeoutError:

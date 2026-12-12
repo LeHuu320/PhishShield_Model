@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 import pandas as pd
 from sklearn.metrics import f1_score
-from analysis.feature_importance_v2 import metrics, parent, permute, OUT, MODELS, REPEATS
+from analysis.historical_metrics import metrics, parent, permute, OUT, MODELS, REPEATS
 
 
 class FeatureImportanceTest(unittest.TestCase):
