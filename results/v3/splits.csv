@@ -1,0 +1,6 @@
+split,phishing,legitimate,domains
+train,81460,82194,106427
+tune,3967,10570,13928
+calibrate,3053,7923,10476
+threshold,2871,7845,10286
+test,9169,26318,34392
