@@ -1,30 +1,13 @@
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-
-* {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-  font-family: 'Inter', Arial, sans-serif;
-  background: #ffffff;
-  color: #172943;
-  -webkit-font-smoothing: antialiased;
-}
-
-button,
-input {
-  font: inherit;
-}
-
-button,
-a {
-  -webkit-tap-highlight-color: transparent;
-}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f7f8;color:#112e3b;font:16px/1.55 system-ui,Arial,sans-serif}
+button,input{font:inherit}
+button{border:0;background:#086e60;color:white;cursor:pointer;border-radius:11px;padding:11px 19px;font-weight:650}
+button:hover{filter:brightness(.94)}
+button:disabled{opacity:.65;cursor:wait}
+:focus-visible{outline:3px solid #28bfb4;outline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.22;letter-spacing:-.035em}
+h2{font-size:25px}
+h3{font-size:19px;margin:12px 0 8px}
+p{color:#536976}
+small{color:#0b7266;font-weight:700;font-size:12px;letter-spacing:.06em}
