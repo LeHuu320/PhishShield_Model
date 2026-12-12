@@ -1,0 +1,5 @@
+case,DomainAgeDays,DomainUpdatedAgeDays,DomainExpirationDays,HasRegistrar,RDAPNameServerCount,DomainStatusCount,HasDNSSEC,NumberOfIPv4,NumberOfIPv6,DNSNameServerCount,MXRecordCount,TXTRecordCount,CNAMERecordCount,AverageTTL
+complete,365,2,365,1,1,1,0,2,1,0,3,1,0,120.0
+partial,,,-3,,,,,1,0,,,0,,60.0
+failed,,,,,,,,,,,,,,
+ip,,,,,,,,,,,,,,

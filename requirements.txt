@@ -14,5 +14,5 @@ pydantic==2.13.2
 uvicorn[standard]
 requests
 beautifulsoup4==4.15.0
-dnspython
+dnspython==2.9.2
 tldextract==5.4.0

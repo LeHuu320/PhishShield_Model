@@ -1,0 +1,5 @@
+case,utc,rdap_status,A,AAAA,NS,MX,TXT,CNAME,DomainAgeDays,DomainUpdatedAgeDays,DomainExpirationDays,HasRegistrar,RDAPNameServerCount,DomainStatusCount,HasDNSSEC,RDAPSuccess,NumberOfIPv4,NumberOfIPv6,DNSNameServerCount,HasMXRecord,MXRecordCount,HasTXTRecord,TXTRecordCount,HasCNAME,CNAMERecordCount,AverageTTL,DNSSuccess
+complete,2026-01-01T00:00:00+00:00,ok,ok,ok,no_data,ok,ok,no_data,365,2,365,1,1,1,0,1,2,1,0,1,3,1,1,0,0,120.0,1
+partial,2026-01-01T00:00:00+00:00,ok,ok,no_data,no_nameservers,timeout,no_data,not_observed,,,-3,,,,,1,1,0,,,,0,0,,,60.0,1
+failed,2026-01-01T00:00:00+00:00,unavailable,nxdomain,timeout,not_observed,not_observed,not_observed,not_observed,,,,,,,,0,,,,,,,,,,,0
+ip,2026-01-01T00:00:00+00:00,not_applicable,not_applicable,not_applicable,not_applicable,not_applicable,not_applicable,not_applicable,,,,,,,,0,,,,,,,,,,,0
