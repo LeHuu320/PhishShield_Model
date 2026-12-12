@@ -1,0 +1,9 @@
+{
+  "rows": 235795,
+  "sha256": "0c9a83b76ea95c68947228e3adc121518c880c7dbd2c087a8cc52e5f77cc961a",
+  "tolerance": 1e-08,
+  "title_zero": 32719,
+  "title_zero_with_flag": 5,
+  "title_nonzero_without_flag": 0,
+  "self_redirect_gt_total": 0
+}

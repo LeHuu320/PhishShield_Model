@@ -215,3 +215,52 @@ Do đã xem thống kê toàn bộ dữ liệu, cần tập độc lập để �
 
 Hai cột so khớp tiêu đề trong CSV có miền quan sát 0–100, trong khi
 `_match_score` trả 0–1. Cần kiểm tra cả công thức và đơn vị ở Task 02.
+
+## Task 02 — Kiểm định 28 cột HTML/DOM trên 235.795 bản ghi
+
+Chạy `python backend/scripts/audit_html_features.py` tại thư mục gốc, sau đó
+`python -m unittest discover -s tests`. Không gọi website hoặc nạp mô hình.
+[Số liệu](../results/audit/html_feature_statistics.csv) gồm 28 cột × 3 nhóm
+(toàn bộ, 0 phishing, 1 hợp pháp). Không thiếu giá trị số ở 28 cột.
+Biểu đồ dùng tỷ lệ giá trị dương, không thể hiện mức đóng góp vào dự đoán.
+
+![Tỷ lệ theo nhãn](../results/audit/html_feature_distribution.png)
+
+### Ba loại liên kết
+
+| Cột | Phishing bằng 0 | Hợp pháp bằng 0 | Trung vị 0 / 1 | P95 0 / 1 |
+|---|---:|---:|---:|---:|
+| NoOfExternalRef | 55.260 | 450 | 0 / 46 | 4 / 272 |
+| NoOfSelfRef | 79.278 | 5.067 | 0 / 76 | 2 / 329 |
+| NoOfEmptyRef | 98.181 | 65.168 | 0 / 1 | 0 / 15 |
+
+[Phân bố theo khoảng](../results/audit/html_reference_bins.csv) và
+[tổ hợp liên kết](../results/audit/html_reference_patterns.csv) dùng mẫu số
+lần lượt là từng cột hợp lệ và các hàng đủ ba cột. True nghĩa là có ít nhất
+một liên kết loại đó. Cả ba bằng 0 ở 50.747/100.945 mẫu phishing và
+39/134.850 mẫu hợp pháp. Dữ liệu có chênh lệch lớn theo nhãn. Cần so sánh
+bỏ riêng NoOfExternalRef với bỏ cả ba trong Task 08 vì các cột còn lại cũng
+phân tách hai lớp. Chưa thể quy nguyên nhân cảnh báo sai cho một cột.
+
+### Khả năng tái tạo
+
+Trạng thái trong bảng thống kê đánh giá bằng chứng có trong CSV, độc lập với
+mức độ hợp lý của công thức Backend ở bảng mô tả bên trên.
+
+- **Approximate (1)**. HasTitle có thể ước lượng từ Title. Có 32.719 chuỗi
+  “0”, trong đó 5 dòng có HasTitle = 1. Không tự động chuyển mọi “0” thành rỗng.
+- **Heuristic (2)**. [Đối chiếu điểm tiêu đề](../results/audit/html_title_comparison.csv)
+  dùng URL và Title đã lưu, giữ nguyên chuỗi “0”. So sánh với sai số tuyệt đối
+  tối đa 1e-8. Nhân điểm Backend với 100 giảm MAE DomainTitleMatchScore từ
+  49,99 xuống 35,94 và URLTitleMatchScore từ 51,98 xuống 37,61. Số cặp khớp
+  vẫn là 92.355 và 84.964. Không khớp cặp nào trong 122.094 và 128.609 dòng
+  tương ứng có điểm CSV dương. Cần kiểm tra cả cách tạo Title và tách từ.
+  Không áp dụng phép nhân đơn lẻ vào Backend.
+- **Unavailable (25)**. Chưa có đủ bằng chứng tái tạo từ CSV. Cần HTML gốc
+  cho 22 cột, HTML cùng phản hồi robots.txt cho Robots và lịch sử HTTP cho
+  hai cột chuyển hướng. Hai cột này chỉ có 0/1 trong CSV, còn Backend trả số
+  lần. Chưa thể kết luận tác giả dùng biến nhị phân chỉ từ miền quan sát.
+- **Verified (0)**. Chưa xác nhận công thức gốc cho bất kỳ cột nào.
+
+Giữ nguyên mô hình và công thức phục vụ đối chứng. Khi có snapshot cùng thời
+điểm gán nhãn, kiểm tra lại các quy tắc đếm trên chính dữ liệu đó.
