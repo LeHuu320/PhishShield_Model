@@ -1,0 +1,17 @@
+{
+  "doi": "10.17632/c2gw7fy2j4.3",
+  "source_sha256": "21093e2902e5441c86a6daf95e86e7c332046e477fdf109a579d7bd81e586d6c",
+  "source_rows": 11430,
+  "license": "CC BY 4.0",
+  "historical": true,
+  "collection": "2020-05",
+  "eligible_domains": {
+    "1": 3318,
+    "0": 2455
+  },
+  "per_class": 700,
+  "stratified_seven_categories": false,
+  "rows": 1400,
+  "manifest_sha256": "5c7dfbb1a0798726cc0b3ddb58f4da9613c17df7fbe620e1628b722d9ef3ca97",
+  "excluded_domain_overlap": 0
+}
