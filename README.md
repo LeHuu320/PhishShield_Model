@@ -1,11 +1,10 @@
 # PhishShield AI
 
-Ứng dụng nghiên cứu phân loại website nghi giả mạo bằng XGBoost, giải thích
-TreeSHAP, giao diện tiếng Việt và lịch sử tùy chọn. **Không dùng để tự động
-chặn hoặc xác nhận an toàn.** V3 URL đạt Accuracy 98,47% trên Test PhiUSIIL
-nhưng chỉ 62,21% trên tập ngoài. Xem [kiểm thử độc lập](docs/EXTERNAL_TEST.md).
-
-![Giao diện PhishShield](docs/images/checker.png)
+Ứng dụng nghiên cứu V3.1 dùng XGBoost và TreeSHAP trên 39 đặc trưng URL.
+Chỉ chạy thử cục bộ. **Chưa đủ tin cậy để chặn tự động hoặc xác nhận an toàn.**
+Trên 2.000 URL ngoài, chỉ 583/1.000 mẫu phishing được cảnh báo và
+34/1.000 URL hợp pháp bị báo nhầm. 946 URL cần xác minh thêm.
+Xem [đánh giá V3.1 và cách tái lập](docs/V31.md).
 
 ## Chạy thử trên máy cá nhân
 
@@ -34,12 +33,11 @@ cần kiểm soát truy cập, HTTPS và đánh giá lại với dữ liệu đ�
 
 ## Chức năng
 
-- V2 đa nguồn là lựa chọn cũ mặc định. POST /api/predict-url có thể tải
-  trang và lấy thông tin mạng. Chỉ dùng địa chỉ công khai phù hợp để thử.
-- POST /api/v3/predict-url không tải trang, chỉ phân tích URL. Đang thử
-  nghiệm, luôn cần kiểm tra thêm. Hai mô hình 32/56 cột chưa được huấn luyện.
-- Lịch sử mặc định tắt. Khi chọn lưu, POST /api/history/check?mode=v3 hoặc
-  mode=v2 lưu hostname, thời gian UTC, phiên bản, điểm và nhãn. Mã phiên
+- POST /api/v3/predict-url chỉ đọc URL. Đọc trường verdict để phân biệt
+  alert, review, below và unavailable. Hai cấu hình mạng và HTML chưa có
+  mô hình được kiểm chứng. GET /api/health kiểm tra mô hình URL.
+- Lịch sử mặc định tắt. Khi chọn lưu, POST /api/history/check
+  lưu hostname, thời gian UTC, phiên bản, điểm và nhãn. Mã phiên
   dùng cookie HttpOnly theo trình duyệt. GET và DELETE /api/history để xem
   hoặc xóa. Tối đa 100 lượt gần nhất được hiển thị. Dọn dữ liệu quá 30 ngày
   khi mở cơ sở dữ liệu. Đổi nơi lưu bằng PHISHSHIELD_DB, mặc định
@@ -51,11 +49,13 @@ cần kiểm soát truy cập, HTTPS và đánh giá lại với dữ liệu đ�
 
 ```bash
 python -m unittest discover -s tests
-python -m analysis.v3.verify
+python -m analysis.v3.verify  # kiểm tra đối chứng V3.0
 cd frontend
 npm run lint
 npm run build
 ```
+
+Các tài liệu Task 01–32 bên dưới phản ánh nghiên cứu cũ, kể cả hình giao diện.
 
 - [Task 01–05, kiểm toán](docs/FEATURE_SELECTION_REPORT.md) và
   [Task 06–09, phân tích lỗi](docs/REAL_WORLD_ERROR_ANALYSIS.md).
