@@ -1,0 +1,35 @@
+{
+  "source_sha256_crlf": "65c96e00d8587f4a53dbf400d8fe3a74c3be507c07974d60f7198b02c0223353",
+  "schema": "f0380d68d0a917d123bfc6600fd65968db1eeb8c65702d94ff7441c70054e746",
+  "input_rows": 235795,
+  "conflict_rows": 0,
+  "duplicates": 425,
+  "kept": 235370,
+  "label_counts": {
+    "1": 134850,
+    "0": 100520
+  },
+  "sha256": "4824226c33300af427d3a6249223b17ec8cbf5726b4d159db170af7dd9e35f29",
+  "feature_columns": [
+    "URLLength",
+    "DomainLength",
+    "IsDomainIP",
+    "TLDLength",
+    "NoOfSubDomain",
+    "HasObfuscation",
+    "NoOfObfuscatedChar",
+    "ObfuscationRatio",
+    "NoOfLettersInURL",
+    "LetterRatioInURL",
+    "NoOfDegitsInURL",
+    "DegitRatioInURL",
+    "NoOfEqualsInURL",
+    "NoOfQMarkInURL",
+    "NoOfAmpersandInURL",
+    "NoOfOtherSpecialCharsInURL",
+    "SpacialCharRatioInURL",
+    "IsHTTPS"
+  ],
+  "source": "PhiUSIIL",
+  "historical": true
+}
