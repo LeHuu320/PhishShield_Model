@@ -1,0 +1,40 @@
+import json
+import unittest
+from unittest.mock import patch
+
+from analysis.build_dataset_v3 import FIXTURE
+from backend.app.services.feature_pipeline_v3 import from_snapshot
+from backend.app.services.model_loader import load_v3, PROFILES
+from backend.app.services.quality_v3 import assess
+
+
+def sample(index=0, drop_page=False):
+    data = json.loads(FIXTURE.read_text(encoding="utf-8").splitlines()[index])
+    data.pop("case")
+    if drop_page:
+        data.pop("page", None)
+    return from_snapshot(**data)
+
+
+class QualityTests(unittest.TestCase):
+    def test_eligibility(self):
+        self.assertEqual(assess(None)["status"], "unavailable")
+        self.assertEqual(assess(sample())["eligible"], ["main", "network", "url"])
+        self.assertEqual(assess(sample(drop_page=True))["eligible"], ["network", "url"])
+        self.assertEqual(assess(sample(1))["eligible"], ["url"])
+        self.assertEqual(assess(sample(2))["groups"]["html"], "unavailable")
+        self.assertEqual(assess(sample(4))["available"], 18)
+
+    def test_invalid_metadata(self):
+        row = sample()
+        row.features["DomainAgeDays"] = None
+        with self.assertRaises(ValueError):
+            assess(row)
+
+    def test_registry(self):
+        self.assertEqual([len(cols) for cols in PROFILES.values()], [56, 32, 18])
+        self.assertIsNone(load_v3("main"))
+        self.assertIsNone(load_v3("network"))
+        self.assertEqual(tuple(load_v3("url")["feature_columns"]), PROFILES["url"])
+        with self.assertRaises(ValueError):
+            load_v3("other")
