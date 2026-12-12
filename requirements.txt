@@ -15,4 +15,4 @@ uvicorn[standard]
 requests
 beautifulsoup4
 dnspython
-tldextract
+tldextract==5.4.0
