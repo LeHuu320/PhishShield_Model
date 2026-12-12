@@ -1,0 +1,4 @@
+model,unit,base,threshold,max_error,TP,TN,FP,FN
+XGBoost,log_odds,0.1539321244,0.395,2.816642e-07,20189,26968,2,0
+LightGBM,log_odds,2.141670785,0.555,3.275157923e-15,20188,26969,1,1
+Random Forest,probability,0.5719101977,0.515,6.77236045e-15,20186,26968,2,3
