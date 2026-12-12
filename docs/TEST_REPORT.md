@@ -18,3 +18,12 @@ Kết quả kiểm thử phần mềm chỉ xác nhận chương trình thực h
 Không thông qua triển khai tự động. Network và Main V3 chỉ được kiểm thử
 định tuyến bằng mô hình giả lập. Cảnh báo scikit-learn của bộ LightGBM cũ
 về tên cột vẫn xuất hiện trong kiểm thử hồi quy V2.
+
+## Sau Task 30
+
+85/85 kiểm thử Python đạt. Ba kiểm thử bổ sung kiểm tra tách hai trình
+duyệt, xóa, hết hạn, lựa chọn lưu và quyền xem số liệu. npm run lint và
+npm run build đạt. Kiểm thử Chromium với Vite, FastAPI và SQLite tạm đã
+chạy qua nhập example.org bằng V3, xem tám dòng TreeSHAP, lưu, xem lịch sử,
+mở dashboard và xóa. Chiều rộng 390 px không tràn ngang ở màn hình kiểm tra.
+Không thử tải hàng loạt website qua V2.

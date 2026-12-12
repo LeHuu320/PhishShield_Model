@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+*.sqlite*
+*.db
+*.log
+node_modules/
+dist/
+.pytest_cache/
+.ipynb_checkpoints/
