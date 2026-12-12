@@ -1,0 +1,19 @@
+{
+  "version": "3.0.0",
+  "schema_sha256": "f0380d68d0a917d123bfc6600fd65968db1eeb8c65702d94ff7441c70054e746",
+  "rows": 5,
+  "labelled": 0,
+  "complete": 1,
+  "columns": 56,
+  "observed_cells": {
+    "url": 90,
+    "html": 70,
+    "rdap": 8,
+    "dns": 11
+  },
+  "files": {
+    "features.csv": "2b8b62a45350566b060f78f2ffaab372bbbdd50c655da377e7797a78cd919914",
+    "quality.jsonl": "721cebb50a7971cb920923bd1a8356f63a5e25fe4d51c6093de248a88575c39a",
+    "targets.csv": "3e178547b0a465aa05e394a72f555bb0623be82c9877b596b96a4d4879dfaaba"
+  }
+}

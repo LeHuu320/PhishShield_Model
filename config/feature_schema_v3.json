@@ -1,0 +1,420 @@
+{
+  "version": "3.0.0",
+  "fields": [
+    {
+      "name": "URLLength",
+      "group": "url",
+      "nullable": false,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "DomainLength",
+      "group": "url",
+      "nullable": false,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "IsDomainIP",
+      "group": "url",
+      "nullable": false,
+      "dtype": "int64",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "TLDLength",
+      "group": "url",
+      "nullable": false,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "NoOfSubDomain",
+      "group": "url",
+      "nullable": false,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "HasObfuscation",
+      "group": "url",
+      "nullable": false,
+      "dtype": "int64",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "NoOfObfuscatedChar",
+      "group": "url",
+      "nullable": false,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "ObfuscationRatio",
+      "group": "url",
+      "nullable": false,
+      "dtype": "float64",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "NoOfLettersInURL",
+      "group": "url",
+      "nullable": false,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "LetterRatioInURL",
+      "group": "url",
+      "nullable": false,
+      "dtype": "float64",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "NoOfDegitsInURL",
+      "group": "url",
+      "nullable": false,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "DegitRatioInURL",
+      "group": "url",
+      "nullable": false,
+      "dtype": "float64",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "NoOfEqualsInURL",
+      "group": "url",
+      "nullable": false,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "NoOfQMarkInURL",
+      "group": "url",
+      "nullable": false,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "NoOfAmpersandInURL",
+      "group": "url",
+      "nullable": false,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "NoOfOtherSpecialCharsInURL",
+      "group": "url",
+      "nullable": false,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "SpacialCharRatioInURL",
+      "group": "url",
+      "nullable": false,
+      "dtype": "float64",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "IsHTTPS",
+      "group": "url",
+      "nullable": false,
+      "dtype": "int64",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "HasTitle",
+      "group": "html",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "HasFavicon",
+      "group": "html",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "Robots",
+      "group": "html",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "IsResponsive",
+      "group": "html",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "NoOfURLRedirect",
+      "group": "html",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "NoOfSelfRedirect",
+      "group": "html",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "HasDescription",
+      "group": "html",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "NoOfPopup",
+      "group": "html",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "NoOfiFrame",
+      "group": "html",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "HasExternalFormSubmit",
+      "group": "html",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "HasSocialNet",
+      "group": "html",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "HasSubmitButton",
+      "group": "html",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "HasHiddenFields",
+      "group": "html",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "HasPasswordField",
+      "group": "html",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "Bank",
+      "group": "html",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "Pay",
+      "group": "html",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "Crypto",
+      "group": "html",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "HasCopyrightInfo",
+      "group": "html",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "NoOfImage",
+      "group": "html",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "NoOfCSS",
+      "group": "html",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "NoOfJS",
+      "group": "html",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "NoOfSelfRef",
+      "group": "html",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "NoOfEmptyRef",
+      "group": "html",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "NoOfExternalRef",
+      "group": "html",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "DomainAgeDays",
+      "group": "rdap",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "DomainUpdatedAgeDays",
+      "group": "rdap",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "DomainExpirationDays",
+      "group": "rdap",
+      "nullable": true,
+      "dtype": "int64"
+    },
+    {
+      "name": "HasRegistrar",
+      "group": "rdap",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "RDAPNameServerCount",
+      "group": "rdap",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "DomainStatusCount",
+      "group": "rdap",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "HasDNSSEC",
+      "group": "rdap",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0,
+      "max": 1
+    },
+    {
+      "name": "NumberOfIPv4",
+      "group": "dns",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "NumberOfIPv6",
+      "group": "dns",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "DNSNameServerCount",
+      "group": "dns",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "MXRecordCount",
+      "group": "dns",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "TXTRecordCount",
+      "group": "dns",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "CNAMERecordCount",
+      "group": "dns",
+      "nullable": true,
+      "dtype": "int64",
+      "min": 0
+    },
+    {
+      "name": "AverageTTL",
+      "group": "dns",
+      "nullable": true,
+      "dtype": "float64",
+      "min": 0
+    }
+  ],
+  "sha256": "f0380d68d0a917d123bfc6600fd65968db1eeb8c65702d94ff7441c70054e746"
+}
