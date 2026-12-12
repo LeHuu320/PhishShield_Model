@@ -13,6 +13,6 @@ fastapi==0.128.2
 pydantic==2.13.2
 uvicorn[standard]
 requests
-beautifulsoup4
+beautifulsoup4==4.15.0
 dnspython
 tldextract==5.4.0
