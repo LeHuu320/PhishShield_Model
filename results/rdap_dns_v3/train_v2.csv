@@ -1,0 +1,3 @@
+label,rows,rdap_failed,dns_failed,dns_failed_all_zero,dns_ok_all_zero,updated_negative,expired,HasMXRecord_mismatch,HasTXTRecord_mismatch,HasCNAME_mismatch
+0,60567,33134,24856,24856,173,4597,175,0,0,0
+1,80910,25364,2384,2384,129,763,131,0,0,0
