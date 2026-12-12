@@ -1,0 +1,36 @@
+{
+  "selected": "XGB_7",
+  "train": 163654,
+  "tune": 14537,
+  "criterion": "max F1 phishing, min FP, name",
+  "feature_columns": [
+    "URLLength",
+    "DomainLength",
+    "IsDomainIP",
+    "TLDLength",
+    "NoOfSubDomain",
+    "HasObfuscation",
+    "NoOfObfuscatedChar",
+    "ObfuscationRatio",
+    "NoOfLettersInURL",
+    "LetterRatioInURL",
+    "NoOfDegitsInURL",
+    "DegitRatioInURL",
+    "NoOfEqualsInURL",
+    "NoOfQMarkInURL",
+    "NoOfAmpersandInURL",
+    "NoOfOtherSpecialCharsInURL",
+    "SpacialCharRatioInURL",
+    "IsHTTPS"
+  ],
+  "versions": {
+    "sklearn": "1.8.0",
+    "lightgbm": "4.6.0",
+    "xgboost": "3.1.3",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3"
+  },
+  "split_sha256": "64358c2b48868ad68c45cc5f07130fb61a892d53c4d2c02dd20705cd2af13f3b",
+  "data_sha256": "4824226c33300af427d3a6249223b17ec8cbf5726b4d159db170af7dd9e35f29",
+  "pipeline_sha256": "d9c082d36a7650330ad5a78af42e3fe949e294412b4783dd39edc1b7a1c2b016"
+}
