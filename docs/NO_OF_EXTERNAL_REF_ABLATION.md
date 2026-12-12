@@ -32,6 +32,10 @@ Compare FPR, FNR, Recall_Phishing, F1_Macro and PR_AUC_Phishing between each ful
 
 If the ablated model performs acceptably, consider the ablated configuration as a candidate, but only after checking feature parity and independent real-world evaluation. Do not promote it based on Validation alone.
 
-## Important limitation
+## Task 08
 
-This experiment is a script prepared for execution; its results have not been generated in this repository yet. No claim is made that the ablation has already been run.
+The expanded [Task 08 experiment](ABLATION_STUDY.md) includes both original pairs
+(B versus O and D versus E) and all three algorithms. It reads the saved V2 split
+and writes to results/ablation. Reproduce those results with
+`python analysis/ablation_study.py`. The older standalone script above uses a
+different output directory.

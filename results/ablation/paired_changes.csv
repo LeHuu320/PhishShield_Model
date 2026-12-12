@@ -1,0 +1,334 @@
+reference,config,model,mode,reference_indicator,indicator,corrected,introduced,delta_errors,delta_fp,delta_fn
+A,C,XGBoost,fixed,True,True,22,13,-9,2,-11
+A,C,XGBoost,v2,True,True,30,19,-11,8,-19
+A,C,XGBoost,selected,True,True,30,19,-11,8,-19
+A,C,LightGBM,fixed,True,True,20,18,-2,3,-5
+A,C,LightGBM,v2,True,True,19,15,-4,2,-6
+A,C,LightGBM,selected,True,True,25,15,-10,4,-14
+A,C,Random Forest,fixed,True,True,30,52,22,29,-7
+A,C,Random Forest,v2,True,True,27,53,26,32,-6
+A,C,Random Forest,selected,True,True,31,48,17,19,-2
+A,C,XGBoost,fixed,True,False,24,13,-11,1,-12
+C,C,XGBoost,fixed,True,False,5,3,-2,-1,-1
+A,C,XGBoost,v2,True,False,28,17,-11,7,-18
+C,C,XGBoost,v2,True,False,2,2,0,-1,1
+A,C,XGBoost,selected,True,False,26,13,-13,0,-13
+C,C,XGBoost,selected,True,False,8,6,-2,-8,6
+A,C,LightGBM,fixed,True,False,20,16,-4,3,-7
+C,C,LightGBM,fixed,True,False,3,1,-2,0,-2
+A,C,LightGBM,v2,True,False,19,13,-6,4,-10
+C,C,LightGBM,v2,True,False,4,2,-2,2,-4
+A,C,LightGBM,selected,True,False,27,17,-10,7,-17
+C,C,LightGBM,selected,True,False,4,4,0,3,-3
+A,C,Random Forest,fixed,True,False,30,44,14,23,-9
+C,C,Random Forest,fixed,True,False,10,2,-8,-6,-2
+A,C,Random Forest,v2,True,False,26,43,17,26,-9
+C,C,Random Forest,v2,True,False,11,2,-9,-6,-3
+A,C,Random Forest,selected,True,False,29,36,7,9,-2
+C,C,Random Forest,selected,True,False,15,5,-10,-10,0
+B,D,XGBoost,fixed,True,True,1,0,-1,0,-1
+B,D,XGBoost,v2,True,True,2,0,-2,0,-2
+B,D,XGBoost,selected,True,True,1,1,0,1,-1
+B,D,LightGBM,fixed,True,True,2,1,-1,1,-2
+B,D,LightGBM,v2,True,True,2,1,-1,1,-2
+B,D,LightGBM,selected,True,True,0,0,0,0,0
+B,D,Random Forest,fixed,True,True,2,1,-1,1,-2
+B,D,Random Forest,v2,True,True,3,1,-2,0,-2
+B,D,Random Forest,selected,True,True,4,2,-2,-3,1
+B,D,XGBoost,fixed,True,False,2,0,-2,0,-2
+D,D,XGBoost,fixed,True,False,1,0,-1,0,-1
+B,D,XGBoost,v2,True,False,2,0,-2,0,-2
+D,D,XGBoost,v2,True,False,0,0,0,0,0
+B,D,XGBoost,selected,True,False,0,0,0,0,0
+D,D,XGBoost,selected,True,False,1,1,0,-1,1
+B,D,LightGBM,fixed,True,False,1,0,-1,0,-1
+D,D,LightGBM,fixed,True,False,1,1,0,-1,1
+B,D,LightGBM,v2,True,False,1,0,-1,0,-1
+D,D,LightGBM,v2,True,False,1,1,0,-1,1
+B,D,LightGBM,selected,True,False,0,0,0,0,0
+D,D,LightGBM,selected,True,False,0,0,0,0,0
+B,D,Random Forest,fixed,True,False,3,1,-2,-1,-1
+D,D,Random Forest,fixed,True,False,2,1,-1,-2,1
+B,D,Random Forest,v2,True,False,3,1,-2,-1,-1
+D,D,Random Forest,v2,True,False,1,1,0,-1,1
+B,D,Random Forest,selected,True,False,4,2,-2,-4,2
+D,D,Random Forest,selected,True,False,1,1,0,-1,1
+D,E,XGBoost,fixed,True,True,1,0,-1,-1,0
+D,E,XGBoost,v2,True,True,0,2,2,1,1
+D,E,XGBoost,selected,True,True,2,2,0,-2,2
+D,E,LightGBM,fixed,True,True,1,3,2,-1,3
+D,E,LightGBM,v2,True,True,1,3,2,-1,3
+D,E,LightGBM,selected,True,True,1,1,0,-1,1
+D,E,Random Forest,fixed,True,True,1,3,2,0,2
+D,E,Random Forest,v2,True,True,1,4,3,0,3
+D,E,Random Forest,selected,True,True,1,2,1,1,0
+D,E,XGBoost,fixed,False,False,1,1,0,-1,1
+E,E,XGBoost,fixed,True,False,0,0,0,0,0
+D,E,XGBoost,v2,False,False,0,1,1,0,1
+E,E,XGBoost,v2,True,False,1,0,-1,-1,0
+D,E,XGBoost,selected,False,False,1,1,0,-1,1
+E,E,XGBoost,selected,True,False,0,0,0,0,0
+D,E,LightGBM,fixed,False,False,0,1,1,0,1
+E,E,LightGBM,fixed,True,False,1,0,-1,0,-1
+D,E,LightGBM,v2,False,False,0,1,1,0,1
+E,E,LightGBM,v2,True,False,1,0,-1,0,-1
+D,E,LightGBM,selected,False,False,1,1,0,-1,1
+E,E,LightGBM,selected,True,False,0,0,0,0,0
+D,E,Random Forest,fixed,False,False,0,1,1,1,0
+E,E,Random Forest,fixed,True,False,2,0,-2,-1,-1
+D,E,Random Forest,v2,False,False,0,1,1,1,0
+E,E,Random Forest,v2,True,False,2,0,-2,0,-2
+D,E,Random Forest,selected,False,False,1,1,0,1,-1
+E,E,Random Forest,selected,True,False,1,0,-1,-1,0
+D,F,XGBoost,fixed,True,True,1,2,1,0,1
+D,F,XGBoost,v2,True,True,1,3,2,1,1
+D,F,XGBoost,selected,True,True,2,4,2,0,2
+D,F,LightGBM,fixed,True,True,1,3,2,1,1
+D,F,LightGBM,v2,True,True,1,2,1,0,1
+D,F,LightGBM,selected,True,True,1,2,1,0,1
+D,F,Random Forest,fixed,True,True,4,3,-1,0,-1
+D,F,Random Forest,v2,True,True,2,3,1,1,0
+D,F,Random Forest,selected,True,True,3,2,-1,1,-2
+D,F,XGBoost,fixed,False,False,1,4,3,0,3
+F,F,XGBoost,fixed,True,False,0,1,1,0,1
+D,F,XGBoost,v2,False,False,0,4,4,2,2
+F,F,XGBoost,v2,True,False,0,2,2,1,1
+D,F,XGBoost,selected,False,False,0,3,3,2,1
+F,F,XGBoost,selected,True,False,0,1,1,1,0
+D,F,LightGBM,fixed,False,False,1,3,2,2,0
+F,F,LightGBM,fixed,True,False,0,0,0,0,0
+D,F,LightGBM,v2,False,False,1,3,2,2,0
+F,F,LightGBM,v2,True,False,0,1,1,1,0
+D,F,LightGBM,selected,False,False,1,2,1,0,1
+F,F,LightGBM,selected,True,False,0,0,0,0,0
+D,F,Random Forest,fixed,False,False,2,3,1,2,-1
+F,F,Random Forest,fixed,True,False,0,1,1,0,1
+D,F,Random Forest,v2,False,False,2,4,2,2,0
+F,F,Random Forest,v2,True,False,0,1,1,0,1
+D,F,Random Forest,selected,False,False,3,4,1,3,-2
+F,F,Random Forest,selected,True,False,0,2,2,1,1
+D,G,XGBoost,fixed,True,True,1,1,0,0,0
+D,G,XGBoost,v2,True,True,0,1,1,0,1
+D,G,XGBoost,selected,True,True,1,1,0,-1,1
+D,G,LightGBM,fixed,True,True,1,1,0,-1,1
+D,G,LightGBM,v2,True,True,1,1,0,-1,1
+D,G,LightGBM,selected,True,True,0,0,0,0,0
+D,G,Random Forest,fixed,True,True,1,0,-1,-1,0
+D,G,Random Forest,v2,True,True,0,0,0,0,0
+D,G,Random Forest,selected,True,True,1,1,0,1,-1
+D,G,XGBoost,fixed,False,False,0,1,1,0,1
+G,G,XGBoost,fixed,True,False,0,0,0,0,0
+D,G,XGBoost,v2,False,False,0,1,1,0,1
+G,G,XGBoost,v2,True,False,0,0,0,0,0
+D,G,XGBoost,selected,False,False,1,2,1,2,-1
+G,G,XGBoost,selected,True,False,1,2,1,2,-1
+D,G,LightGBM,fixed,False,False,0,0,0,0,0
+G,G,LightGBM,fixed,True,False,0,0,0,0,0
+D,G,LightGBM,v2,False,False,0,0,0,0,0
+G,G,LightGBM,v2,True,False,0,0,0,0,0
+D,G,LightGBM,selected,False,False,1,0,-1,-1,0
+G,G,LightGBM,selected,True,False,1,0,-1,-1,0
+D,G,Random Forest,fixed,False,False,0,1,1,1,0
+G,G,Random Forest,fixed,True,False,0,1,1,0,1
+D,G,Random Forest,v2,False,False,0,0,0,0,0
+G,G,Random Forest,v2,True,False,1,1,0,-1,1
+D,G,Random Forest,selected,False,False,0,0,0,0,0
+G,G,Random Forest,selected,True,False,2,2,0,-2,2
+D,H,XGBoost,fixed,True,True,2,15,13,5,8
+D,H,XGBoost,v2,True,True,2,15,13,6,7
+D,H,XGBoost,selected,True,True,2,14,12,4,8
+D,H,LightGBM,fixed,True,True,2,13,11,4,7
+D,H,LightGBM,v2,True,True,2,12,10,3,7
+D,H,LightGBM,selected,True,True,2,11,9,2,7
+D,H,Random Forest,fixed,True,True,5,26,21,7,14
+D,H,Random Forest,v2,True,True,5,26,21,6,15
+D,H,Random Forest,selected,True,True,5,26,21,6,15
+D,H,XGBoost,fixed,False,False,2,14,12,3,9
+H,H,XGBoost,fixed,True,False,3,1,-2,-2,0
+D,H,XGBoost,v2,False,False,2,15,13,5,8
+H,H,XGBoost,v2,True,False,1,1,0,-1,1
+D,H,XGBoost,selected,False,False,2,13,11,5,6
+H,H,XGBoost,selected,True,False,1,0,-1,0,-1
+D,H,LightGBM,fixed,False,False,2,13,11,4,7
+H,H,LightGBM,fixed,True,False,1,1,0,-1,1
+D,H,LightGBM,v2,False,False,2,13,11,4,7
+H,H,LightGBM,v2,True,False,0,1,1,0,1
+D,H,LightGBM,selected,False,False,2,12,10,4,6
+H,H,LightGBM,selected,True,False,1,2,1,2,-1
+D,H,Random Forest,fixed,False,False,4,26,22,8,14
+H,H,Random Forest,fixed,True,False,3,3,0,-1,1
+D,H,Random Forest,v2,False,False,4,27,23,8,15
+H,H,Random Forest,v2,True,False,1,3,2,1,1
+D,H,Random Forest,selected,False,False,4,25,21,13,8
+H,H,Random Forest,selected,True,False,6,6,0,6,-6
+D,I,XGBoost,fixed,True,True,3,21,18,5,13
+D,I,XGBoost,v2,True,True,1,19,18,6,12
+D,I,XGBoost,selected,True,True,0,18,18,5,13
+D,I,LightGBM,fixed,True,True,2,18,16,1,15
+D,I,LightGBM,v2,True,True,2,21,19,1,18
+D,I,LightGBM,selected,True,True,1,16,15,2,13
+D,I,Random Forest,fixed,True,True,1,42,41,2,39
+D,I,Random Forest,v2,True,True,1,44,43,3,40
+D,I,Random Forest,selected,True,True,1,32,31,11,20
+D,I,XGBoost,fixed,False,False,2,24,22,3,19
+I,I,XGBoost,fixed,True,False,2,5,3,-2,5
+D,I,XGBoost,v2,False,False,1,22,21,6,15
+I,I,XGBoost,v2,True,False,0,3,3,0,3
+D,I,XGBoost,selected,False,False,1,19,18,6,12
+I,I,XGBoost,selected,True,False,2,2,0,0,0
+D,I,LightGBM,fixed,False,False,2,19,17,2,15
+I,I,LightGBM,fixed,True,False,2,3,1,0,1
+D,I,LightGBM,v2,False,False,2,19,17,2,15
+I,I,LightGBM,v2,True,False,3,1,-2,0,-2
+D,I,LightGBM,selected,False,False,2,17,15,1,14
+I,I,LightGBM,selected,True,False,1,1,0,-1,1
+D,I,Random Forest,fixed,False,False,1,41,40,5,35
+I,I,Random Forest,fixed,True,False,5,3,-2,1,-3
+D,I,Random Forest,v2,False,False,1,39,38,3,35
+I,I,Random Forest,v2,True,False,7,2,-5,-1,-4
+D,I,Random Forest,selected,False,False,4,32,28,12,16
+I,I,Random Forest,selected,True,False,6,3,-3,0,-3
+D,J,XGBoost,fixed,True,True,2,3,1,1,0
+D,J,XGBoost,v2,True,True,1,2,1,1,0
+D,J,XGBoost,selected,True,True,1,2,1,1,0
+D,J,LightGBM,fixed,True,True,0,2,2,0,2
+D,J,LightGBM,v2,True,True,0,2,2,0,2
+D,J,LightGBM,selected,True,True,0,1,1,0,1
+D,J,Random Forest,fixed,True,True,2,1,-1,-1,0
+D,J,Random Forest,v2,True,True,0,1,1,0,1
+D,J,Random Forest,selected,True,True,1,1,0,0,0
+D,J,XGBoost,fixed,False,False,0,3,3,1,2
+J,J,XGBoost,fixed,True,False,0,1,1,0,1
+D,J,XGBoost,v2,False,False,1,3,2,1,1
+J,J,XGBoost,v2,True,False,0,1,1,0,1
+D,J,XGBoost,selected,False,False,1,1,0,1,-1
+J,J,XGBoost,selected,True,False,1,0,-1,-1,0
+D,J,LightGBM,fixed,False,False,0,4,4,1,3
+J,J,LightGBM,fixed,True,False,0,2,2,0,2
+D,J,LightGBM,v2,False,False,0,4,4,1,3
+J,J,LightGBM,v2,True,False,0,2,2,0,2
+D,J,LightGBM,selected,False,False,0,2,2,0,2
+J,J,LightGBM,selected,True,False,0,1,1,0,1
+D,J,Random Forest,fixed,False,False,1,3,2,2,0
+J,J,Random Forest,fixed,True,False,0,2,2,1,1
+D,J,Random Forest,v2,False,False,1,3,2,2,0
+J,J,Random Forest,v2,True,False,0,1,1,1,0
+D,J,Random Forest,selected,False,False,2,2,0,2,-2
+J,J,Random Forest,selected,True,False,1,1,0,1,-1
+D,K,XGBoost,fixed,True,True,1,1,0,0,0
+D,K,XGBoost,v2,True,True,0,1,1,1,0
+D,K,XGBoost,selected,True,True,0,0,0,0,0
+D,K,LightGBM,fixed,True,True,0,1,1,0,1
+D,K,LightGBM,v2,True,True,1,1,0,-1,1
+D,K,LightGBM,selected,True,True,1,1,0,1,-1
+D,K,Random Forest,fixed,True,True,2,0,-2,-2,0
+D,K,Random Forest,v2,True,True,1,1,0,-1,1
+D,K,Random Forest,selected,True,True,1,0,-1,-1,0
+D,K,XGBoost,fixed,False,False,0,2,2,1,1
+K,K,XGBoost,fixed,True,False,0,1,1,1,0
+D,K,XGBoost,v2,False,False,0,1,1,1,0
+K,K,XGBoost,v2,True,False,0,0,0,0,0
+D,K,XGBoost,selected,False,False,1,1,0,1,-1
+K,K,XGBoost,selected,True,False,0,0,0,0,0
+D,K,LightGBM,fixed,False,False,0,0,0,0,0
+K,K,LightGBM,fixed,True,False,1,0,-1,-1,0
+D,K,LightGBM,v2,False,False,0,0,0,0,0
+K,K,LightGBM,v2,True,False,0,0,0,0,0
+D,K,LightGBM,selected,False,False,0,0,0,0,0
+K,K,LightGBM,selected,True,False,1,1,0,-1,1
+D,K,Random Forest,fixed,False,False,0,1,1,1,0
+K,K,Random Forest,fixed,True,False,0,2,2,1,1
+D,K,Random Forest,v2,False,False,0,0,0,0,0
+K,K,Random Forest,v2,True,False,1,1,0,0,0
+D,K,Random Forest,selected,False,False,1,1,0,1,-1
+K,K,Random Forest,selected,True,False,0,1,1,1,0
+G,L,XGBoost,fixed,True,True,1,2,1,-1,2
+G,L,XGBoost,v2,True,True,1,1,0,-1,1
+G,L,XGBoost,selected,True,True,0,1,1,0,1
+G,L,LightGBM,fixed,True,True,0,1,1,0,1
+G,L,LightGBM,v2,True,True,0,1,1,0,1
+G,L,LightGBM,selected,True,True,1,1,0,-1,1
+G,L,Random Forest,fixed,True,True,1,3,2,1,1
+G,L,Random Forest,v2,True,True,1,3,2,0,2
+G,L,Random Forest,selected,True,True,2,3,1,0,1
+G,L,XGBoost,fixed,False,False,1,1,0,-1,1
+L,L,XGBoost,fixed,True,False,1,0,-1,0,-1
+G,L,XGBoost,v2,False,False,2,1,-1,-1,0
+L,L,XGBoost,v2,True,False,1,0,-1,0,-1
+G,L,XGBoost,selected,False,False,3,2,-1,-3,2
+L,L,XGBoost,selected,True,False,1,0,-1,-1,0
+G,L,LightGBM,fixed,False,False,0,2,2,0,2
+L,L,LightGBM,fixed,True,False,0,1,1,0,1
+G,L,LightGBM,v2,False,False,0,2,2,0,2
+L,L,LightGBM,v2,True,False,0,1,1,0,1
+G,L,LightGBM,selected,False,False,0,1,1,0,1
+L,L,LightGBM,selected,True,False,0,0,0,0,0
+G,L,Random Forest,fixed,False,False,1,4,3,1,2
+L,L,Random Forest,fixed,True,False,0,2,2,0,2
+G,L,Random Forest,v2,False,False,0,4,4,1,3
+L,L,Random Forest,v2,True,False,0,2,2,0,2
+G,L,Random Forest,selected,False,False,0,2,2,2,0
+L,L,Random Forest,selected,True,False,0,1,1,0,1
+G,M,XGBoost,fixed,True,True,2,5,3,2,1
+G,M,XGBoost,v2,True,True,2,4,2,2,0
+G,M,XGBoost,selected,True,True,1,4,3,2,1
+G,M,LightGBM,fixed,True,True,1,5,4,3,1
+G,M,LightGBM,v2,True,True,1,5,4,3,1
+G,M,LightGBM,selected,True,True,1,4,3,2,1
+G,M,Random Forest,fixed,True,True,1,7,6,3,3
+G,M,Random Forest,v2,True,True,1,8,7,3,4
+G,M,Random Forest,selected,True,True,4,8,4,3,1
+G,M,XGBoost,fixed,False,False,2,5,3,2,1
+M,M,XGBoost,fixed,True,False,1,1,0,0,0
+G,M,XGBoost,v2,False,False,2,4,2,2,0
+M,M,XGBoost,v2,True,False,0,0,0,0,0
+G,M,XGBoost,selected,False,False,3,5,2,0,2
+M,M,XGBoost,selected,True,False,0,0,0,0,0
+G,M,LightGBM,fixed,False,False,1,4,3,3,0
+M,M,LightGBM,fixed,True,False,1,0,-1,0,-1
+G,M,LightGBM,v2,False,False,1,4,3,3,0
+M,M,LightGBM,v2,True,False,1,0,-1,0,-1
+G,M,LightGBM,selected,False,False,0,4,4,3,1
+M,M,LightGBM,selected,True,False,0,0,0,0,0
+G,M,Random Forest,fixed,False,False,3,5,2,3,-1
+M,M,Random Forest,fixed,True,False,3,0,-3,0,-3
+G,M,Random Forest,v2,False,False,2,4,2,2,0
+M,M,Random Forest,v2,True,False,5,0,-5,-2,-3
+G,M,Random Forest,selected,False,False,3,4,1,2,-1
+M,M,Random Forest,selected,True,False,4,1,-3,-3,0
+G,N,XGBoost,fixed,True,True,3,19,16,5,11
+G,N,XGBoost,v2,True,True,3,18,15,6,9
+G,N,XGBoost,selected,True,True,2,16,14,8,6
+G,N,LightGBM,fixed,True,True,2,18,16,6,10
+G,N,LightGBM,v2,True,True,2,16,14,4,10
+G,N,LightGBM,selected,True,True,2,15,13,6,7
+G,N,Random Forest,fixed,True,True,4,28,24,10,14
+G,N,Random Forest,v2,True,True,4,29,25,10,15
+G,N,Random Forest,selected,True,True,5,28,23,4,19
+G,N,XGBoost,fixed,False,False,3,17,14,3,11
+N,N,XGBoost,fixed,True,False,3,1,-2,-2,0
+G,N,XGBoost,v2,False,False,3,18,15,5,10
+N,N,XGBoost,v2,True,False,2,2,0,-1,1
+G,N,XGBoost,selected,False,False,3,16,13,1,12
+N,N,XGBoost,selected,True,False,5,5,0,-5,5
+G,N,LightGBM,fixed,False,False,2,16,14,5,9
+N,N,LightGBM,fixed,True,False,2,0,-2,-1,-1
+G,N,LightGBM,v2,False,False,2,16,14,4,10
+N,N,LightGBM,v2,True,False,0,0,0,0,0
+G,N,LightGBM,selected,False,False,1,15,14,10,4
+N,N,LightGBM,selected,True,False,3,3,0,3,-3
+G,N,Random Forest,fixed,False,False,5,24,19,7,12
+N,N,Random Forest,fixed,True,False,4,0,-4,-3,-1
+G,N,Random Forest,v2,False,False,4,25,21,7,14
+N,N,Random Forest,v2,True,False,5,1,-4,-4,0
+G,N,Random Forest,selected,False,False,4,23,19,5,14
+N,N,Random Forest,selected,True,False,5,1,-4,-1,-3
+B,O,XGBoost,fixed,True,True,1,0,-1,-1,0
+B,O,XGBoost,v2,True,True,1,0,-1,-1,0
+B,O,XGBoost,selected,True,True,1,1,0,-1,1
+B,O,LightGBM,fixed,True,True,0,0,0,0,0
+B,O,LightGBM,v2,True,True,0,1,1,0,1
+B,O,LightGBM,selected,True,True,1,1,0,-1,1
+B,O,Random Forest,fixed,True,True,2,3,1,2,-1
+B,O,Random Forest,v2,True,True,1,4,3,1,2
+B,O,Random Forest,selected,True,True,3,4,1,1,0
