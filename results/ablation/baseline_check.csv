@@ -1,0 +1,7 @@
+model,threshold,outcome,task07,rerun,corrected_records,introduced_records
+XGBoost,0.395,FP,2,1,33049,
+XGBoost,0.395,FN,0,1,,95626
+LightGBM,0.555,FP,1,1,,
+LightGBM,0.555,FN,1,1,,
+Random Forest,0.515,FP,2,2,,
+Random Forest,0.515,FN,3,3,,
