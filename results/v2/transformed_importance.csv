@@ -1,0 +1,211 @@
+model,input,metric,importance
+XGBoost,URLLength,mean_gain,0.012381399169761845
+XGBoost,DomainLength,mean_gain,0.000900215477982474
+XGBoost,IsDomainIP,mean_gain,0.0
+XGBoost,TLDLength,mean_gain,0.00045764283718447606
+XGBoost,NoOfSubDomain,mean_gain,0.007254238310381088
+XGBoost,HasObfuscation,mean_gain,0.0
+XGBoost,NoOfObfuscatedChar,mean_gain,0.0
+XGBoost,ObfuscationRatio,mean_gain,0.0
+XGBoost,NoOfLettersInURL,mean_gain,0.0024322506740563567
+XGBoost,LetterRatioInURL,mean_gain,0.0010019769057405144
+XGBoost,NoOfDegitsInURL,mean_gain,0.0024040020302813323
+XGBoost,DegitRatioInURL,mean_gain,0.0007230849075016627
+XGBoost,NoOfEqualsInURL,mean_gain,0.003105751967207304
+XGBoost,NoOfQMarkInURL,mean_gain,0.0
+XGBoost,NoOfAmpersandInURL,mean_gain,0.0
+XGBoost,NoOfOtherSpecialCharsInURL,mean_gain,0.01644535751109512
+XGBoost,SpacialCharRatioInURL,mean_gain,0.0005477218126615346
+XGBoost,IsHTTPS,mean_gain,0.009763519373818707
+XGBoost,CharContinuationRate,mean_gain,0.001211732986893288
+XGBoost,LineOfCode,mean_gain,0.043249059885604055
+XGBoost,LargestLineLength,mean_gain,0.0007425604343315401
+XGBoost,HasTitle,mean_gain,0.0005345832957287599
+XGBoost,DomainTitleMatchScore,mean_gain,0.002361170039000405
+XGBoost,URLTitleMatchScore,mean_gain,0.00046521047346047956
+XGBoost,HasFavicon,mean_gain,9.325806694404057e-05
+XGBoost,Robots,mean_gain,0.00010710243180773196
+XGBoost,IsResponsive,mean_gain,0.00015205245437057438
+XGBoost,NoOfURLRedirect,mean_gain,0.00013234028429297113
+XGBoost,NoOfSelfRedirect,mean_gain,1.1860856944412773e-05
+XGBoost,HasDescription,mean_gain,0.0063234521685920355
+XGBoost,NoOfPopup,mean_gain,0.000139289755204112
+XGBoost,NoOfiFrame,mean_gain,0.00013807918136458933
+XGBoost,HasExternalFormSubmit,mean_gain,2.8471711449953463e-06
+XGBoost,HasSocialNet,mean_gain,0.012063112226236832
+XGBoost,HasSubmitButton,mean_gain,0.00010548230158611473
+XGBoost,HasHiddenFields,mean_gain,1.3706774684890854e-05
+XGBoost,HasPasswordField,mean_gain,0.0005464813491878446
+XGBoost,Bank,mean_gain,0.00010936458525945884
+XGBoost,Pay,mean_gain,0.0
+XGBoost,Crypto,mean_gain,0.0003954008317966614
+XGBoost,HasCopyrightInfo,mean_gain,0.002999412390458946
+XGBoost,NoOfImage,mean_gain,0.00527908751244297
+XGBoost,NoOfCSS,mean_gain,0.0005128833049079606
+XGBoost,NoOfJS,mean_gain,0.001398750943582859
+XGBoost,NoOfSelfRef,mean_gain,0.03974933960625281
+XGBoost,NoOfEmptyRef,mean_gain,0.00010871644294893665
+XGBoost,NoOfExternalRef,mean_gain,0.8144895512929393
+XGBoost,DomainAgeDays,mean_gain,0.0011430350242521469
+XGBoost,DomainUpdatedAgeDays,mean_gain,0.0034842854701732833
+XGBoost,DomainExpirationDays,mean_gain,4.7296930007655484e-05
+XGBoost,HasRegistrar,mean_gain,0.00027688432868309265
+XGBoost,RDAPNameServerCount,mean_gain,0.00018198618084146434
+XGBoost,DomainStatusCount,mean_gain,0.0004391628650926334
+XGBoost,HasDNSSEC,mean_gain,4.207616115869777e-05
+XGBoost,RDAPSuccess,mean_gain,0.00023833483512793738
+XGBoost,NumberOfIPv4,mean_gain,0.0005433758540328397
+XGBoost,NumberOfIPv6,mean_gain,0.00013746153986867994
+XGBoost,DNSNameServerCount,mean_gain,2.8833217862247905e-05
+XGBoost,HasMXRecord,mean_gain,0.00028768956240181814
+XGBoost,MXRecordCount,mean_gain,7.64340373375375e-05
+XGBoost,HasTXTRecord,mean_gain,2.8967783971135886e-06
+XGBoost,TXTRecordCount,mean_gain,0.0
+XGBoost,HasCNAME,mean_gain,0.00032167160262445147
+XGBoost,CNAMERecordCount,mean_gain,0.0003216635408633372
+XGBoost,AverageTTL,mean_gain,0.00012923561859714227
+XGBoost,DNSSuccess,mean_gain,0.0007315722248289685
+XGBoost,missingindicator_DomainAgeDays,mean_gain,1.431691921590121e-05
+XGBoost,missingindicator_DomainUpdatedAgeDays,mean_gain,0.0
+XGBoost,missingindicator_DomainExpirationDays,mean_gain,0.0
+XGBoost,missingindicator_AverageTTL,mean_gain,0.0006987372829910196
+LightGBM,URLLength,total_gain,0.007342680953939809
+LightGBM,DomainLength,total_gain,0.0003267657705934001
+LightGBM,IsDomainIP,total_gain,0.0
+LightGBM,TLDLength,total_gain,8.769939998948363e-05
+LightGBM,NoOfSubDomain,total_gain,0.0071195854236697645
+LightGBM,HasObfuscation,total_gain,1.511827518958003e-08
+LightGBM,NoOfObfuscatedChar,total_gain,0.0
+LightGBM,ObfuscationRatio,total_gain,0.0
+LightGBM,NoOfLettersInURL,total_gain,0.0016950107662571318
+LightGBM,LetterRatioInURL,total_gain,0.002384132509314543
+LightGBM,NoOfDegitsInURL,total_gain,0.002993471540801824
+LightGBM,DegitRatioInURL,total_gain,0.000491333397075637
+LightGBM,NoOfEqualsInURL,total_gain,2.6731966705547533e-05
+LightGBM,NoOfQMarkInURL,total_gain,5.294239711177052e-05
+LightGBM,NoOfAmpersandInURL,total_gain,0.0
+LightGBM,NoOfOtherSpecialCharsInURL,total_gain,0.03165555574813466
+LightGBM,SpacialCharRatioInURL,total_gain,0.0005978985711077501
+LightGBM,IsHTTPS,total_gain,0.01574059095848786
+LightGBM,CharContinuationRate,total_gain,0.0005473838345708446
+LightGBM,LineOfCode,total_gain,0.11215026741867051
+LightGBM,LargestLineLength,total_gain,0.0012700246802889075
+LightGBM,HasTitle,total_gain,4.706310078813876e-06
+LightGBM,DomainTitleMatchScore,total_gain,0.0012744336215222485
+LightGBM,URLTitleMatchScore,total_gain,6.373918470554098e-05
+LightGBM,HasFavicon,total_gain,0.0
+LightGBM,Robots,total_gain,1.3829154965630398e-06
+LightGBM,IsResponsive,total_gain,0.0
+LightGBM,NoOfURLRedirect,total_gain,5.541041714287734e-07
+LightGBM,NoOfSelfRedirect,total_gain,0.0
+LightGBM,HasDescription,total_gain,0.0029104505467306744
+LightGBM,NoOfPopup,total_gain,7.735983375899168e-06
+LightGBM,NoOfiFrame,total_gain,5.194385172586324e-06
+LightGBM,HasExternalFormSubmit,total_gain,7.527979854382566e-07
+LightGBM,HasSocialNet,total_gain,0.006394063100052533
+LightGBM,HasSubmitButton,total_gain,1.7637006048571252e-06
+LightGBM,HasHiddenFields,total_gain,1.102332419003573e-06
+LightGBM,HasPasswordField,total_gain,8.290434131279835e-08
+LightGBM,Bank,total_gain,4.180900351748564e-07
+LightGBM,Pay,total_gain,0.0
+LightGBM,Crypto,total_gain,3.827116742740345e-07
+LightGBM,HasCopyrightInfo,total_gain,0.0015158145523739264
+LightGBM,NoOfImage,total_gain,0.005512933261964768
+LightGBM,NoOfCSS,total_gain,0.00011875841834606295
+LightGBM,NoOfJS,total_gain,0.0010556859885117926
+LightGBM,NoOfSelfRef,total_gain,0.05829605541850199
+LightGBM,NoOfEmptyRef,total_gain,3.5360284301014404e-06
+LightGBM,NoOfExternalRef,total_gain,0.7367981391167364
+LightGBM,DomainAgeDays,total_gain,0.0003222794982059792
+LightGBM,DomainUpdatedAgeDays,total_gain,0.0006822514237485043
+LightGBM,DomainExpirationDays,total_gain,1.5058183288554946e-05
+LightGBM,HasRegistrar,total_gain,1.9903172345092996e-06
+LightGBM,RDAPNameServerCount,total_gain,1.3668680887323121e-06
+LightGBM,DomainStatusCount,total_gain,1.2068129936055993e-05
+LightGBM,HasDNSSEC,total_gain,1.340110131251828e-07
+LightGBM,RDAPSuccess,total_gain,0.0
+LightGBM,NumberOfIPv4,total_gain,0.0001055432335478115
+LightGBM,NumberOfIPv6,total_gain,1.9517084696425526e-07
+LightGBM,DNSNameServerCount,total_gain,2.5193581359876062e-08
+LightGBM,HasMXRecord,total_gain,0.0
+LightGBM,MXRecordCount,total_gain,1.569744451707368e-08
+LightGBM,HasTXTRecord,total_gain,0.0
+LightGBM,TXTRecordCount,total_gain,1.3860921290083378e-07
+LightGBM,HasCNAME,total_gain,2.5117149608026505e-05
+LightGBM,CNAMERecordCount,total_gain,3.348564022741781e-06
+LightGBM,AverageTTL,total_gain,1.596308551998714e-05
+LightGBM,DNSSuccess,total_gain,0.0003268104849868753
+LightGBM,missingindicator_DomainAgeDays,total_gain,3.7479529415381482e-06
+LightGBM,missingindicator_DomainUpdatedAgeDays,total_gain,0.0
+LightGBM,missingindicator_DomainExpirationDays,total_gain,0.0
+LightGBM,missingindicator_AverageTTL,total_gain,3.417049854570319e-05
+Random Forest,URLLength,MDI,0.010503046116981695
+Random Forest,DomainLength,MDI,0.0015719000363380645
+Random Forest,IsDomainIP,MDI,3.7644970769468203e-06
+Random Forest,TLDLength,MDI,0.0003054937832203328
+Random Forest,NoOfSubDomain,MDI,0.004676421081200949
+Random Forest,HasObfuscation,MDI,4.12999625819449e-06
+Random Forest,NoOfObfuscatedChar,MDI,4.520250914867189e-06
+Random Forest,ObfuscationRatio,MDI,1.5813681287609598e-06
+Random Forest,NoOfLettersInURL,MDI,0.00934704231462233
+Random Forest,LetterRatioInURL,MDI,0.00729912894080255
+Random Forest,NoOfDegitsInURL,MDI,0.012860799771204455
+Random Forest,DegitRatioInURL,MDI,0.014206638431633112
+Random Forest,NoOfEqualsInURL,MDI,0.00038017033750419987
+Random Forest,NoOfQMarkInURL,MDI,0.00034755594026896234
+Random Forest,NoOfAmpersandInURL,MDI,1.5504491175359567e-05
+Random Forest,NoOfOtherSpecialCharsInURL,MDI,0.03702145070760219
+Random Forest,SpacialCharRatioInURL,MDI,0.006652862621820855
+Random Forest,IsHTTPS,MDI,0.026280260589666735
+Random Forest,CharContinuationRate,MDI,0.002324612253250522
+Random Forest,LineOfCode,MDI,0.14983829067351376
+Random Forest,LargestLineLength,MDI,0.01689833140940246
+Random Forest,HasTitle,MDI,0.0015706518959473607
+Random Forest,DomainTitleMatchScore,MDI,0.009512759675558159
+Random Forest,URLTitleMatchScore,MDI,0.0073480739445847135
+Random Forest,HasFavicon,MDI,0.005304555864425549
+Random Forest,Robots,MDI,0.000141623455531072
+Random Forest,IsResponsive,MDI,0.004739539411065974
+Random Forest,NoOfURLRedirect,MDI,6.554603924401444e-05
+Random Forest,NoOfSelfRedirect,MDI,5.349647962085331e-06
+Random Forest,HasDescription,MDI,0.030351798493740176
+Random Forest,NoOfPopup,MDI,7.86319036148267e-05
+Random Forest,NoOfiFrame,MDI,0.005895511134633228
+Random Forest,HasExternalFormSubmit,MDI,5.877032288302105e-06
+Random Forest,HasSocialNet,MDI,0.05911788557621303
+Random Forest,HasSubmitButton,MDI,0.005850040601227861
+Random Forest,HasHiddenFields,MDI,0.002823979102835254
+Random Forest,HasPasswordField,MDI,0.00018162578069455266
+Random Forest,Bank,MDI,6.879228674488125e-05
+Random Forest,Pay,MDI,0.00019241871654144055
+Random Forest,Crypto,MDI,2.3722686256927665e-05
+Random Forest,HasCopyrightInfo,MDI,0.037033373683184524
+Random Forest,NoOfImage,MDI,0.12997763748901378
+Random Forest,NoOfCSS,MDI,0.0625333083266507
+Random Forest,NoOfJS,MDI,0.0664428515786256
+Random Forest,NoOfSelfRef,MDI,0.09971724029917697
+Random Forest,NoOfEmptyRef,MDI,0.004466981142661984
+Random Forest,NoOfExternalRef,MDI,0.1534084966891981
+Random Forest,DomainAgeDays,MDI,0.0014601106730829086
+Random Forest,DomainUpdatedAgeDays,MDI,0.00040730458202140713
+Random Forest,DomainExpirationDays,MDI,0.000197245784187353
+Random Forest,HasRegistrar,MDI,8.199434467919198e-05
+Random Forest,RDAPNameServerCount,MDI,0.00019099087434039304
+Random Forest,DomainStatusCount,MDI,0.00041294476052681703
+Random Forest,HasDNSSEC,MDI,1.0148249598364312e-05
+Random Forest,RDAPSuccess,MDI,9.933733347825685e-05
+Random Forest,NumberOfIPv4,MDI,0.0018565080367082768
+Random Forest,NumberOfIPv6,MDI,0.00010934564307375055
+Random Forest,DNSNameServerCount,MDI,8.607598902496084e-05
+Random Forest,HasMXRecord,MDI,6.338222769307672e-05
+Random Forest,MXRecordCount,MDI,0.00010029182584108315
+Random Forest,HasTXTRecord,MDI,2.5212005620051023e-05
+Random Forest,TXTRecordCount,MDI,5.3523647660957304e-05
+Random Forest,HasCNAME,MDI,0.00035004900405063966
+Random Forest,CNAMERecordCount,MDI,0.0004969205403405254
+Random Forest,AverageTTL,MDI,0.0003396449984631468
+Random Forest,DNSSuccess,MDI,0.00273613643825407
+Random Forest,missingindicator_DomainAgeDays,MDI,8.825342112724119e-05
+Random Forest,missingindicator_DomainUpdatedAgeDays,MDI,0.00010525561688556942
+Random Forest,missingindicator_DomainExpirationDays,MDI,8.110398113283014e-05
+Random Forest,missingindicator_AverageTTL,MDI,0.003246441952000617
