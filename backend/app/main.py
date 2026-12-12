@@ -1,7 +1,7 @@
 
 from fastapi import FastAPI
 
-from app.api.routes import health, prediction, research_v3, history
+from app.api.routes import health, prediction, research_v3, history, admin
 
 
 app = FastAPI(
@@ -37,3 +37,4 @@ def root():
 
 app.include_router(research_v3.router, prefix="/api/v3", tags=["V3 research"])
 app.include_router(history.router, prefix="/api/history", tags=["History"])
+app.include_router(admin.router, prefix="/api/admin", tags=["Admin"])

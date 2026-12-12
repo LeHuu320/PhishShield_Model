@@ -1,3 +1,4 @@
+import Dashboard from './Dashboard'
 import { useState } from 'react'
 import axios from 'axios'
 import './App.css'
@@ -104,11 +105,11 @@ function Checker() {
 
 export default function App() {
   const [tab,setTab]=useState('Kiểm tra')
-  const tabs=['Kiểm tra','Lịch sử']
+  const tabs=['Kiểm tra','Lịch sử','Quản trị']
   return <><header><div className="wrap row">
     <div className="brand"><Shield/>PhishShield <span>AI</span></div>
     <nav>{tabs.map(t=><button key={t} aria-current={tab===t?'page':undefined} onClick={()=>setTab(t)}>{t}</button>)}</nav>
   </div></header>
-  <main className="wrap">{tab==='Kiểm tra'?<Checker/>:<History/>}</main>
+  <main className="wrap">{tab==='Kiểm tra'?<Checker/>:tab==='Lịch sử'?<History/>:<Dashboard/>}</main>
   <footer className="wrap">PhishShield AI · Bản nghiên cứu</footer></>
 }

@@ -46,3 +46,12 @@ def recent(token):
 def delete(token):
     with database() as db:
         return db.execute("DELETE FROM checks WHERE owner=?", (owner(token),)).rowcount
+
+
+def stats():
+    with database() as db:
+        days = db.execute("""SELECT substr(created,1,10) AS day, COUNT(*) AS total,
+            SUM(prediction IS 0) AS flagged, SUM(prediction IS NULL) AS inconclusive,
+            SUM(mode='v3') AS url_model FROM checks GROUP BY day ORDER BY day DESC""").fetchall()
+    return {"days": [dict(day) for day in days],
+            **{key: sum(day[key] for day in days) for key in ("total", "flagged", "inconclusive", "url_model")}}

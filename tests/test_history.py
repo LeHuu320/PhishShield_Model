@@ -46,3 +46,13 @@ class HistoryTests(unittest.TestCase):
         with database() as db:
             db.execute("UPDATE checks SET created=datetime('now','-31 days')")
         self.assertEqual(self.client.get("/api/history").json(), [])
+
+    def test_admin(self):
+        self.record()
+        with patch.dict(os.environ, PHISHSHIELD_ADMIN_TOKEN=""):
+            self.assertEqual(self.client.get("/api/admin/stats").status_code, 503)
+        with patch.dict(os.environ, PHISHSHIELD_ADMIN_TOKEN="unit-test"):
+            self.assertEqual(self.client.get("/api/admin/stats").status_code, 403)
+            data = self.client.get("/api/admin/stats", headers={"Authorization": "Bearer unit-test"}).json()
+            self.assertEqual((data["total"], data["url_model"]), (1, 1))
+            self.assertNotIn("example.org", str(data))
