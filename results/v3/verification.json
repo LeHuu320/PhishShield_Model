@@ -1,0 +1,17 @@
+{
+  "test_rows": 35487,
+  "overlap_domains": 0,
+  "test_vectors_also_in_train": 33158,
+  "errors_on_shared_vectors": 518,
+  "errors_on_new_vectors": 24,
+  "regression_domains": {
+    "TC001": "absent",
+    "TC002": "absent",
+    "TC003": "absent",
+    "TC004": "absent",
+    "TC005": "train",
+    "TC006": "absent",
+    "TC007": "absent",
+    "TC008": "absent"
+  }
+}

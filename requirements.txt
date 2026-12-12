@@ -16,3 +16,4 @@ requests
 beautifulsoup4==4.15.0
 dnspython==2.9.2
 tldextract==5.4.0
+httpx==0.28.1
