@@ -61,3 +61,27 @@ class RoutingTests(unittest.TestCase):
         result = predict_url("https://example.org/")
         self.assertEqual(result["quality"]["available"], 18)
         self.assertEqual(result["prediction"], int(result["phishing_probability"] < result["threshold"]))
+
+
+class ExplanationTests(unittest.TestCase):
+    def test_shap_sum(self):
+        from scipy.special import expit
+        from backend.app.services.prediction_v3 import predict_row
+        result = predict_row(sample(4))
+        self.assertEqual(result["explanation_method"], "TreeSHAP")
+        items = result["explanation"]
+        self.assertEqual(len(items), 8)
+        total = result["base_value"] + result["other_contributions"] + sum(i["contribution"] for i in items)
+        self.assertAlmostEqual(1-expit(total), result["raw_phishing_probability"], places=5)
+        self.assertTrue(all(not i["imputed"] for i in items))
+
+    def test_imputation(self):
+        import numpy as np
+        import pandas as pd
+        from backend.app.services.explain_v3 import explain
+        bundle = load_v3("url")
+        frame = pd.DataFrame([dict.fromkeys(bundle["feature_columns"], np.nan)])
+        raw = bundle["pipeline"].predict_proba(frame)[0, 0]
+        items = explain(bundle, frame, raw)["explanation"]
+        self.assertTrue(all(i["imputed"] and i["observed"] is None for i in items))
+        self.assertTrue(all(np.isfinite(i["input_used"]) for i in items))

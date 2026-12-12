@@ -1,0 +1,43 @@
+"""TreeSHAP cho đầu ra gốc của mô hình cây nhị phân V3."""
+import math
+import numpy as np
+import pandas as pd
+from scipy.special import expit
+import xgboost as xgb
+
+from .explain_service import FEATURE_LABELS
+
+
+def explain(bundle, frame, raw_phishing, top_k=8):
+    pipe = bundle["pipeline"]
+    transformed = pipe["imputer"].transform(frame)
+    names = list(pipe["imputer"].get_feature_names_out(bundle["feature_columns"]))
+    values = np.asarray(transformed)[0]
+    model = pipe["model"]
+    if isinstance(model, xgb.XGBClassifier):
+        matrix = xgb.DMatrix(transformed, feature_names=names, nthread=1)
+        phi = model.get_booster().predict(matrix, pred_contribs=True)[0]
+    elif hasattr(model, "booster_"):
+        phi = model.booster_.predict(transformed, pred_contrib=True, num_threads=1)[0]
+    else:
+        raise ValueError("Chưa hỗ trợ TreeSHAP cho mô hình này")
+    if len(phi) != len(names)+1 or not np.isfinite(phi).all():
+        raise ValueError("Sai số lượng đóng góp hoặc giá trị không hữu hạn")
+    total = math.fsum(phi)
+    if not math.isclose(float(expit(total)), 1-raw_phishing, abs_tol=1e-5):
+        raise ValueError("Tổng TreeSHAP không khớp mô hình")
+    items = []
+    for index in np.argsort(-np.abs(phi[:-1]), kind="stable")[:top_k]:
+        name = str(names[index])
+        contribution = float(phi[index])
+        missing = bool(pd.isna(frame[name].iloc[0]))
+        items.append(dict(feature=name, display_name=FEATURE_LABELS.get(name, name),
+                          observed=None if missing else float(frame[name].iloc[0]),
+                          input_used=float(values[index]), imputed=missing, contribution=contribution,
+                          direction="legitimate" if contribution > 0 else
+                          "phishing" if contribution < 0 else "neutral"))
+    return dict(explanation=items, explanation_method="TreeSHAP", base_value=float(phi[-1]),
+                other_contributions=total-float(phi[-1])-math.fsum(i["contribution"] for i in items),
+                raw_phishing_probability=raw_phishing,
+                explanation_note="Đóng góp theo log-odds lớp hợp pháp trước hiệu chỉnh. "
+                                 "Dấu âm hướng về phishing. Không biểu thị quan hệ nhân quả.")

@@ -9,6 +9,7 @@ from .calibration_v3 import calibrated
 from .feature_pipeline_v3 import from_snapshot
 from .model_loader import load_v3
 from .quality_v3 import assess
+from .explain_v3 import explain
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +39,11 @@ def predict_row(row):
         result.update(status="complete" if role == "main" else "partial", configuration=role,
                       prediction=int(prob < threshold), phishing_probability=prob,
                       threshold=threshold, model_name=bundle["model_name"])
+        try:
+            result.update(explain(bundle, frame, raw))
+        except Exception as exc:
+            logger.warning("v3_explanation_failed role=%s error=%s", role, type(exc).__name__)
+            result["explanation_method"] = None
         return result
     return result
 
