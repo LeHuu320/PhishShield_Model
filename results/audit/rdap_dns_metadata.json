@@ -1,0 +1,25 @@
+{
+  "sha256": "0c9a83b76ea95c68947228e3adc121518c880c7dbd2c087a8cc52e5f77cc961a",
+  "features": [
+    "DomainAgeDays",
+    "DomainUpdatedAgeDays",
+    "DomainExpirationDays",
+    "HasRegistrar",
+    "RDAPNameServerCount",
+    "DomainStatusCount",
+    "HasDNSSEC",
+    "RDAPSuccess",
+    "NumberOfIPv4",
+    "NumberOfIPv6",
+    "DNSNameServerCount",
+    "HasMXRecord",
+    "MXRecordCount",
+    "HasTXTRecord",
+    "TXTRecordCount",
+    "HasCNAME",
+    "CNAMERecordCount",
+    "AverageTTL",
+    "DNSSuccess"
+  ],
+  "domains_both_labels": 54
+}
