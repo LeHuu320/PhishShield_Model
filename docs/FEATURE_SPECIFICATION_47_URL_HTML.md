@@ -183,3 +183,35 @@ Nguồn tham khảo: Prasad & Chandra, “PhiUSIIL: A diverse security profile e
 | LetterRatioInURL | 15/200 | 7.5% |
 
 CharContinuationRate chưa được so sánh vì Backend chưa có công thức. Tỷ lệ trên được tính bằng cách chạy lại các phép đếm/công thức hiện tại trên chuỗi URL và đối chiếu giá trị CSV; các trường hợp sai khác cần được phân tích theo từng loại URL trước khi sửa. Không ngoại suy các tỷ lệ này ra toàn bộ 235.795 dòng.
+
+## Task 01 — Kiểm định toàn bộ URL trên phiên bản 9b51329
+
+Chạy `python backend/scripts/audit_feature_parity.py` từ thư mục gốc.
+Kiểm thử bằng `python -m unittest discover -s tests`. Các tệp đầu ra chuyển từ
+`PhishShield_Week4_Model_Training_V2_Results/feature_parity` sang
+[results/audit](../results/audit). CSV trong Git dùng LF. Khi đổi LF sang CRLF,
+SHA-256 trùng với báo cáo huấn luyện V2. Không sửa CSV đầu vào.
+
+Đã đọc 235.795 dòng, gồm 100.945 mẫu phishing (0) và 134.850 mẫu hợp pháp (1).
+Không có lỗi phân tích URL. Dùng kết quả này thay cho ước lượng 200 dòng ở trên.
+
+| Đặc trưng | Khớp toàn bộ | Phishing | Hợp pháp |
+|---|---:|---:|---:|
+| URLLength | 79,37% | 51,81% | 100% |
+| NoOfLettersInURL | 26,73% | 62,43% | 0% |
+| LetterRatioInURL | 6,33% | 14,79% | 0% |
+| CharContinuationRate | Chưa tính được | — | — |
+
+[Chi tiết 19 cột](../results/audit/url_feature_parity.csv). Với mỗi nhóm,
+`exact_rate` là tỷ lệ bằng nhau tuyệt đối trên các cặp số hữu hạn, `mae` là
+sai số tuyệt đối trung bình. `within` đếm sai số ≤ 1e-8. `mismatches` đếm
+sai số lớn hơn ngưỡng này. Hai cột missing đếm riêng từng phía, có thể trùng.
+Khi không có cặp hợp lệ, để trống tỷ lệ và MAE. Tệp mismatches chứa tối đa
+10 ví dụ đầu mỗi cột, đánh số bản ghi từ 1 sau tiêu đề, không lưu URL.
+
+Ưu tiên kiểm tra cách chuẩn hóa chuỗi và đếm chữ cái. Không dùng nhãn để
+chọn công thức. Chênh lệch theo lớp chưa chứng minh nguyên nhân dự đoán sai.
+Do đã xem thống kê toàn bộ dữ liệu, cần tập độc lập để đánh giá cuối cùng.
+
+Hai cột so khớp tiêu đề trong CSV có miền quan sát 0–100, trong khi
+`_match_score` trả 0–1. Cần kiểm tra cả công thức và đơn vị ở Task 02.

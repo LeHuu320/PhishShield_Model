@@ -10,6 +10,8 @@ unimplemented by the current extractor and is not scored.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import sys
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -23,7 +25,7 @@ from url_feature_extractor import URL_FEATURE_COLUMNS, extract_url_features  # n
 from html_dom_feature_extractor import _match_score  # noqa: E402
 
 INPUT_FILE = ROOT / "PhiUSIIL_Extended_WHOIS_DNS.csv"
-OUTPUT_DIR = ROOT / "PhishShield_Week4_Model_Training_V2_Results" / "feature_parity"
+OUTPUT_DIR = ROOT / "results" / "audit"
 CHUNK_SIZE = 5000
 TOLERANCE = 1e-8
 MAX_EXAMPLES = 10
@@ -48,109 +50,77 @@ def current_title_features(url: str, title: str) -> dict[str, float]:
     }
 
 
-def main():
-    if not INPUT_FILE.exists():
-        raise FileNotFoundError(
-            f"Missing {INPUT_FILE}. Run from a checkout containing the extended CSV."
-        )
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    counts = {
-        name: {"rows": 0, "matched": 0, "mismatched": 0, "examples": []}
-        for name in ALL_CHECKS
-    }
-    total_rows = 0
-    invalid_urls = 0
-
-    for chunk in pd.read_csv(INPUT_FILE, low_memory=False, chunksize=CHUNK_SIZE):
-        required = {"URL", "Title"} | set(ALL_CHECKS)
-        missing = sorted(required - set(chunk.columns))
-        if missing:
-            raise ValueError(f"CSV missing columns: {missing}")
-
-        for record in chunk.to_dict(orient="records"):
-            total_rows += 1
-            url = str(record["URL"]).strip()
-            title_value = record.get("Title")
-            title = "" if pd.isna(title_value) else str(title_value)
-
+def audit(source=INPUT_FILE, output=OUTPUT_DIR, chunksize=CHUNK_SIZE):
+    features = URL_FEATURE_COLUMNS + TITLE_FEATURES_TO_CHECK
+    required = ["URL", "Title", "label", *features]
+    groups = ("all", "0", "1")
+    stats = {(name, group): dict(rows=0, compared=0, exact=0, within=0,
+                                 missing_csv=0, missing_backend=0, error_sum=0.0)
+             for name in features for group in groups}
+    examples = {name: [] for name in features}
+    total = invalid = 0
+    for chunk in pd.read_csv(source, usecols=required, chunksize=chunksize,
+                             keep_default_na=False, dtype=str, skip_blank_lines=False):
+        labels = pd.to_numeric(chunk.label, errors="raise")
+        if not labels.isin([0, 1]).all():
+            raise ValueError("Nhãn phải là 0 hoặc 1")
+        predictions = []
+        for url, title in zip(chunk.URL, chunk.Title):
+            url = url.strip()
             try:
-                url_values = extract_url_features(url)
-                title_values = current_title_features(url, title)
-            except Exception as exc:
-                invalid_urls += 1
-                for name in ALL_CHECKS:
-                    counts[name]["rows"] += 1
-                    counts[name]["mismatched"] += 1
-                    if len(counts[name]["examples"]) < MAX_EXAMPLES:
-                        counts[name]["examples"].append({
-                            "URL": url,
-                            "expected": record.get(name),
-                            "backend_value": None,
-                            "error": str(exc),
-                        })
-                continue
-
-            predicted = {**url_values, **title_values}
-            for name in ALL_CHECKS:
-                expected = pd.to_numeric(pd.Series([record.get(name)]), errors="coerce").iloc[0]
-                actual = predicted.get(name)
-                counts[name]["rows"] += 1
-                matched = (
-                    pd.notna(expected)
-                    and actual is not None
-                    and np.isfinite(float(actual))
-                    and abs(float(expected) - float(actual)) <= TOLERANCE
-                )
-                if matched:
-                    counts[name]["matched"] += 1
-                else:
-                    counts[name]["mismatched"] += 1
-                    if len(counts[name]["examples"]) < MAX_EXAMPLES:
-                        counts[name]["examples"].append({
-                            "URL": url,
-                            "Title": title[:180],
-                            "expected": None if pd.isna(expected) else float(expected),
-                            "backend_value": actual,
-                        })
-
-    summary_rows = []
-    example_rows = []
-    for name, item in counts.items():
-        rows = item["rows"]
-        summary_rows.append({
-            "Feature": name,
-            "Rows": rows,
-            "Exact_Matches": item["matched"],
-            "Mismatches": item["mismatched"],
-            "Exact_Match_Rate": item["matched"] / rows if rows else np.nan,
-        })
-        for example in item["examples"]:
-            example_rows.append({"Feature": name, **example})
-
-    summary = pd.DataFrame(summary_rows).sort_values("Exact_Match_Rate")
-    summary.to_csv(OUTPUT_DIR / "feature_parity_summary.csv", index=False)
-    pd.DataFrame(example_rows).to_csv(
-        OUTPUT_DIR / "feature_parity_mismatch_examples.csv", index=False
-    )
-    metadata = {
-        "dataset": INPUT_FILE.name,
-        "rows_scanned": total_rows,
-        "invalid_url_rows": invalid_urls,
-        "chunk_size": CHUNK_SIZE,
-        "tolerance": TOLERANCE,
-        "char_continuation_rate": "not_scored: current Backend returns None",
-        "html_dom_scope": (
-            "Only DomainTitleMatchScore and URLTitleMatchScore are checked "
-            "because CSV contains Title but no original HTML snapshots."
-        ),
-        "note": "No website fetch, no model training, no Test-set model evaluation.",
-    }
-    (OUTPUT_DIR / "feature_parity_metadata.json").write_text(
-        pd.Series(metadata).to_json(force_ascii=False, indent=2), encoding="utf-8"
-    )
-    print(summary.to_string(index=False))
-    print(f"Saved parity report to: {OUTPUT_DIR}")
+                if not url:
+                    raise ValueError("URL trống")
+                predictions.append({**extract_url_features(url),
+                                    **current_title_features(url, title)})
+            except (ValueError, UnicodeError):
+                invalid += 1
+                predictions.append({})
+        frame = pd.DataFrame(predictions, columns=features)
+        masks = {"all": np.ones(len(chunk), dtype=bool),
+                 "0": labels.to_numpy() == 0, "1": labels.to_numpy() == 1}
+        for name in features:
+            expected = pd.to_numeric(chunk[name], errors="coerce").to_numpy(dtype=float)
+            actual = frame[name].to_numpy(dtype=float)
+            valid = np.isfinite(expected) & np.isfinite(actual)
+            delta = np.abs(expected - actual)
+            for group, mask in masks.items():
+                item = stats[name, group]
+                diff = delta[valid & mask]
+                item["rows"] += int(mask.sum())
+                item["compared"] += len(diff)
+                item["exact"] += int((diff == 0).sum())
+                item["within"] += int((diff <= TOLERANCE).sum())
+                item["error_sum"] += float(diff.sum())
+                item["missing_csv"] += int((mask & ~np.isfinite(expected)).sum())
+                item["missing_backend"] += int((mask & ~np.isfinite(actual)).sum())
+            remaining = MAX_EXAMPLES - len(examples[name])
+            for i in np.flatnonzero(valid & (delta > TOLERANCE))[:remaining]:
+                examples[name].append((name, total + i + 1, labels.iloc[i], expected[i], actual[i]))
+        total += len(chunk)
+    if not total:
+        raise ValueError("CSV rỗng")
+    output.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for (name, group), item in stats.items():
+        n = item["compared"]
+        error = item.pop("error_sum")
+        rows.append(dict(feature=name, group=group, **item,
+                         mismatches=n - item["within"],
+                         exact_rate=item["exact"] / n if n else None,
+                         mae=error / n if n else None))
+    summary = pd.DataFrame(rows)
+    for filename, names in [("url", URL_FEATURE_COLUMNS), ("title", TITLE_FEATURES_TO_CHECK)]:
+        summary[summary.feature.isin(names)].to_csv(output / f"{filename}_feature_parity.csv", index=False)
+        pd.DataFrame([row for name in names for row in examples[name]],
+                     columns=["feature", "record_1based", "label", "csv", "backend"]).to_csv(
+                         output / f"{filename}_feature_mismatches.csv", index=False)
+    metadata = dict(dataset=source.name, sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+                    rows_scanned=total, invalid_url_rows=invalid, tolerance=TOLERANCE,
+                    examples_per_feature=MAX_EXAMPLES)
+    (output / "feature_parity_metadata.json").write_text(
+        json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+    print(summary[summary.group == "all"].to_string(index=False))
 
 
 if __name__ == "__main__":
-    main()
+    audit()
