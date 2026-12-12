@@ -1,0 +1,7 @@
+{
+  "sha256": "64358c2b48868ad68c45cc5f07130fb61a892d53c4d2c02dd20705cd2af13f3b",
+  "overlap": 0,
+  "rows": 235370,
+  "domains": 175509,
+  "psl": "tldextract 5.4.0 public"
+}

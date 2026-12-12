@@ -1,7 +1,7 @@
 
 from fastapi import FastAPI
 
-from app.api.routes import health, prediction
+from app.api.routes import health, prediction, research_v3
 
 
 app = FastAPI(
@@ -33,3 +33,6 @@ def root():
         "message": "Welcome to PhishShield AI Backend",
         "status": "running"
     }
+
+
+app.include_router(research_v3.router, prefix="/api/v3", tags=["V3 research"])

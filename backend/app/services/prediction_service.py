@@ -63,8 +63,6 @@ def predict_website_from_url(url: str):
         raise ValueError("URL không được để trống.")
     normalized = url.strip()
     features = extract_all_features(normalized)
-    if len(features) != 66:
-        raise ValueError(f"Số lượng đặc trưng không hợp lệ: {len(features)}; yêu cầu 66.")
     result = predict_website(features)
     result["url"] = normalized
     return result
