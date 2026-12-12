@@ -1,0 +1,13 @@
+first,second,rho,complete,identical
+HasCNAME,CNAMERecordCount,1.00000000,141477,True
+NoOfObfuscatedChar,ObfuscationRatio,0.99999951,141477,False
+HasObfuscation,NoOfObfuscatedChar,0.99999935,141477,False
+HasObfuscation,ObfuscationRatio,0.99999926,141477,False
+NoOfDegitsInURL,DegitRatioInURL,0.99693708,141477,False
+HasMXRecord,MXRecordCount,0.99504626,141477,False
+HasTXTRecord,TXTRecordCount,0.99218421,141477,False
+HasRegistrar,RDAPSuccess,0.98499635,141477,False
+URLLength,NoOfLettersInURL,0.97239403,141477,False
+DomainTitleMatchScore,URLTitleMatchScore,0.96659209,141477,False
+NoOfLettersInURL,LetterRatioInURL,0.92898080,141477,False
+RDAPNameServerCount,RDAPSuccess,0.90874073,141477,False
