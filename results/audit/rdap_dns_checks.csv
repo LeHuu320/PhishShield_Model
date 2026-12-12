@@ -1,0 +1,7 @@
+group,unit,rows,domains,host_differs,rdap_success,dns_success,both_success,both_failed,dns_ok_no_records,dns_failed_with_records,ttl_presence_mismatch,rdap_ok_missing_age,rdap_failed_with_age,negative_update_age,negative_expiration,expiration_over_100_years,MXRecord_mismatch,TXTRecord_mismatch,CNAME_mismatch
+all,row,235795,220086,36,137554,190698,131725,39268,498,0,0,241,0,8816,535,3,0,0,0
+all,domain,220086,220086,34,130739,180181,125503,34669,452,0,0,233,0,8427,511,2,0,0,0
+0,row,100945,85290,36,45338,59797,41317,37127,288,0,0,41,0,7565,292,2,0,0,0
+0,domain,85290,85290,34,38566,49334,35138,32528,242,0,0,33,0,7176,268,1,0,0,0
+1,row,134850,134850,0,92216,130901,90408,2141,210,0,0,200,0,1251,243,1,0,0,0
+1,domain,134850,134850,0,92216,130901,90408,2141,210,0,0,200,0,1251,243,1,0,0,0

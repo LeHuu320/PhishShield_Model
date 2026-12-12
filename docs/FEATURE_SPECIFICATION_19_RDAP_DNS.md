@@ -112,3 +112,68 @@ TTL có thể biến thiên giữa lần truy vấn do cache/authoritative serve
 - Missingness, query failure và timestamp được theo dõi rõ.
 - Đánh giá drift trên URL mới trước khi triển khai mô hình.
 - Không diễn giải DNSSEC, MX, TXT, CNAME hoặc số nameserver như tín hiệu kết luận độc lập về phishing.
+
+## 7. Task 03 — Kiểm định toàn bộ CSV mở rộng
+
+Từ thư mục gốc chạy `python backend/scripts/audit_rdap_dns.py` và
+`python -m unittest discover -s tests`. Script đọc khai báo cột bằng AST,
+không thực thi notebook, không truy vấn mạng. Tên và thứ tự cả 19 cột khớp
+giữa notebook, Backend và CSV. [Mã băm và schema](../results/audit/rdap_dns_metadata.json).
+
+### Kết quả theo nhãn
+
+| Chỉ số trên từng dòng | Phishing (100.945) | Hợp pháp (134.850) |
+|---|---:|---:|
+| RDAPSuccess = 1 | 44,91% | 68,38% |
+| DNSSuccess = 1 | 59,24% | 97,07% |
+| Cả hai bằng 1 | 40,93% | 67,04% |
+| Cả hai bằng 0 | 36,78% | 1,59% |
+| RDAP thành công nhưng thiếu tuổi | 41 | 200 |
+| DNS thành công nhưng cả sáu số đếm bằng 0 | 288 | 210 |
+| Trung vị tuổi miền có dữ liệu (ngày) | 3.507 | 7.210 |
+
+[Bảng kiểm tra](../results/audit/rdap_dns_checks.csv) có hai đơn vị. Với
+`row`, mỗi URL trong CSV được tính một lần. Với `domain`, mỗi Domain chuẩn hóa
+được tính một lần trong từng nhóm, lấy dòng đầu cho phép so hostname. Không
+gộp các tên miền con. Cả 220.086 Domain có đúng một vector RDAP/DNS mỗi miền.
+54 miền có cả hai nhãn nên không cộng số miền giữa hai lớp. Có 36 dòng nhãn 0
+khác nhau giữa Domain dùng để ghép và hostname phân tích từ URL. Cần kiểm tra
+từng URL trước khi thay nhãn hoặc khóa ghép ở Task 04.
+
+Khi tính theo miền, hai cờ cùng bằng 0 ở 32.528/85.290 miền phishing (38,14%)
+và 2.141/134.850 miền hợp pháp (1,59%). Chênh lệch vẫn lớn sau khi giảm ảnh hưởng
+của URL lặp. Ở Task 08, so sánh có và không có RDAP/DNS, báo cáo riêng từng
+tổ hợp cờ. Bỏ hai cờ vẫn có thể để lại thông tin tương tự qua giá trị thiếu và
+các số đếm bằng 0.
+
+### Dữ liệu thiếu và đối chiếu mã
+
+- [Phân phối](../results/audit/rdap_dns_quality.csv) tính trên các giá trị có dữ liệu.
+  [Tỷ lệ thiếu](../results/audit/rdap_dns_missing_analysis.csv) dùng mẫu số
+  `rows` trong từng nhóm nhãn và trạng thái. Thiếu 98.482 DomainAgeDays,
+  98.289 DomainUpdatedAgeDays, 100.647 DomainExpirationDays và 45.595 AverageTTL.
+  15 cột khác không có ô trống nhưng có thể mang số 0 mặc định.
+- Cả hai phía dùng sự kiện hợp lệ đầu tiên và thời điểm UTC hiện tại. Sự kiện
+  cập nhật cơ sở dữ liệu RDAP có thể được chọn thay cho lần đổi thông tin miền.
+  Notebook coi từ điển rỗng là thất bại, Backend coi là thành công. Không thể
+  đếm số lần gặp phản hồi này nếu không có phản hồi gốc.
+- DNS dùng hostname, RDAP dùng miền đăng ký. Notebook có thể cập nhật PSL,
+  Backend dùng bản đóng gói. Backend bỏ qua truy vấn DNS cho IP trực tiếp,
+  notebook gọi hàm DNS với Domain. Kiểm thử dùng phản hồi giả lập.
+- Cả hai tính NoAnswer là phản hồi thành công, timeout là thất bại. Chỉ cần
+  một truy vấn thành công để bật DNSSuccess. Vì vậy 498 dòng thành công không
+  có bản ghi vẫn thiếu TTL. Không thấy sai lệch giữa ba cờ MX/TXT/CNAME và
+  số đếm, giữa sự hiện diện TTL và bản ghi, hoặc DNS thất bại nhưng có bản ghi.
+
+### Giới hạn thời gian
+
+Có 8.816 dòng DomainUpdatedAgeDays bằng −1. Phép lấy số ngày tròn có thể cho
+−1 ngay cả khi mốc sự kiện chỉ nằm sau thời điểm tham chiếu vài giây.
+DomainExpirationDays âm ở 535 dòng và vượt 36.525 ngày ở 3 dòng, tối đa
+357.182 ngày. Giữ nguyên các giá trị để đối chứng. Cần kiểm tra mốc UTC và
+loại sự kiện trước khi xử lý ngoại lệ.
+
+CSV không lưu thời điểm thu thập từng phản hồi hay trạng thái từng loại DNS.
+Không thể xác định mức sai lệch theo thời gian hoặc khẳng định website đã
+ngừng hoạt động. Khi thu thập lại, lưu thời điểm quan sát URL và nhãn, thời
+điểm RDAP/DNS, trạng thái từng truy vấn, phiên bản PSL và sự kiện được chọn.
