@@ -1,0 +1,144 @@
+{
+  "rows": 235795,
+  "manifest_sha256": "c10b2fbca76dadb4b5c9b50ab20a3b3b7b3e2535bff669af3fe1cdf9d782a568",
+  "dataset_sha256_crlf": "65c96e00d8587f4a53dbf400d8fe3a74c3be507c07974d60f7198b02c0223353",
+  "tldextract": "5.4.0",
+  "unique_urls": 235370,
+  "duplicate_groups": 425,
+  "duplicate_rows": 850,
+  "duplicate_labels": {
+    "0": 850
+  },
+  "conflicting_urls": 0,
+  "mixed_domains": 54,
+  "mixed_rows": {
+    "0": 58,
+    "1": 54
+  },
+  "hostname_mismatch": {
+    "port": 26,
+    "userinfo": 10
+  },
+  "overlaps": {
+    "URL": {
+      "train_validation": {
+        "keys": 0,
+        "left_rows": 0,
+        "right_rows": 0
+      },
+      "train_test": {
+        "keys": 0,
+        "left_rows": 0,
+        "right_rows": 0
+      },
+      "validation_test": {
+        "keys": 0,
+        "left_rows": 0,
+        "right_rows": 0
+      }
+    },
+    "Domain": {
+      "train_validation": {
+        "keys": 0,
+        "left_rows": 0,
+        "right_rows": 0
+      },
+      "train_test": {
+        "keys": 0,
+        "left_rows": 0,
+        "right_rows": 0
+      },
+      "validation_test": {
+        "keys": 0,
+        "left_rows": 0,
+        "right_rows": 0
+      }
+    },
+    "hostname": {
+      "train_validation": {
+        "keys": 3,
+        "left_rows": 5,
+        "right_rows": 4
+      },
+      "train_test": {
+        "keys": 2,
+        "left_rows": 2,
+        "right_rows": 2
+      },
+      "validation_test": {
+        "keys": 1,
+        "left_rows": 1,
+        "right_rows": 1
+      }
+    },
+    "vector66": {
+      "train_validation": {
+        "keys": 2213,
+        "left_rows": 10029,
+        "right_rows": 4573
+      },
+      "train_test": {
+        "keys": 2287,
+        "left_rows": 10169,
+        "right_rows": 4651
+      },
+      "validation_test": {
+        "keys": 1230,
+        "left_rows": 3309,
+        "right_rows": 3307
+      }
+    },
+    "public_psl": {
+      "train_validation": {
+        "keys": 1541,
+        "left_rows": 28739,
+        "right_rows": 11192
+      },
+      "train_test": {
+        "keys": 1546,
+        "left_rows": 29099,
+        "right_rows": 11373
+      },
+      "validation_test": {
+        "keys": 952,
+        "left_rows": 10220,
+        "right_rows": 9290
+      }
+    },
+    "private_psl": {
+      "train_validation": {
+        "keys": 1539,
+        "left_rows": 28519,
+        "right_rows": 11185
+      },
+      "train_test": {
+        "keys": 1544,
+        "left_rows": 28909,
+        "right_rows": 11368
+      },
+      "validation_test": {
+        "keys": 951,
+        "left_rows": 10216,
+        "right_rows": 9288
+      }
+    }
+  },
+  "fallback_hosts": {
+    "public_psl": 157,
+    "private_psl": 171
+  },
+  "test_shared_with_train": {
+    "public_psl": {
+      "0": 10756,
+      "1": 617
+    },
+    "private_psl": {
+      "0": 10751,
+      "1": 617
+    },
+    "vector66": {
+      "0": 4651,
+      "1": 0
+    }
+  }
+}
