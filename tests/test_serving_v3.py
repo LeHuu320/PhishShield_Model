@@ -38,3 +38,26 @@ class QualityTests(unittest.TestCase):
         self.assertEqual(tuple(load_v3("url")["feature_columns"]), PROFILES["url"])
         with self.assertRaises(ValueError):
             load_v3("other")
+
+
+class RoutingTests(unittest.TestCase):
+    def test_fallback_and_abstention(self):
+        from backend.app.services.prediction_v3 import predict_row
+        self.assertEqual(predict_row(None)["status"], "inconclusive")
+        with patch("backend.app.services.prediction_v3.load_v3", return_value=None) as loader:
+            empty = predict_row(sample())
+            self.assertIsNone(empty["prediction"])
+            self.assertEqual([c.args[0] for c in loader.call_args_list], ["main", "network", "url"])
+        fallback = predict_row(sample())
+        self.assertEqual(fallback["configuration"], "url")
+        self.assertTrue(fallback["needs_manual_review"])
+        self.assertEqual(fallback["status"], "partial")
+
+    def test_urls(self):
+        from backend.app.services.prediction_v3 import predict_url
+        for value in ("", "ftp://example.org", "http://"):
+            with self.assertRaises(ValueError):
+                predict_url(value)
+        result = predict_url("https://example.org/")
+        self.assertEqual(result["quality"]["available"], 18)
+        self.assertEqual(result["prediction"], int(result["phishing_probability"] < result["threshold"]))
