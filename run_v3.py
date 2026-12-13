@@ -6,10 +6,21 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent
-ENV = ROOT / ".venv-v3"
+SUPPORTED = {(3, 12): ".venv-v3", (3, 14): ".venv-v3-py314"}
+ENV = ROOT / SUPPORTED.get(sys.version_info[:2], ".venv-v3")
 PYTHON = ENV / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
 FRONT = ROOT / "frontend"
 DIST = FRONT / "dist"
+
+
+def verify_python():
+    # Đối chiếu trước khi pip thay đổi môi trường đã có trên máy.
+    actual = subprocess.check_output(
+        [PYTHON, "-c", "import sys; print('%d.%d' % sys.version_info[:2])"], text=True
+    ).strip()
+    expected = "%d.%d" % sys.version_info[:2]
+    if actual != expected:
+        raise RuntimeError(f"{ENV.name} đang dùng Python {actual}. Đổi tên thư mục này rồi chạy lại --setup với Python {expected}.")
 
 
 def setup():
@@ -76,8 +87,10 @@ def main():
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error("Cổng phải từ 1 đến 65535.")
-    if sys.version_info[:2] != (3, 12):
-        parser.error("Dùng Python 3.12 cho môi trường đã kiểm thử. Trên Windows dùng py -3.12 run_v3.py --setup")
+    if sys.version_info[:2] not in SUPPORTED:
+        parser.error("Cần Python 3.12 hoặc 3.14. Trên Windows dùng py -3.14 run_v3.py --setup")
+    if PYTHON.is_file() and Path(sys.prefix).resolve() != ENV.resolve():
+        verify_python()
     if args.setup:
         setup()
     if Path(sys.prefix).resolve() != ENV.resolve():
@@ -86,6 +99,7 @@ def main():
         options = ["--port", str(args.port)] + (["--check"] if args.check else [])
         return subprocess.call([PYTHON, Path(__file__).resolve(), *options], cwd=ROOT)
 
+    print(f"Python {sys.version.split()[0]} | {ENV.name}", flush=True)
     import uvicorn
     app = local_app()
     check(app)
