@@ -12,3 +12,4 @@ dist/
 .ipynb_checkpoints/
 
 .venv-v3/
+.venv-v3-py314/

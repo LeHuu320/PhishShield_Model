@@ -1,3 +1,4 @@
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,6 +10,20 @@ import run_v3
 
 
 class LauncherTests(unittest.TestCase):
+    def test_separate_environments(self):
+        self.assertNotEqual(run_v3.SUPPORTED[(3, 12)], run_v3.SUPPORTED[(3, 14)])
+        self.assertEqual(run_v3.ENV.name, run_v3.SUPPORTED[sys.version_info[:2]])
+
+    def test_wrong_python_stops_before_install(self):
+        with patch.object(run_v3, "PYTHON", Path(sys.executable)), \
+                patch.object(sys, "argv", ["run_v3.py", "--setup", "--check"]), \
+                patch.object(sys, "prefix", str(run_v3.ROOT)), \
+                patch("run_v3.subprocess.check_output", return_value="3.11\n"), \
+                patch("run_v3.setup") as setup:
+            with self.assertRaisesRegex(RuntimeError, "3.11"):
+                run_v3.main()
+            setup.assert_not_called()
+
     def test_serves_ui_and_api(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(run_v3, "DIST", Path(folder)):
             with self.assertRaisesRegex(RuntimeError, "setup"):
