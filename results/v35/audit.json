@@ -1,0 +1,15 @@
+{
+  "rows": 235795,
+  "csv_sha256": "0c9a83b76ea95c68947228e3adc121518c880c7dbd2c087a8cc52e5f77cc961a",
+  "notebook_sha256": "5a23c4aa6f4648ec1ef336749a9d399ca7d031415095b585b0e3d9dfea6dc114",
+  "hostname_match": 235759,
+  "registered_match": 15659,
+  "hostname_differs_from_registered": 220113,
+  "cross_split": 0,
+  "conflicting_labels": 120,
+  "negative_updated": 8816,
+  "www_rate_by_label": {
+    "0": 0.4135519342216058,
+    "1": 1.0
+  }
+}
