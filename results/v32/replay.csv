@@ -1,0 +1,17 @@
+case,source,role,verdict,score
+TC001,snapshot,main,below,0.0006720322351975922
+TC002,snapshot,main,alert,0.6615354807348529
+TC003,snapshot,page,below,5.734805769425221e-06
+TC004,snapshot,page,alert,0.8824923439583742
+TC005,snapshot,main,below,0.010055004661305112
+TC006,snapshot,main,below,0.0012175460103971112
+TC007,snapshot,main,below,8.143596045897023e-05
+TC008,snapshot,page,below,1.2678483702337938e-05
+TC001,backend,network,review,0.4228378168574352
+TC002,backend,network,alert,0.9116339392580844
+TC003,backend,url,below,0.08572706837921172
+TC004,backend,url,review,0.1471407851235589
+TC005,backend,network,review,0.07565304380606498
+TC006,backend,network,review,0.07590093542480578
+TC007,backend,network,review,0.2774157083937302
+TC008,backend,url,below,0.04931603820752

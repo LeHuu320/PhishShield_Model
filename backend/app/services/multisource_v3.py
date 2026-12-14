@@ -19,7 +19,8 @@ HOST = ("DomainLength", "IsDomainIP", "TLDLength", "NoOfSubDomain")
 OMIT = {"NoOfExternalRef", "NoOfSelfRef", "NoOfEmptyRef", "NoOfURLRedirect", "NoOfSelfRedirect"}
 PAGE = tuple(c for c in html.CANDIDATES if c not in OMIT)
 NET = net.CANDIDATES
-PROFILES = {"main": HOST + PAGE + NET, "network": HOST + NET, "url": FIELDS}
+PROFILES = {"main": HOST + PAGE + NET, "network": HOST + NET,
+            "page": HOST + PAGE, "url": FIELDS}
 DIGEST = sha256(json.dumps([VERSION, PROFILES], separators=(",", ":")).encode()).hexdigest()
 
 

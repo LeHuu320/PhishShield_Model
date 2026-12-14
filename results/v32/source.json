@@ -5,7 +5,7 @@
   "excluded_domains_rows": 782,
   "eligible": 194936,
   "overlap_domains": 0,
-  "schema_sha256": "0fb494208627040738f52a5f131ef1cb1b0add0691a09b9e1d127896fe919320",
+  "schema_sha256": "caff5ebb8e44bd33c731d589f79350fa6b642ced3ca7cd06fd0f91a5d61b2b8c",
   "profiles": {
     "main": [
       "DomainLength",
@@ -65,6 +65,31 @@
       "TXTRecordCount",
       "CNAMERecordCount",
       "AverageTTL"
+    ],
+    "page": [
+      "DomainLength",
+      "IsDomainIP",
+      "TLDLength",
+      "NoOfSubDomain",
+      "HasTitle",
+      "HasFavicon",
+      "Robots",
+      "IsResponsive",
+      "HasDescription",
+      "NoOfPopup",
+      "NoOfiFrame",
+      "HasExternalFormSubmit",
+      "HasSocialNet",
+      "HasSubmitButton",
+      "HasHiddenFields",
+      "HasPasswordField",
+      "Bank",
+      "Pay",
+      "Crypto",
+      "HasCopyrightInfo",
+      "NoOfImage",
+      "NoOfCSS",
+      "NoOfJS"
     ],
     "url": [
       "URLLength",

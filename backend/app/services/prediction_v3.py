@@ -8,6 +8,7 @@ import pandas as pd
 from .calibration_v3 import calibrated
 from .feature_pipeline_v3 import from_snapshot
 from .model_loader import load_v3
+from .multisource_v3 import HOST, PAGE, NET, project
 from .quality_v3 import assess
 from .explain_v3 import explain
 
@@ -32,7 +33,7 @@ def predict_row(row):
                 continue
             names = bundle["feature_columns"]
             values = row.profile if role == "url" else row.features
-            frame = pd.DataFrame([[values[k] for k in names]], columns=names)
+            frame = pd.DataFrame([project(values, names)], columns=names, dtype=float)
             raw = float(bundle["pipeline"].predict_proba(frame)[0, 0])
             if not 0 <= raw <= 1:
                 raise ValueError("Điểm không hợp lệ")
@@ -45,8 +46,15 @@ def predict_row(row):
         threshold = float(bundle["threshold"])
         review = float(bundle.get("review_threshold", threshold))
         action = verdict(prob, review, threshold)
-        result.update(review_threshold=review, verdict=action,
-                      status="complete" if role == "main" else "partial", configuration=role,
+        groups = {"url": names} if role == "url" else {
+            "url": HOST, "html": PAGE if role in ("main", "page") else (),
+            "rdap": NET[:7] if role != "page" else (), "dns": NET[7:] if role != "page" else ()}
+        inputs = {key: {"observed": sum(values[k] is not None for k in fields), "total": len(fields)}
+                  for key, fields in groups.items() if fields}
+        complete = role == "main" and all(i["observed"] == i["total"] for i in inputs.values())
+        result.update(inputs=inputs, binary_alert=prob >= threshold,
+                      review_threshold=review, verdict=action,
+                      status="complete" if complete else "partial", configuration=role,
                       prediction=None if action == "review" else int(prob < threshold), phishing_probability=prob,
                       model_version=bundle.get("version"), feature_count=len(names),
                       threshold=threshold, model_name=bundle["model_name"])
