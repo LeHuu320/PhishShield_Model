@@ -1,4 +1,4 @@
-# Sử dụng PhishShield AI V3.3
+# Sử dụng PhishShield AI V3.4
 
 Sau khi [cài đặt và khởi động](../README.md), mở [PhishShield AI](http://127.0.0.1:8310). Nhập một liên kết công khai và nhấn **Kiểm tra**. Hệ thống sẽ liên hệ website HTTPS, tra cứu DNS và thông tin đăng ký tên miền. Không nhập liên kết đăng nhập cá nhân, đặt lại mật khẩu hoặc liên kết chứa thông tin riêng tư.
 
@@ -9,7 +9,7 @@ Sau khi [cài đặt và khởi động](../README.md), mở [PhishShield AI](ht
 | Có dấu hiệu giả mạo | Điểm đạt ngưỡng cảnh báo. Tránh nhập mật khẩu, mã xác thực hoặc thông tin thanh toán. |
 | Cần xác minh thêm | Điểm nằm trong khoảng cần xem xét của cấu hình Page khi thiếu dữ liệu mạng. Hãy đối chiếu địa chỉ qua kênh chính thức. |
 | Chưa phát hiện dấu hiệu giả mạo | Điểm dưới ngưỡng cần xem xét. Vẫn cần kiểm tra tên miền trước khi cung cấp thông tin cá nhân. |
-| Chưa đủ dữ liệu để chấm điểm | Hệ thống chưa đọc được đủ nội dung trang. Kiểm tra địa chỉ HTTPS công khai rồi thử lại. Kết quả này không tương đương với điểm 0%. |
+| Chưa thể kiểm tra đường dẫn | Xem lý do bên dưới thông báo. Kiểm tra địa chỉ HTTPS và kết nối mạng, rồi chọn **Thử lại**. Nếu máy chủ từ chối truy cập (HTTP 403), trang vẫn có thể mở trong trình duyệt cá nhân. Chưa có điểm nghĩa là chưa thể kết luận về mức độ rủi ro. |
 
 Dòng **Nguồn đã dùng** liệt kê nguồn có dữ liệu quan sát tham gia dự đoán. Dòng **nội dung sau khi trang tải thêm** cho biết hệ thống đã dựng và sử dụng DOM mới. Nếu bạn thấy thông báo chỉ đọc được nội dung ban đầu, trang có thể cần đăng nhập hoặc tải thêm dữ liệu mà hệ thống không lấy được. [Ngưỡng cảnh báo](../backend/models/v3/registry.json) phụ thuộc vào cấu hình.
 

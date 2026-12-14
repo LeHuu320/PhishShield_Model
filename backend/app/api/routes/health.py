@@ -3,7 +3,7 @@ from fastapi import APIRouter, HTTPException
 
 from app.services.prediction_v3 import predict_row
 from app.services.feature_pipeline_v3 import from_snapshot
-from app.services.multisource_v3 import VERSION
+from app.version import APP_VERSION
 
 router = APIRouter()
 
@@ -31,5 +31,5 @@ def health_check():
     for role, kwargs in [("main", dict(page=page, **network)), ("page", dict(page=page))]:
         row = from_snapshot(url, "2026-01-01T00:00:00Z", **kwargs)
         models[role] = summary(role, predict_row(row))
-    return dict(status="healthy", version=VERSION, model=models["main"], models=models,
+    return dict(status="healthy", version=APP_VERSION, model=models["main"], models=models,
                 check="offline", live_network_checked=False)

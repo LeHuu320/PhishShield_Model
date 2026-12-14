@@ -1,6 +1,8 @@
+import { missingPage, requestError } from './loadErrors'
 import { factors } from "./explanation"
 import { useState } from 'react'
 import axios from 'axios'
+import { version } from '../package.json'
 import './App.css'
 import History from './History'
 
@@ -58,8 +60,9 @@ function Explanation({ items }) {
 
 function Result({ result: r }) {
   if (r.verdict === 'insufficient_data') return <section className="panel" role="status">
-    <h2>Chưa đủ dữ liệu để chấm điểm</h2>
-    <p>Chưa đọc được đủ nội dung trang. Hãy kiểm tra đường dẫn HTTPS công khai và thử lại sau.</p></section>
+    <h2>Chưa thể kiểm tra đường dẫn</h2>
+    <p>{missingPage(r.collection?.html)}</p>
+    <p>Chưa có kết luận về độ an toàn của đường dẫn này.</p></section>
   const [title, advice] = outcomes[r.verdict]
   const used = Object.keys(sources).filter(k=>r.inputs?.[k]?.observed > 0).map(k=>
     k==='html' && r.collection?.render==='rendered' ? 'nội dung sau khi trang tải thêm' : sources[k])
@@ -96,16 +99,16 @@ function Checker({ busy, setBusy }) {
     setResult(null)
     setError('')
     try {
-      const {data} = await axios.post('/api/history/check',{url:url.trim()},{timeout:32000})
+      const {data} = await axios.post('/api/history/check',{url:url.trim()},{timeout:40000})
       if (data.verdict === 'unavailable') {
         setError('Dịch vụ chấm điểm chưa sẵn sàng. Hãy thử lại sau.')
-      } else if (data.model_version !== '3.3.0' || !data.collection ||
+      } else if (data.app_version !== version || data.model_version !== '3.3.0' || !data.collection ||
         (data.verdict !== 'insufficient_data' && (!['main','page'].includes(data.configuration) ||
         !Object.hasOwn(outcomes,data.verdict) || !Number.isFinite(data.phishing_probability)))) {
-        setError('Không nhận được kết quả V3.3. Hãy khởi động lại ứng dụng.')
+        setError('Không nhận được kết quả V3.4. Hãy khởi động lại ứng dụng.')
       } else setResult(data)
     } catch(err) {
-      setError(({422:'Hãy nhập địa chỉ website công khai hợp lệ.',503:'Dịch vụ đang bận.',504:'Quá thời gian kiểm tra.'})[err.response?.status] || 'Không thể kiểm tra. Vui lòng thử lại sau.')
+      setError(requestError(err))
     } finally {setBusy(false)}
   }
   return <>
@@ -118,7 +121,7 @@ function Checker({ busy, setBusy }) {
       <form onSubmit={submit}>
         <div className="search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>
           <input aria-label="Địa chỉ website" placeholder="https://example.org" type="text" inputMode="url" autoComplete="off" spellCheck="false" maxLength={2048} required value={url} disabled={busy} onChange={e=>{setUrl(e.target.value);setResult(null);setError('')}}/>
-          <button disabled={busy}>{busy?'Đang phân tích…':'Kiểm tra →'}</button>
+          <button disabled={busy}>{busy?'Đang phân tích…':result?.verdict === 'insufficient_data' || error ? 'Thử lại →' : 'Kiểm tra →'}</button>
         </div>
         <p className="privacy">Chỉ nhập liên kết công khai. Hệ thống truy cập trang HTTPS, tra cứu tên miền và tự lưu tên miền cùng kết quả trong 30 ngày.</p>
       </form>
@@ -137,5 +140,5 @@ export default function App() {
     <nav aria-label="Điều hướng">{['Kiểm tra','Lịch sử'].map(t=><button key={t} disabled={busy} aria-current={tab===t?'page':undefined} onClick={()=>setTab(t)}>{t}</button>)}</nav>
   </div></header>
   <main className="wrap"><div hidden={tab!=='Kiểm tra'}><Checker busy={busy} setBusy={setBusy}/></div>{tab==='Lịch sử'&&<History/>}</main>
-  <footer className="wrap row"><strong>PhishShield AI</strong><span>Phiên bản 3.3</span></footer></>
+  <footer className="wrap row"><strong>PhishShield AI</strong><span>Phiên bản {version.split('.').slice(0, 2).join('.')}</span></footer></>
 }

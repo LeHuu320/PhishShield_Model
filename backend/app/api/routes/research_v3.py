@@ -1,5 +1,6 @@
-"""Phân tích đa nguồn V3.3, không lưu URL trong nhật ký."""
+"""Phân tích đa nguồn, không lưu URL trong nhật ký."""
 import asyncio
+from app.version import APP_VERSION
 from concurrent.futures import ThreadPoolExecutor
 import logging
 from threading import BoundedSemaphore
@@ -11,7 +12,7 @@ from app.services.collect_v3 import predict_public
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
-TIMEOUT = 27.0
+TIMEOUT = 35.0
 _pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="phishshield-v3")
 _slots = BoundedSemaphore(8)
 
@@ -30,7 +31,8 @@ async def predict_url_research(request: URLPredictionRequest):
             _slots.release()
             raise HTTPException(status_code=503, detail="Dịch vụ chưa sẵn sàng") from None
         future.add_done_callback(lambda _: _slots.release())
-        return await asyncio.wait_for(asyncio.wrap_future(future), timeout=TIMEOUT)
+        result = await asyncio.wait_for(asyncio.wrap_future(future), timeout=TIMEOUT)
+        return {**result, "app_version": APP_VERSION}
     except asyncio.TimeoutError:
         state = "timeout"
         raise HTTPException(status_code=504, detail="Quá thời gian dự đoán") from None

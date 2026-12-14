@@ -15,3 +15,22 @@ dist/
 .venv-v3-py314/
 
 PhishShield_Diagnostic*.json
+
+# Kết quả thực nghiệm cũ có thể sinh lại cục bộ
+/PhishShield_LeakageControlled/
+/PhishShield_Week4_Model_Training_V2_Results/final_experiment_report_v2.json
+/PhishShield_Week4_Model_Training_V2_Results/test_error_analysis_main_model_v2.csv
+/PhishShield_Week4_Model_Training_V2_Results/validation_*.csv
+/results/ablation/*.json
+/results/v3/baseline/
+/results/v3/calibration.json
+/results/v3/latency.json
+/results/v3/test.json
+/results/v3/training.json
+/results/v3/verification.json
+/results/v3/tune.csv
+/results/v3/regression.csv
+/results/v31/first_trial.json
+/results/v32/metrics.json
+/results/v32/routing.json
+/results/v32/source.json

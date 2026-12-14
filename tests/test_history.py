@@ -37,9 +37,12 @@ class HistoryTests(unittest.TestCase):
         with database() as db:
             db.execute("UPDATE checks SET mode='v3.2-main', score=0.83, prediction=0")
         self.record()
+        with database() as db:
+            db.execute("UPDATE checks SET mode='v3.3-main', score=0.15 WHERE mode='v3.4-page'")
+        self.record()
         rows = self.client.get("/api/history").json()
         self.assertEqual([(r["mode"], r["score"]) for r in rows],
-                         [("v3.3-page", .01), ("v3.2-main", .83)])
+                         [("v3.4-page", .01), ("v3.3-main", .15), ("v3.2-main", .83)])
 
     def test_isolation_and_delete(self):
         self.record()

@@ -1,4 +1,4 @@
-"""Kiểm tra Backend V3.3 cục bộ, chỉ cần thư viện chuẩn Python."""
+"""Kiểm tra Backend V3.4 cục bộ, chỉ cần thư viện chuẩn Python."""
 import argparse
 from contextlib import closing
 from datetime import datetime, timezone
@@ -8,7 +8,8 @@ from pathlib import Path
 import sys
 from tempfile import NamedTemporaryFile
 
-SITES = ("www.google.com", "www.youtube.com", "chatgpt.com", "dantri.com.vn",
+SITES = ("tienphong.vn", "steamcommunity.com",
+         "www.google.com", "www.youtube.com", "chatgpt.com", "dantri.com.vn",
          "dkmh.tdmu.edu.vn", "tdmu.edu.vn", "github.com", "www.wikipedia.org")
 FIELDS = ("configuration", "model_version", "feature_count", "inputs", "collection",
           "verdict", "phishing_probability", "threshold", "review_threshold",
@@ -16,7 +17,7 @@ FIELDS = ("configuration", "model_version", "feature_count", "inputs", "collecti
 
 
 def request(port, host=None):
-    with closing(HTTPConnection("127.0.0.1", port, timeout=30)) as conn:
+    with closing(HTTPConnection("127.0.0.1", port, timeout=40)) as conn:
         if host is None:
             conn.request("GET", "/api/health")
         else:
@@ -48,8 +49,8 @@ def diagnose(port, folder, fetch=request):
     try:
         health = fetch(port)
         report["version"] = health.get("version")
-        if health.get("status") != "healthy" or not str(health.get("version")).startswith("3.3."):
-            raise RuntimeError("Cần Backend PhishShield V3.3 trên cổng đã chọn.")
+        if health.get("status") != "healthy" or not str(health.get("version")).startswith("3.4."):
+            raise RuntimeError("Cần Backend PhishShield V3.4 trên cổng đã chọn.")
         report["status"] = "running"
         save(path, report)
         for i, host in enumerate(SITES, 1):
@@ -59,7 +60,8 @@ def diagnose(port, folder, fetch=request):
                 result = fetch(port, host)
                 row.update({k: result.get(k) for k in FIELDS})
                 if row["verdict"] == "insufficient_data":
-                    raise RuntimeError("Không đủ nội dung HTML để chấm điểm.")
+                    reason = (row.get("collection") or {}).get("html", "unknown")
+                    raise RuntimeError(f"Không thể chấm điểm. HTML = {reason}")
                 if not isinstance(row["collection"], dict) or row["configuration"] not in (
                         "main", "page") or row["phishing_probability"] is None:
                     raise RuntimeError("Thiếu dữ liệu thu thập hoặc kết quả dự đoán.")
