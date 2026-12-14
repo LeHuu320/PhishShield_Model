@@ -1,0 +1,76 @@
+{
+  "version": "3.3.0",
+  "promoted": false,
+  "models": {
+    "main": {
+      "sha256": "428293bb3eb18d6ad922f2bec696dd4658e055be2cd3c2e3f3b95eb75bf88448",
+      "family": "LGB",
+      "features": [
+        "DomainLength",
+        "IsDomainIP",
+        "TLDLength",
+        "NoOfSubDomain",
+        "HasTitle",
+        "HasFavicon",
+        "Robots",
+        "IsResponsive",
+        "HasDescription",
+        "NoOfPopup",
+        "NoOfiFrame",
+        "HasExternalFormSubmit",
+        "HasSocialNet",
+        "HasSubmitButton",
+        "HasHiddenFields",
+        "HasPasswordField",
+        "Bank",
+        "Pay",
+        "Crypto",
+        "HasCopyrightInfo",
+        "NoOfImage",
+        "NoOfCSS",
+        "NoOfJS",
+        "DomainAgeDays",
+        "DomainUpdatedAgeDays",
+        "DomainExpirationDays",
+        "HasRegistrar",
+        "RDAPNameServerCount",
+        "DomainStatusCount",
+        "HasDNSSEC",
+        "NumberOfIPv4",
+        "NumberOfIPv6",
+        "DNSNameServerCount",
+        "MXRecordCount",
+        "TXTRecordCount",
+        "CNAMERecordCount",
+        "AverageTTL"
+      ],
+      "threshold": 0.48205372814684466,
+      "review": 0.48205372814684466,
+      "calibration": {
+        "slope": 1.017049473247618,
+        "intercept": 0.0300469225669982
+      }
+    },
+    "page": {
+      "sha256": "0267736c833f4adc1104eef12365ae6a7db416d91047eff7b363c22689654213",
+      "family": "LGB",
+      "features": [
+        "DomainLength",
+        "IsDomainIP",
+        "TLDLength",
+        "NoOfSubDomain",
+        "NoOfImage",
+        "NoOfJS",
+        "NoOfiFrame",
+        "HasTitle",
+        "HasPasswordField"
+      ],
+      "threshold": 0.5265927374449818,
+      "review": 0.4201130600268924,
+      "calibration": {
+        "slope": 0.9218103074506367,
+        "intercept": -0.24410022682419794
+      }
+    }
+  }
+}
