@@ -5,8 +5,5 @@
   "available": {
     "url": "6e79164464cdf9d05e95046405e696ee0909ac29bfe07b93c5bfbbd5c1e7ce81"
   },
-  "unavailable": {
-    "network": "missing_verified_network",
-    "main": "missing_verified_html_and_network"
-  }
+  "multisource_registry": "multi.json"
 }

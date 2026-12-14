@@ -39,7 +39,7 @@ def save(token, url, mode, result):
 def recent(token):
     with database() as db:
         return [dict(row) for row in db.execute(
-            "SELECT id,host,mode,prediction,score,created FROM checks WHERE owner=? AND mode='v3.1' ORDER BY id DESC LIMIT 100",
+            "SELECT id,host,mode,prediction,score,created FROM checks WHERE owner=? AND (mode='v3.1' OR mode LIKE 'v3.2-%') ORDER BY id DESC LIMIT 100",
             (owner(token),))]
 
 
@@ -52,6 +52,8 @@ def stats():
     with database() as db:
         days = db.execute("""SELECT substr(created,1,10) AS day, COUNT(*) AS total,
             SUM(prediction IS 0) AS flagged, SUM(prediction IS NULL) AS inconclusive,
-            COUNT(*) AS url_model FROM checks WHERE mode='v3.1' GROUP BY day ORDER BY day DESC""").fetchall()
+            SUM(mode IN ('v3.1','v3.2-url')) AS url_model, SUM(mode='v3.2-main') AS main_model,
+            SUM(mode='v3.2-page') AS page_model, SUM(mode='v3.2-network') AS network_model
+            FROM checks WHERE mode='v3.1' OR mode LIKE 'v3.2-%' GROUP BY day ORDER BY day DESC""").fetchall()
     return {"days": [dict(day) for day in days],
-            **{key: sum(day[key] for day in days) for key in ("total", "flagged", "inconclusive", "url_model")}}
+            **{key: sum(day[key] for day in days) for key in ("total", "flagged", "inconclusive", "url_model", "main_model", "page_model", "network_model")}}

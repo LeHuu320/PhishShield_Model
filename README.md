@@ -1,24 +1,42 @@
 # PhishShield AI
 
-Ứng dụng nghiên cứu V3.1 dùng XGBoost và TreeSHAP trên 39 đặc trưng URL.
-Chỉ chạy thử cục bộ. **Chưa đủ tin cậy để chặn tự động hoặc xác nhận an toàn.**
-Trên 2.000 URL ngoài, chỉ 583/1.000 mẫu phishing được cảnh báo và
-34/1.000 URL hợp pháp bị báo nhầm. 946 URL cần xác minh thêm.
-Xem [đánh giá V3.1 và cách tái lập](docs/V31.md).
+**V3.2 cho nghiên cứu cục bộ.** Mô hình chính XGBoost dùng 37 đặc trưng
+của URL, HTML/DOM tĩnh và dữ liệu đăng ký miền RDAP cùng DNS. Hệ thống
+chọn mô hình theo dữ liệu quan sát được. Không cần cài hoặc chạy V2.
 
-## Chạy V3.1 trong VS Code trên Windows
+| Cấu hình hiển thị | Dữ liệu | Mô hình | Cột |
+|---|---|---|---:|
+| main | URL, HTML, mạng | XGBoost 3.2 | 37 |
+| network | URL, mạng | LightGBM 3.2 | 18 |
+| page | URL, HTML | XGBoost 3.2 | 23 |
+| url | Chỉ URL | XGBoost 3.1 | 39 |
 
-Dùng Python 3.14.2 (64-bit) và Node.js 24. Để giữ nguyên thư mục đang làm việc, mở
-PowerShell ở thư mục cha rồi lấy bản V3.1 vào thư mục mới.
+**Giới hạn.** 98,28% F1 phishing của main chỉ đo trên 30.077 mẫu lịch sử có
+tín hiệu mạng. Chưa có tập ngoài đủ cả ba nguồn đồng thời để xác nhận hiệu
+quả thực tế. Bản phát lại 8 trang hợp pháp có hai cảnh báo nhầm. Không
+dùng để tự động chặn hoặc xác nhận an toàn. Xem [báo cáo Task 43–62](docs/V32.md)
+và [kiểm toán 66 thuộc tính](docs/AUDIT_V32.md).
+
+## Chạy V3.2 trong VS Code trên Windows
+
+Nếu đang ở nhánh `research/complete-v3` và `git status` cho biết thư mục
+sạch, chạy trong Terminal tại thư mục gốc, sau khi dừng dịch vụ cũ bằng Ctrl+C.
 
 ```powershell
-git clone --depth 1 --branch research/complete-v3 https://github.com/LeHuu320/PhishShield_Model.git PhishShield-V31
-cd PhishShield-V31
+git pull --ff-only origin research/complete-v3
 py -3.14 run_v3.py --setup
 ```
 
-Nếu đã có đúng nhánh, chạy `git status` và `git pull --ff-only` khi thư mục
-làm việc sạch, rồi chạy lệnh cuối. Lần đầu cần mạng để cài thư viện trong
+Dùng Python 3.14.2 (64-bit) và Node.js 24. Để giữ nguyên thư mục đang làm việc, mở
+PowerShell ở thư mục cha rồi lấy bản V3.2 vào thư mục mới.
+
+```powershell
+git clone --depth 1 --branch research/complete-v3 https://github.com/LeHuu320/PhishShield_Model.git PhishShield-V32
+cd PhishShield-V32
+py -3.14 run_v3.py --setup
+```
+
+Lần đầu cần mạng để cài thư viện trong
 `.venv-v3-py314` và chạy npm ci, npm run build. Chạy lại --setup khi cập nhật thư
 viện hoặc giao diện. Không cần kích hoạt môi trường hay huấn luyện lại.
 
@@ -31,20 +49,20 @@ Python 3.12 vẫn dùng được với `py -3.12 run_v3.py --setup` và môi tr�
 `.venv-v3` riêng. Trình khởi động kiểm tra phiên bản trước khi cài vào môi
 trường đã tồn tại. Hai phiên bản dùng chung mô hình và giao diện.
 
-Đợi dòng `OK | V3.1.0 | URL | 39 | TreeSHAP` và thông báo Uvicorn,
+Đợi dòng `OK | V3.2.0 | main 37 | network 18 | page 23 | url 39 | TreeSHAP` và thông báo Uvicorn,
 rồi mở [ứng dụng](http://127.0.0.1:8310). Cả API và giao diện dùng chung
 cổng. Dừng bằng Ctrl+C. Các lần sau dùng `py -3.14 run_v3.py`.
 Dùng `--port 8311` nếu cổng bận, hoặc `--check` để chỉ kiểm tra rồi thoát.
 
 - [Kiểm tra Backend](http://127.0.0.1:8310/api/health) phải có version
-  3.1.0, feature_count 39 và inference_checked bằng true. Endpoint thực hiện
-  một dự đoán mẫu và kiểm tra TreeSHAP. Không tải nội dung trang đích.
+  3.2.0, model.configuration bằng main, feature_count 37 và bốn cấu hình
+  trong models. Kiểm tra này dùng mẫu ngoại tuyến, không kiểm tra Internet.
 - Nếu còn tùy chọn V2, kiểm tra lại nhánh và địa chỉ trên trình duyệt.
   Không dùng cửa sổ Vite cũ ở cổng 5173 khi chạy theo cách này.
 - Bản cài mới với pandas 3.1.2 và XGBoost 3.1.3 đã tái hiện lỗi mất tên cột
   lúc dự đoán. Dùng --setup để cài NumPy 2.3.5 và đúng bản pandas
   (2.3.3 với Python 3.14, 2.2.3 với Python 3.12).
-  Nếu báo sai mã băm mô hình, lấy lại đúng cặp url.joblib và registry.json
+  Nếu báo sai mã băm mô hình, lấy lại toàn bộ tệp
   cùng phiên bản trong backend/models/v3. Không bỏ qua kiểm tra mã băm.
 - Kết quả review có điểm số và giải thích là trạng thái cần xác minh.
   Trạng thái unavailable báo lỗi mô hình. Ứng dụng không chuyển về V2.
@@ -76,9 +94,18 @@ cần kiểm soát truy cập, HTTPS và đánh giá lại với dữ liệu đ�
 
 ## Chức năng
 
-- POST /api/v3/predict-url chỉ đọc URL. Đọc trường verdict để phân biệt
-  alert, review, below và unavailable. Hai cấu hình mạng và HTML chưa có
-  mô hình được kiểm chứng. GET /api/health kiểm tra mô hình URL.
+- Giao diện mặc định chọn **Phân tích đa nguồn**. Khi bạn bấm kiểm tra,
+  máy chạy Backend truy vấn DNS, gửi tên miền đăng ký tới dịch vụ RDAP và
+  có thể tải trang HTTPS công khai. Không nhập URL chứa token hay dữ liệu cá nhân.
+  Bỏ chọn trước khi gửi để chỉ phân tích chuỗi URL.
+- POST /api/v3/predict-url nhận `{"url":"https://example.org/","collect_public":true}`.
+  API mặc định chỉ đọc URL nếu thiếu cờ. Chế độ đa nguồn chỉ chấp nhận tên
+  miền công khai, cổng mặc định. HTTP không tải HTML. Chỉ tải HTTPS qua
+  IPv4 công khai, không chạy JavaScript, tối đa hai chuyển hướng nội miền.
+  Không dùng cache URL cho kết quả thu trực tiếp.
+- Đọc configuration, inputs, collection, model_version và verdict để kiểm
+  tra mô hình, số cột thực đo, trạng thái nguồn và kết quả. Hiển thị
+  39 cột là đang dùng dự phòng URL. [Cách hiểu điểm](docs/USER_GUIDE.md).
 - Lịch sử mặc định tắt. Khi chọn lưu, POST /api/history/check
   lưu hostname, thời gian UTC, phiên bản, điểm và nhãn. Mã phiên
   dùng cookie HttpOnly theo trình duyệt. GET và DELETE /api/history để xem

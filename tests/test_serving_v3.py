@@ -21,7 +21,7 @@ class QualityTests(unittest.TestCase):
         self.assertEqual(assess(None)["status"], "unavailable")
         self.assertEqual(assess(sample())["eligible"], ["main", "network", "url"])
         self.assertEqual(assess(sample(drop_page=True))["eligible"], ["network", "url"])
-        self.assertEqual(assess(sample(1))["eligible"], ["url"])
+        self.assertEqual(assess(sample(1))["eligible"], ["main", "network", "url"])
         self.assertEqual(assess(sample(2))["groups"]["html"], "unavailable")
         self.assertEqual(assess(sample(4))["available"], 18)
 
@@ -32,9 +32,10 @@ class QualityTests(unittest.TestCase):
             assess(row)
 
     def test_registry(self):
-        self.assertEqual([len(cols) for cols in PROFILES.values()], [56, 32, 39])
-        self.assertIsNone(load_v3("main"))
-        self.assertIsNone(load_v3("network"))
+        self.assertEqual([len(cols) for cols in PROFILES.values()], [37, 18, 23, 39])
+        for role in ("main", "network", "page"):
+            self.assertEqual(tuple(load_v3(role)["feature_columns"]), PROFILES[role])
+            self.assertNotIn("NoOfExternalRef", PROFILES[role])
         self.assertEqual(tuple(load_v3("url")["feature_columns"]), PROFILES["url"])
         with self.assertRaises(ValueError):
             load_v3("other")
@@ -48,7 +49,10 @@ class RoutingTests(unittest.TestCase):
             empty = predict_row(sample())
             self.assertIsNone(empty["prediction"])
             self.assertEqual([c.args[0] for c in loader.call_args_list], ["main", "network", "url"])
-        fallback = predict_row(sample())
+        self.assertEqual(predict_row(sample())["configuration"], "main")
+        with patch("backend.app.services.prediction_v3.load_v3",
+                   side_effect=lambda role: load_v3(role) if role == "url" else None):
+            fallback = predict_row(sample())
         self.assertEqual(fallback["configuration"], "url")
         self.assertTrue(fallback["needs_manual_review"])
         self.assertEqual(fallback["status"], "partial")

@@ -24,7 +24,7 @@ class ReleaseTests(unittest.TestCase):
                 self.assertEqual(client.post(path, json={}).status_code, 404)
             body = {"url": "https://example.org"}
             self.assertEqual(client.post("/api/history/check?mode=v2", json=body).status_code, 422)
-            self.assertEqual(client.get("/api/health").json()["model"]["version"], VERSION)
+            self.assertEqual(client.get("/api/health").json()["models"]["url"]["version"], VERSION)
             response = client.post("/api/v3/predict-url", json=body).json()
             self.assertEqual(response["model_version"], VERSION)
             self.assertEqual(response["feature_count"], len(FIELDS))

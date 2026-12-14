@@ -1,4 +1,4 @@
-"""API nghiên cứu V3. Chỉ tính trên URL, không lưu URL thô trong cache hoặc log."""
+"""API nghiên cứu V3. Hỗ trợ quan sát công khai khi có yêu cầu, không lưu URL thô trong cache hoặc log."""
 import asyncio
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
@@ -10,6 +10,7 @@ from time import monotonic
 from fastapi import APIRouter, HTTPException
 from app.schemas.prediction import URLPredictionRequest
 from app.services.prediction_v3 import predict_url
+from app.services.collect_v3 import predict_public
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -52,7 +53,7 @@ async def predict_url_research(request: URLPredictionRequest):
     key = sha256(request.url.strip().encode("utf-8")).digest()
     state = "miss"
     try:
-        result = _cached(key)
+        result = None if request.collect_public else _cached(key)
         if result is not None:
             state = "hit"
             return result
@@ -60,13 +61,13 @@ async def predict_url_research(request: URLPredictionRequest):
             state = "busy"
             raise HTTPException(status_code=503, detail="Hệ thống đang bận")
         try:
-            future = _pool.submit(predict_url, request.url)
+            future = _pool.submit(predict_public if request.collect_public else predict_url, request.url)
         except RuntimeError:
             _slots.release()
             raise HTTPException(status_code=503, detail="Dịch vụ chưa sẵn sàng") from None
         future.add_done_callback(lambda _: _slots.release())
-        result = await asyncio.wait_for(asyncio.wrap_future(future), timeout=TIMEOUT)
-        if result.get("explanation") and result.get("phishing_probability") is not None:
+        result = await asyncio.wait_for(asyncio.wrap_future(future), timeout=15.0 if request.collect_public else TIMEOUT)
+        if not request.collect_public and result.get("explanation") and result.get("phishing_probability") is not None:
             _store(key, result)
         return result
     except asyncio.TimeoutError:

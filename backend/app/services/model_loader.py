@@ -3,8 +3,9 @@ import hashlib
 import json
 import math
 
-from .feature_pipeline_v3 import COLUMNS, GROUPS
-from .profile_v3 import FIELDS, VERSION, DIGEST
+from . import profile_v3 as url_profile
+from . import multisource_v3 as multi
+from .multisource_v3 import PROFILES
 from functools import lru_cache
 from pathlib import Path
 import joblib
@@ -12,8 +13,6 @@ import joblib
 ROOT = Path(__file__).resolve().parents[3]
 EXPECTED_LABEL_MAPPING = {0: "Phishing", 1: "Legitimate"}
 V3_DIR = ROOT / "backend/models/v3"
-PROFILES = {"main": COLUMNS, "network": GROUPS["url"] + GROUPS["rdap"] + GROUPS["dns"],
-            "url": FIELDS}
 
 def _load_and_validate(path: Path, role: str, expected) -> dict:
     if not path.is_file():
@@ -38,23 +37,25 @@ def _load_and_validate(path: Path, role: str, expected) -> dict:
         raise ValueError(f"Threshold của {role} nằm ngoài [0, 1].")
     return bundle
 
-@lru_cache(maxsize=3)
+@lru_cache(maxsize=4)
 def load_v3(role):
     if role not in PROFILES:
         raise ValueError("Cấu hình V3 không hợp lệ")
-    registry = json.loads((V3_DIR / "registry.json").read_text(encoding="utf-8"))
-    if registry["version"] != VERSION or registry["schema_sha256"] != DIGEST:
+    schema = url_profile if role == "url" else multi
+    filename = "registry.json" if role == "url" else "multi.json"
+    registry = json.loads((V3_DIR / filename).read_text(encoding="utf-8"))
+    if registry["version"] != schema.VERSION or registry["schema_sha256"] != schema.DIGEST:
         raise ValueError("Sai phiên bản danh mục V3")
     if role not in registry["available"]:
-        if role in registry["unavailable"]:
+        if role in registry.get("unavailable", {}):
             return None
         raise ValueError("Thiếu cấu hình trong danh mục")
     path = V3_DIR / f"{role}.joblib"
     if hashlib.sha256(path.read_bytes()).hexdigest() != registry["available"][role]:
         raise ValueError("Sai mã băm mô hình V3")
     bundle = _load_and_validate(path, role, PROFILES[role])
-    if (bundle["configuration"] != role or bundle["version"] != VERSION or
-            bundle["schema_sha256"] != DIGEST or bundle["research_only"] is not True):
+    if (bundle["configuration"] != role or bundle["version"] != schema.VERSION or
+            bundle["schema_sha256"] != schema.DIGEST or bundle["research_only"] is not True):
         raise ValueError("Sai cấu hình mô hình V3")
     if not 0 <= bundle["review_threshold"] <= bundle["threshold"]:
         raise ValueError("Ngưỡng kiểm tra V3 không hợp lệ")

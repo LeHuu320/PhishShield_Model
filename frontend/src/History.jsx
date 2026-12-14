@@ -17,7 +17,7 @@ export default function History(){
   }
   return <section className="panel">
     <div className="row"><h2>Lịch sử kiểm tra</h2>{rows?.length>0&&<button onClick={clear}>Xóa tất cả</button>}</div>
-    <p>Tối đa 100 lượt V3.1 gần nhất trên trình duyệt này trong 30 ngày qua.</p>
+    <p>Tối đa 100 lượt V3 gần nhất trên trình duyệt này trong 30 ngày qua.</p>
     {error&&<p className="notice" role="alert">{error}</p>}
     {!rows&&!error&&<p>Đang tải…</p>}
     {rows?.length===0&&<p className="notice">Chưa có lượt đã lưu. Chọn lưu lịch sử trước khi kiểm tra.</p>}

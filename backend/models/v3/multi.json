@@ -1,0 +1,10 @@
+{
+  "version": "3.2.0",
+  "schema_sha256": "caff5ebb8e44bd33c731d589f79350fa6b642ced3ca7cd06fd0f91a5d61b2b8c",
+  "research_only": true,
+  "available": {
+    "main": "49350f8d72e80e17b6b1a9a1def5111ad2b88e4b31e3fccb6dce2629d6fc7648",
+    "network": "f0beba6fc804f9dd8c00aa372b6f9b72cc9fdbab303d6737fb211b2e050b092d",
+    "page": "6cd07b67a3ee3b5dd562ad491421e75b3f42b7b8ac8c815268b26da0609abb0a"
+  }
+}
