@@ -67,6 +67,20 @@ Dùng `--port 8311` nếu cổng bận, hoặc `--check` để chỉ kiểm tra 
 - Kết quả review có điểm số và giải thích là trạng thái cần xác minh.
   Trạng thái unavailable báo lỗi mô hình. Ứng dụng không chuyển về V2.
 
+## Kiểm tra thu thập trên Windows
+
+Giữ Backend V3.2 đang chạy. Trong Terminal thứ hai tại thư mục có tệp
+`diagnose_v3.py`, chạy `py -3.14 diagnose_v3.py`. Nếu đổi cổng, thêm
+`--port 8311` hoặc số cổng thực tế. Không cần kích hoạt môi trường ảo.
+
+Công cụ gọi API cục bộ với collect_public bật cho tám trang chủ công khai
+trong bộ hồi quy. Backend có thể truy vấn DNS, RDAP và tải HTML. Công cụ
+không lưu vào lịch sử. Mỗi lượt tạo một tệp PhishShield_Diagnostic có dấu
+thời gian UTC cạnh tệp Python. Đường dẫn xuất hiện trong Terminal.
+Kết quả được ghi sau từng trang, kể cả khi API trả lỗi. Trạng thái finished
+chỉ xác nhận hoàn tất các lời gọi API. Xem collection và inputs để biết
+nguồn nào thực sự phản hồi, vì main vẫn có thể thiếu một phần dữ liệu mạng.
+
 ## Chạy riêng Backend và Frontend khi phát triển
 
 Dùng Python 3.14.2 hoặc 3.12, Node.js 24 và hai cửa sổ terminal. Từ thư mục gốc:
