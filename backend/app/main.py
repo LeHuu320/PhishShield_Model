@@ -7,7 +7,7 @@ from app.api.routes import health, research_v3, history, admin
 app = FastAPI(
     title="PhishShield AI API",
     description="API hỗ trợ phát hiện website lừa đảo bằng Machine Learning.",
-    version="3.1.0"
+    version="3.2.0"
 )
 
 

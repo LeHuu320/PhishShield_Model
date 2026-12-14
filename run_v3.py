@@ -1,4 +1,4 @@
-"""Khởi động PhishShield V3.1 cục bộ với giao diện và API cùng nguồn."""
+"""Khởi động PhishShield V3.2 cục bộ với giao diện và API cùng nguồn."""
 import argparse
 from pathlib import Path
 import shutil
@@ -46,8 +46,9 @@ def local_app():
     if not (DIST / "index.html").is_file():
         raise RuntimeError("Thiếu giao diện. Chạy lại với --setup.")
     # Nạp trước khi nhận yêu cầu để tách lỗi gói khỏi thời gian dự đoán.
-    if load_v3("url") is None:
-        raise RuntimeError("Không tìm thấy cấu hình URL của V3.1.")
+    for role in ("main", "network", "page", "url"):
+        if load_v3(role) is None:
+            raise RuntimeError(f"Không tìm thấy cấu hình {role}.")
 
     async def index(request):
         return FileResponse(DIST / "index.html", headers={"Cache-Control": "no-store"})
@@ -65,10 +66,14 @@ def check(app):
         client.get("/").raise_for_status()
         health = client.get("/api/health")
         if health.status_code != 200:
-            raise RuntimeError("Kiểm tra dự đoán V3.1 thất bại. Chạy lại với --setup và kiểm tra tệp mô hình.")
-        model = health.json()["model"]
-        if (model.get("version"), model.get("configuration"), model.get("feature_count")) != ("3.1.0", "url", 39):
-            raise RuntimeError("Backend không đúng V3.1 URL 39 đặc trưng.")
+            raise RuntimeError("Backend V3.2 không vượt qua kiểm tra dự đoán. Chạy lại với --setup và kiểm tra tệp mô hình.")
+        models = health.json()["models"]
+        for role, count in {"main":37,"network":18,"page":23,"url":39}.items():
+            model = models.get(role, {})
+            version = "3.1.0" if role == "url" else "3.2.0"
+            if (model.get("version"), model.get("configuration"), model.get("feature_count")) != (version, role, count):
+                raise RuntimeError(f"Backend sai cấu hình {role}.")
+        model = models["url"]
         response = client.post("/api/v3/predict-url", json={"url": "https://example.org/user/profile?id=12"})
         response.raise_for_status()
         result = response.json()
@@ -76,7 +81,7 @@ def check(app):
                 or result.get("verdict") not in {"alert", "review", "below"}
                 or result.get("explanation_method") != "TreeSHAP" or not result.get("explanation")):
             raise RuntimeError("Không nhận được điểm và giải thích TreeSHAP của V3.1.")
-    print("OK | V3.1.0 | URL | 39 | TreeSHAP", flush=True)
+    print("OK | V3.2.0 | main 37 | network 18 | page 23 | url 39 | TreeSHAP", flush=True)
 
 
 def main():
@@ -111,4 +116,4 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except (ImportError, OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
-        sys.exit(f"Không thể chạy V3.1. {exc}")
+        sys.exit(f"Không thể chạy V3.2. {exc}")

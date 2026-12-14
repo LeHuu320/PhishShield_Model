@@ -8,6 +8,20 @@ import xgboost as xgb
 from .profile_v3 import LABELS
 
 FEATURE_LABELS = LABELS | {
+    "DomainAgeDays":"Tuổi tên miền (ngày)", "DomainUpdatedAgeDays":"Số ngày sau lần cập nhật",
+    "DomainExpirationDays":"Số ngày đến hạn", "HasRegistrar":"Có nhà đăng ký",
+    "RDAPNameServerCount":"Máy chủ tên miền theo RDAP", "DomainStatusCount":"Số trạng thái miền",
+    "HasDNSSEC":"Có DNSSEC", "NumberOfIPv4":"Số địa chỉ IPv4", "NumberOfIPv6":"Số địa chỉ IPv6",
+    "DNSNameServerCount":"Số bản ghi NS", "MXRecordCount":"Số bản ghi MX",
+    "TXTRecordCount":"Số bản ghi TXT", "CNAMERecordCount":"Số bản ghi CNAME", "AverageTTL":"TTL trung bình",
+    "HasTitle":"Có tiêu đề", "HasFavicon":"Có biểu tượng trang", "Robots":"Có thẻ robots",
+    "IsResponsive":"Có thẻ viewport", "HasDescription":"Có mô tả", "NoOfPopup":"Số lệnh mở cửa sổ",
+    "NoOfiFrame":"Số iframe", "HasExternalFormSubmit":"Biểu mẫu gửi ra ngoài miền",
+    "HasSocialNet":"Có liên kết mạng xã hội", "HasSubmitButton":"Có nút gửi",
+    "HasHiddenFields":"Có trường ẩn", "HasPasswordField":"Có ô mật khẩu",
+    "Bank":"Từ khóa ngân hàng", "Pay":"Từ khóa thanh toán", "Crypto":"Từ khóa tiền mã hóa",
+    "HasCopyrightInfo":"Có thông tin bản quyền", "NoOfImage":"Số ảnh",
+    "NoOfCSS":"Số thành phần CSS", "NoOfJS":"Số thẻ script",
     "URLLength": "Độ dài URL", "DomainLength": "Độ dài hostname",
     "IsDomainIP": "Địa chỉ IP", "TLDLength": "Độ dài hậu tố miền",
     "NoOfSubDomain": "Số cấp tên miền phụ", "HasObfuscation": "Có ký tự mã hóa",
