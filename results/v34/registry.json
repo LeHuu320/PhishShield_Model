@@ -1,0 +1,123 @@
+{
+  "version": "3.4.0",
+  "promoted": false,
+  "models": {
+    "main": {
+      "sha256": "4a41a9a6bb9350eb36343640857c0f98f63459e14bebb538c6cc9e52fc7fd6bd",
+      "features": [
+        "DomainLength",
+        "IsDomainIP",
+        "TLDLength",
+        "NoOfSubDomain",
+        "HasTitle",
+        "HasFavicon",
+        "Robots",
+        "IsResponsive",
+        "HasDescription",
+        "NoOfPopup",
+        "NoOfiFrame",
+        "HasExternalFormSubmit",
+        "HasSocialNet",
+        "HasSubmitButton",
+        "HasHiddenFields",
+        "HasPasswordField",
+        "Bank",
+        "Pay",
+        "Crypto",
+        "HasCopyrightInfo",
+        "NoOfImage",
+        "NoOfCSS",
+        "NoOfJS",
+        "DomainAgeDays",
+        "DomainUpdatedAgeDays",
+        "DomainExpirationDays",
+        "HasRegistrar",
+        "RDAPNameServerCount",
+        "DomainStatusCount",
+        "HasDNSSEC",
+        "NumberOfIPv4",
+        "NumberOfIPv6",
+        "DNSNameServerCount",
+        "MXRecordCount",
+        "TXTRecordCount",
+        "CNAMERecordCount",
+        "AverageTTL"
+      ],
+      "threshold": 0.5115379570073788,
+      "review": 0.5115379570073788,
+      "calibration": {
+        "slope": 1.0283873933754668,
+        "intercept": 0.09708536192843434
+      }
+    },
+    "network": {
+      "sha256": "97775f3b34c9d9c7344ed777fce21156d0097c5c0d42ed909a69060469366e00",
+      "features": [
+        "DomainLength",
+        "IsDomainIP",
+        "TLDLength",
+        "NoOfSubDomain",
+        "DomainAgeDays",
+        "DomainUpdatedAgeDays",
+        "DomainExpirationDays",
+        "HasRegistrar",
+        "RDAPNameServerCount",
+        "DomainStatusCount",
+        "HasDNSSEC",
+        "NumberOfIPv4",
+        "NumberOfIPv6",
+        "DNSNameServerCount",
+        "MXRecordCount",
+        "TXTRecordCount",
+        "CNAMERecordCount",
+        "AverageTTL"
+      ],
+      "threshold": 0.517285974329212,
+      "review": 0.033616558183977234,
+      "calibration": {
+        "slope": 1.0502649977430978,
+        "intercept": 0.040164464117663015
+      }
+    },
+    "page": {
+      "sha256": "dcb5afcfe8d901c2508072dc520405ae7968e7a4b4f755bd0c862e6db3cf9928",
+      "features": [
+        "DomainLength",
+        "IsDomainIP",
+        "TLDLength",
+        "NoOfSubDomain",
+        "NoOfImage",
+        "NoOfJS",
+        "NoOfiFrame",
+        "HasTitle",
+        "HasPasswordField"
+      ],
+      "threshold": 0.6170486187189915,
+      "review": 0.019808228437979632,
+      "calibration": {
+        "slope": 0.3761298150528066,
+        "intercept": -1.232944000806379
+      }
+    },
+    "url": {
+      "sha256": "5296c9f20989ecb9d1f1e49b5cb806bbeb01619aaf55eea555b8c9296bb84f93",
+      "features": [
+        "DomainLength",
+        "IsDomainIP",
+        "TLDLength",
+        "NoOfSubDomain"
+      ],
+      "threshold": 0.4151993491721452,
+      "review": 0.19109652542097585,
+      "calibration": {
+        "slope": 1.0760347662218952,
+        "intercept": 0.036538792565497025
+      }
+    }
+  },
+  "external_sha256": "e380235c9ce36c6f59ab5166df8d9530d4a085b4fe0bd61b2d9f639bd3ba4c1b",
+  "synthetic_main": 37300,
+  "synthetic_page": 21102,
+  "external_train": 5763,
+  "external_train_scripts": 5432
+}
