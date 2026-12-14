@@ -11,13 +11,13 @@ from tempfile import NamedTemporaryFile
 SITES = ("tienphong.vn", "steamcommunity.com",
          "www.google.com", "www.youtube.com", "chatgpt.com", "dantri.com.vn",
          "dkmh.tdmu.edu.vn", "tdmu.edu.vn", "github.com", "www.wikipedia.org")
-FIELDS = ("configuration", "model_version", "feature_count", "inputs", "collection",
+FIELDS = ("baseline", "preliminary", "model_verdict", "configuration", "model_version", "feature_count", "inputs", "collection",
           "verdict", "phishing_probability", "threshold", "review_threshold",
           "explanation_method", "explanation")
 
 
 def request(port, host=None):
-    with closing(HTTPConnection("127.0.0.1", port, timeout=30)) as conn:
+    with closing(HTTPConnection("127.0.0.1", port, timeout=40)) as conn:
         if host is None:
             conn.request("GET", "/api/health")
         else:
@@ -40,6 +40,14 @@ def save(path, report):
     Path(f.name).replace(path)
 
 
+def coverage(rows):
+    scored = [r for r in rows if r.get("phishing_probability") is not None and not r.get("error")]
+    decisions = sum(r.get("verdict") in ("below", "alert") for r in scored)
+    return dict(total=len(rows), scored=len(scored), decisions=decisions,
+                score_rate=len(scored)/len(rows) if rows else None,
+                decision_rate=decisions/len(rows) if rows else None)
+
+
 def diagnose(port, folder, fetch=request):
     now = datetime.now(timezone.utc)
     path = folder / f"PhishShield_Diagnostic_{now:%Y%m%d_%H%M%S_%f}.json"
@@ -49,8 +57,8 @@ def diagnose(port, folder, fetch=request):
     try:
         health = fetch(port)
         report["version"] = health.get("version")
-        if health.get("status") != "healthy" or not str(health.get("version")).startswith("3.3."):
-            raise RuntimeError("Cần Backend PhishShield V3.3 trên cổng đã chọn.")
+        if health.get("status") != "healthy" or not str(health.get("version")).startswith(("3.3.", "3.4.")):
+            raise RuntimeError("Cần Backend PhishShield V3.3 hoặc V3.4 trên cổng đã chọn.")
         report["status"] = "running"
         save(path, report)
         for i, host in enumerate(SITES, 1):
@@ -63,7 +71,7 @@ def diagnose(port, folder, fetch=request):
                     reason = (row.get("collection") or {}).get("html", "unknown")
                     raise RuntimeError(f"Không thể chấm điểm. HTML = {reason}")
                 if not isinstance(row["collection"], dict) or row["configuration"] not in (
-                        "main", "page") or row["phishing_probability"] is None:
+                        "main", "page", "network") or row["phishing_probability"] is None:
                     raise RuntimeError("Thiếu dữ liệu thu thập hoặc kết quả dự đoán.")
             except (OSError, HTTPException, ValueError, RuntimeError) as exc:
                 row["error"] = f"{type(exc).__name__}: {exc}"
@@ -72,6 +80,10 @@ def diagnose(port, folder, fetch=request):
             print("  ", row.get("error") or row["configuration"], flush=True)
         report["status"] = "partial" if any("error" in r for r in report["results"]) else "finished"
         report["main_count"] = sum(r.get("configuration") == "main" for r in report["results"])
+        report["coverage"] = coverage(report["results"])
+        if report["version"].startswith("3.4."):
+            report["baseline_coverage"] = coverage([r.get("baseline") or {} for r in report["results"]])
+        print("Độ phủ:", report["coverage"])
         print(f"MAIN: {report['main_count']}/{len(SITES)}")
     except (OSError, HTTPException, ValueError, RuntimeError, KeyboardInterrupt) as exc:
         report["status"] = "interrupted" if isinstance(exc, KeyboardInterrupt) else "failed"

@@ -1,0 +1,31 @@
+{
+  "version": "3.3.0",
+  "total": 10,
+  "scored": 8,
+  "decisions": 8,
+  "score_rate": 0.8,
+  "decision_rate": 0.8,
+  "html": {
+    "ok": 8,
+    "blocked_address": 1,
+    "timeout": 1
+  },
+  "render": {
+    "not_needed": 6,
+    "no_html": 2,
+    "unchanged": 2
+  },
+  "rdap": {
+    "unavailable": 4,
+    "ok": 6
+  },
+  "limited_content": {
+    "False": 8,
+    "True": 2
+  },
+  "verdict": {
+    "below": 7,
+    "insufficient_data": 2,
+    "alert": 1
+  }
+}

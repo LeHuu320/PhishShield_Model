@@ -19,3 +19,16 @@ def assess(row):
     eligible = [role] if usable else []
     return dict(status="complete" if all(s == "complete" for s in states.values()) else "partial", groups=states,
                 available=sum(seen.values()), eligible=eligible)
+
+
+def assess_v34(row):
+    quality = assess(row)
+    if row is None:
+        return quality
+    # Không ghi đè quan sát gốc. Loại cả nhóm HTML nếu DOM vẫn chỉ là khung.
+    limited = row.quality.get("limited_content", False)
+    if limited or not quality["eligible"]:
+        quality["eligible"] = ["network"] if has_network(row.features) else []
+    quality["html_usable"] = bool(quality["eligible"] and quality["eligible"][0] != "network")
+    quality["html_limited"] = limited
+    return quality

@@ -59,3 +59,26 @@ def load_v3(role):
     if not (math.isfinite(params["intercept"]) and 0 < params["slope"] < math.inf):
         raise ValueError("Sai tham số hiệu chỉnh V3")
     return bundle
+
+
+@lru_cache(maxsize=3)
+def load_v34(role):
+    from .schema_v34 import PROFILES as profiles, VERSION
+    if role not in ("main", "page", "network"):
+        raise ValueError("Cấu hình không phục vụ trong V3.4")
+    directory = ROOT / "results/v34"
+    registry = json.loads((directory / "registry.json").read_text(encoding="utf-8"))
+    entry = registry["models"][role]
+    path = directory / (role + ".joblib")
+    if (registry["version"] != VERSION or registry["promoted"] is not False
+            or tuple(entry["features"]) != profiles[role]
+            or hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]):
+        raise ValueError("Sai danh mục hoặc mã băm V3.4")
+    model = _load_and_validate(path, role, profiles[role])
+    params = model["calibration"]
+    if (model["configuration"] != role or model["version"] != VERSION
+            or model["model_name"] != "LGBMClassifier" or params != entry["calibration"]
+            or not (math.isfinite(params["intercept"]) and 0 < params["slope"] < math.inf)
+            or not 0 <= model["review_threshold"] == entry["review"] <= model["threshold"] == entry["threshold"]):
+        raise ValueError("Sai cấu hình V3.4")
+    return model

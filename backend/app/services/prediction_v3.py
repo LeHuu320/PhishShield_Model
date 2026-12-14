@@ -1,13 +1,14 @@
-"""Suy luận V3.3."""
+"""Suy luận V3.3 và V3.4."""
 import logging
 import math
 
 import pandas as pd
 
 from .calibration_v3 import calibrated
-from .model_loader import load_v3
+from .model_loader import load_v3, load_v34
+from .schema_v34 import VERSION as V34
 from .multisource_v3 import VERSION, HOST, PAGE, PAGE_ONLY, NET, project
-from .quality_v3 import assess
+from .quality_v3 import assess, assess_v34
 from .explain_v3 import explain
 
 logger = logging.getLogger(__name__)
@@ -19,16 +20,16 @@ def verdict(prob, review, threshold):
     return "review" if prob >= review else "below"
 
 
-def predict_row(row):
-    quality = assess(row)
+def predict_row(row, *, v34=False):
+    quality = assess_v34(row) if v34 else assess(row)
     result = dict(status="inconclusive", verdict="unavailable", quality=quality, configuration=None,
                   prediction=None, phishing_probability=None, needs_manual_review=True,
-                  explanation=[], research_only=True)
+                  explanation=[], model_version=V34 if v34 else VERSION, research_only=True)
     if row is not None and not quality["eligible"]:
-        result.update(verdict="insufficient_data", model_version=VERSION)
+        result.update(verdict="insufficient_data")
     for role in quality["eligible"]:
         try:
-            bundle = load_v3(role)
+            bundle = load_v34(role) if v34 else load_v3(role)
             if bundle is None:
                 continue
             names = bundle["feature_columns"]
@@ -46,13 +47,18 @@ def predict_row(row):
         threshold = float(bundle["threshold"])
         review = float(bundle.get("review_threshold", threshold))
         action = verdict(prob, review, threshold)
+        if v34 and role != "main":
+            # Các cấu hình phụ chưa được xác nhận để tự đưa ra quyết định.
+            result["preliminary"] = True
+            result["model_verdict"] = action
+            action = "review"
         groups = {
-            "url": HOST, "html": PAGE if role == "main" else PAGE_ONLY,
+            "url": HOST, "html": PAGE if role == "main" else PAGE_ONLY if role == "page" else (),
             "rdap": NET[:7] if role != "page" else (), "dns": NET[7:] if role != "page" else ()}
         inputs = {key: {"observed": sum(values[k] is not None for k in fields), "total": len(fields)}
                   for key, fields in groups.items() if fields}
         complete = role == "main" and all(i["observed"] == i["total"] for i in inputs.values())
-        result.update(inputs=inputs, needs_manual_review=action != "below", binary_alert=prob >= threshold,
+        result.update(inputs=inputs, needs_manual_review=action != "below", binary_alert=action == "alert",
                       review_threshold=review, verdict=action,
                       status="complete" if complete else "partial", configuration=role,
                       prediction=None if action == "review" else int(prob < threshold), phishing_probability=prob,

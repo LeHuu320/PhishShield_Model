@@ -4,7 +4,7 @@ import sqlite3
 from fastapi import APIRouter, HTTPException, Cookie, Request, Response
 from starlette.concurrency import run_in_threadpool
 
-from app.api.routes.research_v3 import predict_url_research
+from app.api.routes.research_v3 import run_prediction
 from app.schemas.prediction import URLPredictionRequest
 from app.services import history
 
@@ -16,11 +16,11 @@ async def check(body: URLPredictionRequest, request: Request, response: Response
                 ps_history: str | None = Cookie(None)):
     if "mode" in request.query_params:
         raise HTTPException(422, "Không hỗ trợ chọn phiên bản")
-    result = await predict_url_research(body)
+    result = await run_prediction(body, request, compare=False)
     token = ps_history or secrets.token_urlsafe(32)
     response.headers["Cache-Control"] = "no-store"
     try:
-        version = "v3.3-" + (result.get("configuration") or "unavailable")
+        version = ("v3.4-" if request.app.state.v34 else "v3.3-") + (result.get("configuration") or "unavailable")
         await run_in_threadpool(history.save, token, body.url, version, result)
     except (sqlite3.Error, OSError, ValueError):
         return {**result, "saved": False}

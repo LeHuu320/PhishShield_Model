@@ -59,7 +59,7 @@ function Explanation({ items }) {
 function missingPage(reason) {
   const messages = {
     https_required: 'Ứng dụng chỉ đọc nội dung qua HTTPS. Hãy dùng địa chỉ HTTPS chính thức nếu có.',
-    dns_error: 'Không tìm được địa chỉ IPv4 của trang qua DNS. Hãy kiểm tra kết nối mạng và thử lại.',
+    dns_error: 'Không tìm được địa chỉ mạng của trang qua DNS. Hãy kiểm tra kết nối mạng và thử lại.',
     timeout: 'Trang chưa trả đủ nội dung trong thời gian chờ. Hãy thử lại sau.',
     tls_error: 'Không thiết lập được kết nối HTTPS bảo mật với trang.',
     connection_error: 'Không kết nối được với máy chủ của trang. Hãy thử lại sau.',
@@ -82,16 +82,19 @@ function missingPage(reason) {
 function Result({ result: r }) {
   if (r.verdict === 'insufficient_data') return <section className="panel" role="status">
     <h2>Chưa đủ dữ liệu để chấm điểm</h2>
-    <p>{missingPage(r.collection?.html)}</p></section>
+    <p>{r.collection?.limited_content ? 'Trang chưa hiển thị đủ nội dung và thiếu dữ liệu tên miền để xác minh.' : missingPage(r.collection?.html)}</p></section>
   const [title, advice] = outcomes[r.verdict]
   const used = Object.keys(sources).filter(k=>r.inputs?.[k]?.observed > 0).map(k=>
     k==='html' && r.collection?.render==='rendered' ? 'nội dung sau khi trang tải thêm' : sources[k])
   return <section className={'panel '+r.verdict} aria-live="polite">
     <div className="row"><div><h2>{title}</h2><p>{advice}</p></div>
-      <div className="score"><b>{pct(r.phishing_probability)}</b>Điểm rủi ro</div></div>
+      <div className="score"><b>{pct(r.phishing_probability)}</b>{r.preliminary ? "Điểm sơ bộ" : "Điểm rủi ro"}</div></div>
     <div className="meter" aria-hidden="true"><div style={{width:(100*r.phishing_probability)+'%'}}/></div>
-    <p>Nguồn đã dùng: {used.join(', ')}.</p>
-    {r.collection?.limited_content && <p className="notice">PhishShield chỉ đọc được phần nội dung ban đầu. Trang có thể hiển thị thêm thông tin khi bạn mở trong trình duyệt.</p>}
+    <p>V{r.model_version} · Nguồn đã dùng: {used.join(', ')}.</p>
+    {r.configuration === 'network' && <p className="notice">
+      {r.collection?.limited_content ? 'Trang chưa hiển thị đủ nội dung.' : missingPage(r.collection?.html)} Điểm sơ bộ chưa tính nội dung trang. Hãy xác minh trước khi đăng nhập.
+    </p>}
+    {r.configuration !== 'network' && r.collection?.limited_content && <p className="notice">PhishShield chỉ đọc được phần nội dung ban đầu. Trang có thể hiển thị thêm thông tin khi bạn mở trong trình duyệt.</p>}
     {r.configuration === 'page' && <p className="notice">Thiếu dữ liệu đăng ký tên miền và DNS. Hãy đối chiếu địa chỉ với nguồn chính thức.</p>}
     <Explanation items={r.explanation}/>
   </section>
@@ -119,13 +122,13 @@ function Checker({ busy, setBusy }) {
     setResult(null)
     setError('')
     try {
-      const {data} = await axios.post('/api/history/check',{url:url.trim()},{timeout:32000})
+      const {data} = await axios.post('/api/history/check',{url:url.trim()},{timeout:40000})
       if (data.verdict === 'unavailable') {
         setError('Dịch vụ chấm điểm chưa sẵn sàng. Hãy thử lại sau.')
-      } else if (data.model_version !== '3.3.0' || !data.collection ||
-        (data.verdict !== 'insufficient_data' && (!['main','page'].includes(data.configuration) ||
+      } else if (!['3.3.0','3.4.0'].includes(data.model_version) || !data.collection ||
+        (data.verdict !== 'insufficient_data' && (!['main','page','network'].includes(data.configuration) ||
         !Object.hasOwn(outcomes,data.verdict) || !Number.isFinite(data.phishing_probability)))) {
-        setError('Không nhận được kết quả V3.3. Hãy khởi động lại ứng dụng.')
+        setError('Không nhận được kết quả hợp lệ. Hãy khởi động lại ứng dụng.')
       } else setResult(data)
     } catch(err) {
       setError(({422:'Hãy nhập địa chỉ website công khai hợp lệ.',503:'Dịch vụ đang bận.',504:'Quá thời gian kiểm tra.'})[err.response?.status] || 'Không thể kiểm tra. Vui lòng thử lại sau.')
@@ -160,5 +163,5 @@ export default function App() {
     <nav aria-label="Điều hướng">{['Kiểm tra','Lịch sử'].map(t=><button key={t} disabled={busy} aria-current={tab===t?'page':undefined} onClick={()=>setTab(t)}>{t}</button>)}</nav>
   </div></header>
   <main className="wrap"><div hidden={tab!=='Kiểm tra'}><Checker busy={busy} setBusy={setBusy}/></div>{tab==='Lịch sử'&&<History/>}</main>
-  <footer className="wrap row"><strong>PhishShield AI</strong><span>Phiên bản 3.3</span></footer></>
+  <footer className="wrap row"><strong>PhishShield AI</strong><span>Phân tích đa nguồn</span></footer></>
 }

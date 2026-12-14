@@ -61,7 +61,7 @@ class ObservationTests(unittest.TestCase):
                 patch.object(collect, 'monotonic', side_effect=[0, .1, 5, 5.5, 6]):
             self.assertEqual(collect.get(URL, 8)['body'], '<p>OK</p>')
         a, b = [call.kwargs['timeout'] for call in client.urlopen.call_args_list]
-        self.assertEqual((a.connect_timeout, a.read_timeout), (5, 7))
+        self.assertEqual((a.connect_timeout, a.read_timeout), (7, 10))
         self.assertEqual((b.total, b.connect_timeout), (2.5, 2.5))
         first.close.assert_called_once()
         final.close.assert_called_once()

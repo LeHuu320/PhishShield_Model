@@ -1,31 +1,24 @@
-
 from fastapi import FastAPI
 
 from app.api.routes import health, research_v3, history
+from app.services.multisource_v3 import VERSION
+from app.services.schema_v34 import VERSION as V34
 
 
-app = FastAPI(
-    title="PhishShield AI API",
-    description="API hỗ trợ phát hiện website lừa đảo bằng Machine Learning.",
-    version="3.3.0"
-)
+def create_app(v34=False):
+    api = FastAPI(title="PhishShield AI API",
+                  description="API hỗ trợ phát hiện website giả mạo bằng học máy.",
+                  version=V34 if v34 else VERSION)
+    api.state.v34 = v34
+    api.include_router(health.router, prefix="/api", tags=["Health Check"])
+    api.include_router(research_v3.router, prefix="/api/v3", tags=["PhishShield"])
+    api.include_router(history.router, prefix="/api/history", tags=["History"])
+
+    @api.get("/")
+    def root():
+        return {"message": "Welcome to PhishShield AI Backend", "status": "running"}
+
+    return api
 
 
-# API kiểm tra trạng thái Backend
-app.include_router(
-    health.router,
-    prefix="/api",
-    tags=["Health Check"]
-)
-
-
-@app.get("/")
-def root():
-    return {
-        "message": "Welcome to PhishShield AI Backend",
-        "status": "running"
-    }
-
-
-app.include_router(research_v3.router, prefix="/api/v3", tags=["PhishShield V3.3"])
-app.include_router(history.router, prefix="/api/history", tags=["History"])
+app = create_app()

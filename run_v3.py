@@ -39,20 +39,22 @@ def setup():
         subprocess.run([npm, *args], cwd=FRONT, check=True)
 
 
-def local_app():
+def local_app(v34=False):
     sys.path.insert(0, str(ROOT / "backend"))
     from starlette.applications import Starlette
     from starlette.responses import FileResponse
     from starlette.routing import Mount, Route
     from starlette.staticfiles import StaticFiles
-    from app.main import app
-    from app.services.model_loader import load_v3
+    from app.main import create_app
+    app = create_app(v34)
+    from app.services.model_loader import load_v3, load_v34
 
     if not (DIST / "index.html").is_file():
         raise RuntimeError("Thiếu giao diện. Chạy lại với --setup.")
     # Nạp trước khi nhận yêu cầu để tách lỗi gói khỏi thời gian dự đoán.
-    for role in ("main", "page"):
-        if load_v3(role) is None:
+    loader = load_v34 if v34 else load_v3
+    for role in (("main", "page", "network") if v34 else ("main", "page")):
+        if loader(role) is None:
             raise RuntimeError(f"Không tìm thấy cấu hình {role}.")
 
     async def index(request):
@@ -65,20 +67,23 @@ def local_app():
     ])
 
 
-def check(app):
+def check(app, v34=False):
     from starlette.testclient import TestClient
     with TestClient(app) as client:
         client.get("/").raise_for_status()
         health = client.get("/api/health")
         if health.status_code != 200:
-            raise RuntimeError("Backend V3.3 không vượt qua kiểm tra dự đoán. Chạy lại với --setup và kiểm tra tệp mô hình.")
+            raise RuntimeError("Backend PhishShield không vượt qua kiểm tra dự đoán. Chạy lại với --setup và kiểm tra tệp mô hình.")
         models = health.json()["models"]
-        for role, count in {"main":37,"page":9}.items():
+        sizes = {"main":37,"page":9}
+        if v34:
+            sizes["network"] = 18
+        version = "3.4.0" if v34 else "3.3.0"
+        for role, count in sizes.items():
             model = models.get(role, {})
-            version = "3.3.0"
             if (model.get("version"), model.get("configuration"), model.get("feature_count")) != (version, role, count):
                 raise RuntimeError(f"Backend sai cấu hình {role}.")
-    print("OK | V3.3.0 | main 37 | page 9 | TreeSHAP", flush=True)
+    print(f"OK | V{version} | " + " | ".join(f"{k} {v}" for k,v in sizes.items()) + " | TreeSHAP", flush=True)
 
 
 def main():
@@ -86,6 +91,7 @@ def main():
     parser.add_argument("--setup", action="store_true", help="Cài thư viện và biên dịch giao diện")
     parser.add_argument("--check", action="store_true", help="Kiểm tra rồi thoát")
     parser.add_argument("--port", type=int, default=8310)
+    parser.add_argument("--v34", action="store_true", help="Chạy nhánh đánh giá V3.4")
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error("Cổng phải từ 1 đến 65535.")
@@ -99,12 +105,14 @@ def main():
         if not PYTHON.is_file():
             parser.error("Chưa có môi trường V3. Hãy chạy thêm --setup lần đầu.")
         options = ["--port", str(args.port)] + (["--check"] if args.check else [])
+        if args.v34:
+            options.append("--v34")
         return subprocess.call([PYTHON, Path(__file__).resolve(), *options], cwd=ROOT)
 
     print(f"Python {sys.version.split()[0]} | {ENV.name}", flush=True)
     import uvicorn
-    app = local_app()
-    check(app)
+    app = local_app(args.v34)
+    check(app, args.v34)
     if args.check:
         from app.services.dom_render import run_worker
         probe = run_worker(dict(url="https://example.org/#/check", scripts={},
@@ -121,4 +129,4 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except (ImportError, OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
-        sys.exit(f"Không thể chạy V3.3. {exc}")
+        sys.exit(f"Không thể chạy PhishShield. {exc}")

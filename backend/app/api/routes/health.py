@@ -1,9 +1,8 @@
-"""Kiểm tra hai đường dự đoán ngoại tuyến, không thăm dò Internet."""
-from fastapi import APIRouter, HTTPException
+"""Kiểm tra các đường dự đoán ngoại tuyến, không thăm dò Internet."""
+from fastapi import APIRouter, HTTPException, Request
 
 from app.services.prediction_v3 import predict_row
 from app.services.feature_pipeline_v3 import from_snapshot
-from app.services.multisource_v3 import VERSION
 
 router = APIRouter()
 
@@ -20,7 +19,8 @@ def summary(role, result):
 
 
 @router.get("/health")
-def health_check():
+def health_check(request: Request):
+    preview = request.app.state.v34
     url = "https://example.org/health"
     models = {}
     page = dict(body="<html><title>Example</title><p>Test</p></html>", status=200,
@@ -28,8 +28,11 @@ def health_check():
     network = dict(rdap={"objectClassName": "domain", "ldhName": "example.org",
                         "events": [{"eventAction":"registration","eventDate":"2020-01-01T00:00:00Z"}]},
                    records={"A": {"status":"ok","count":1,"ttl":120}})
-    for role, kwargs in [("main", dict(page=page, **network)), ("page", dict(page=page))]:
+    cases = [("main", dict(page=page, **network)), ("page", dict(page=page))]
+    if preview:
+        cases.append(("network", network))
+    for role, kwargs in cases:
         row = from_snapshot(url, "2026-01-01T00:00:00Z", **kwargs)
-        models[role] = summary(role, predict_row(row))
-    return dict(status="healthy", version=VERSION, model=models["main"], models=models,
+        models[role] = summary(role, predict_row(row, v34=preview))
+    return dict(status="healthy", version=request.app.version, model=models["main"], models=models,
                 check="offline", live_network_checked=False)
