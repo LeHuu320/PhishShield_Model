@@ -1,4 +1,4 @@
-"""Suy luận V3.2."""
+"""Suy luận V3.3."""
 import logging
 import math
 
@@ -6,7 +6,7 @@ import pandas as pd
 
 from .calibration_v3 import calibrated
 from .model_loader import load_v3
-from .multisource_v3 import VERSION, HOST, PAGE, NET, project
+from .multisource_v3 import VERSION, HOST, PAGE, PAGE_ONLY, NET, project
 from .quality_v3 import assess
 from .explain_v3 import explain
 
@@ -47,7 +47,7 @@ def predict_row(row):
         review = float(bundle.get("review_threshold", threshold))
         action = verdict(prob, review, threshold)
         groups = {
-            "url": HOST, "html": PAGE if role in ("main", "page") else (),
+            "url": HOST, "html": PAGE if role == "main" else PAGE_ONLY,
             "rdap": NET[:7] if role != "page" else (), "dns": NET[7:] if role != "page" else ()}
         inputs = {key: {"observed": sum(values[k] is not None for k in fields), "total": len(fields)}
                   for key, fields in groups.items() if fields}

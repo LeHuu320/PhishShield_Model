@@ -12,7 +12,8 @@ from sklearn.ensemble import RandomForestClassifier
 from lightgbm import LGBMClassifier
 from xgboost import XGBClassifier, DMatrix
 from backend.app.services.multisource_v3 import (
-    URL, HOST, PAGE, NET, FULL, PROFILES, VERSION, DIGEST)
+    URL, HOST, PAGE, NET, FULL)
+from .baseline32 import PROFILES, VERSION, DIGEST
 from backend.app.services.calibration_v3 import calibrated, logits
 from .dataset import ROOT, source, group, sha
 from .splits import load, PARTS

@@ -32,6 +32,15 @@ class HistoryTests(unittest.TestCase):
         self.assertTrue(result.json()["saved"])
         self.assertIn("HttpOnly", result.headers["set-cookie"])
 
+    def test_old_scores_keep_their_version(self):
+        self.record()
+        with database() as db:
+            db.execute("UPDATE checks SET mode='v3.2-main', score=0.83, prediction=0")
+        self.record()
+        rows = self.client.get("/api/history").json()
+        self.assertEqual([(r["mode"], r["score"]) for r in rows],
+                         [("v3.3-page", .01), ("v3.2-main", .83)])
+
     def test_isolation_and_delete(self):
         self.record()
         rows = self.client.get("/api/history").json()

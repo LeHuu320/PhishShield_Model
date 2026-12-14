@@ -3,10 +3,10 @@ import hashlib
 import pandas as pd
 from analysis.v3.dataset import group, ROOT, source, sha
 from backend.app.services.url_features_v3 import extract_url_features_v3
-from backend.app.services.multisource_v3 import HOST
+from backend.app.services.multisource_v3 import HOST, PAGE_ONLY
 
 SOURCE_SHA = "e380235c9ce36c6f59ab5166df8d9530d4a085b4fe0bd61b2d9f639bd3ba4c1b"
-COMMON = HOST + ("NoOfImage", "NoOfJS", "NoOfiFrame", "HasTitle", "HasPasswordField")
+COMMON = HOST + PAGE_ONLY
 
 
 def partition(domain):

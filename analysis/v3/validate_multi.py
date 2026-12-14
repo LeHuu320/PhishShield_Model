@@ -7,10 +7,11 @@ from tempfile import TemporaryDirectory
 import numpy as np
 import pandas as pd
 from backend.app.services.calibration_v3 import calibrated
-from backend.app.services.model_loader import load_v3
+from analysis.v3.baseline32 import load_v3
 from analysis.v3.profile_v3 import extract, load_baseline
 from backend.app.services.feature_pipeline_v3 import from_snapshot
-from backend.app.services.prediction_v3 import predict_row, verdict
+from backend.app.services.prediction_v3 import verdict
+from .baseline32 import predict_row
 from backend.app.services.multisource_v3 import NET
 from backend.app.services.url_features_v3 import extract_url_features_v3
 from .dataset import ROOT, group, source

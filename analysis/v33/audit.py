@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 import pandas as pd
 
-from backend.app.services.model_loader import load_v3
+from analysis.v3.baseline32 import load_v3
 from backend.app.services.multisource_v3 import NET, PROFILES
 from analysis.v3.multi import historical
 from analysis.v3.dataset import ROOT

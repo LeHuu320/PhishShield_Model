@@ -14,7 +14,7 @@ from analysis.v3.multi import models, write
 from analysis.v3.splits import PARTS
 from analysis.v3.train import metrics
 from backend.app.services.calibration_v3 import calibrated, logits
-from backend.app.services.model_loader import load_v3
+from analysis.v3.baseline32 import load_v3
 from backend.app.services.multisource_v3 import HOST, NET, PAGE, PROFILES
 from .audit import data
 from .external import load, COMMON, SOURCE_SHA

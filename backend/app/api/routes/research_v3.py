@@ -1,11 +1,11 @@
-"""Phân tích đa nguồn V3.2, không lưu URL trong nhật ký."""
+"""Phân tích đa nguồn V3.3, không lưu URL trong nhật ký."""
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
 import logging
 from threading import BoundedSemaphore
 from time import monotonic
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException
 from app.schemas.prediction import URLPredictionRequest
 from app.services.collect_v3 import predict_public
 
@@ -17,7 +17,7 @@ _slots = BoundedSemaphore(8)
 
 
 @router.post("/predict-url")
-async def predict_url_research(request: URLPredictionRequest, http: Request):
+async def predict_url_research(request: URLPredictionRequest):
     start = monotonic()
     state = "collect"
     try:
@@ -25,8 +25,7 @@ async def predict_url_research(request: URLPredictionRequest, http: Request):
             state = "busy"
             raise HTTPException(status_code=503, detail="Hệ thống đang bận")
         try:
-            predictor = getattr(http.app.state, "comparison_predictor", None) or predict_public
-            future = _pool.submit(predictor, request.url)
+            future = _pool.submit(predict_public, request.url)
         except RuntimeError:
             _slots.release()
             raise HTTPException(status_code=503, detail="Dịch vụ chưa sẵn sàng") from None

@@ -3,7 +3,6 @@ from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import datetime, timezone
 from ipaddress import ip_address
 import json
-import logging
 import re
 from time import monotonic
 from urllib.parse import urljoin, urlsplit, urlunsplit
@@ -81,7 +80,7 @@ def get(url, deadline, rdap=False, *, script=False):
         with urllib3.HTTPSConnectionPool(str(ips[0]), port=443, server_hostname=host,
                 assert_hostname=host, cert_reqs="CERT_REQUIRED", ca_certs=certifi.where()) as pool:
             response = pool.urlopen("GET", path, headers={"Host": host, "Accept-Encoding": "identity",
-                "User-Agent": "PhishShield/3.2"}, redirect=False, retries=False,
+                "User-Agent": "PhishShield/3.3"}, redirect=False, retries=False,
                 preload_content=False, timeout=timeout)
             try:
                 if response.status in (301, 302, 303, 307, 308):
@@ -191,7 +190,7 @@ def observe_public(url):
     return enrich(row, raw, utc, answers.get("page"), answers.get("rdap"), records)
 
 
-def predict_public(url, *, compare=None):
+def predict_public(url):
     row = observe_public(url)
     result = predict_row(row)
     result["collection"] = {"limited_content": row.quality["limited_content"],
@@ -199,10 +198,4 @@ def predict_public(url, *, compare=None):
                             "dns": row.quality["dns_status"]}
     result["collection"].update(render=row.quality.get("render","not_needed"),
                                 render_ms=row.quality.get("render_ms",0))
-    if compare is not None:
-        try:
-            result["comparison"] = compare(row, result["configuration"])
-        except Exception as error:
-            logging.getLogger(__name__).warning("compare_failed type=%s", type(error).__name__)
-            result["comparison"] = {"error": True}
     return result

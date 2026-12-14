@@ -20,7 +20,7 @@ class QualityTests(unittest.TestCase):
     def test_eligibility(self):
         self.assertEqual(assess(None)["status"], "unavailable")
         self.assertEqual(assess(sample())["eligible"], ["main"])
-        self.assertEqual(assess(sample(drop_page=True))["eligible"], ["network"])
+        self.assertEqual(assess(sample(drop_page=True))["eligible"], [])
         self.assertEqual(assess(sample(1))["eligible"], ["main"])
         self.assertEqual(assess(sample(2))["groups"]["html"], "unavailable")
         self.assertEqual(assess(sample(4))["available"], 18)
@@ -32,14 +32,14 @@ class QualityTests(unittest.TestCase):
             assess(row)
 
     def test_registry(self):
-        self.assertEqual([len(cols) for cols in PROFILES.values()], [37, 18, 23])
-        for role in ("main", "network", "page"):
+        self.assertEqual([len(cols) for cols in PROFILES.values()], [37, 9])
+        for role in ("main", "page"):
             self.assertEqual(tuple(load_v3(role)["feature_columns"]), PROFILES[role])
             self.assertNotIn("NoOfExternalRef", PROFILES[role])
         with self.assertRaises(ValueError):
             load_v3("url")
         with self.assertRaises(ValueError):
-            load_v3("other")
+            load_v3("network")
 
 
 class RoutingTests(unittest.TestCase):

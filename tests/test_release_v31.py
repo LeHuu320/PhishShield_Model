@@ -24,8 +24,8 @@ class ReleaseTests(unittest.TestCase):
             body = {"url": "https://example.org"}
             self.assertEqual(client.post("/api/history/check?mode=v2", json=body).status_code, 422)
             models = client.get("/api/health").json()["models"]
-            self.assertEqual(set(models), {"main", "page", "network"})
-            self.assertEqual({m["version"] for m in models.values()}, {"3.2.0"})
+            self.assertEqual(set(models), {"main", "page"})
+            self.assertEqual({m["version"] for m in models.values()}, {"3.3.0"})
 
     def test_boundaries(self):
         self.assertEqual(verdict(.8, .2, .8), "alert")

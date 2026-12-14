@@ -1,4 +1,4 @@
-"""Kiểm tra ba đường dự đoán ngoại tuyến, không thăm dò Internet."""
+"""Kiểm tra hai đường dự đoán ngoại tuyến, không thăm dò Internet."""
 from fastapi import APIRouter, HTTPException
 
 from app.services.prediction_v3 import predict_row
@@ -28,7 +28,7 @@ def health_check():
     network = dict(rdap={"objectClassName": "domain", "ldhName": "example.org",
                         "events": [{"eventAction":"registration","eventDate":"2020-01-01T00:00:00Z"}]},
                    records={"A": {"status":"ok","count":1,"ttl":120}})
-    for role, kwargs in [("main", dict(page=page, **network)), ("network", network), ("page", dict(page=page))]:
+    for role, kwargs in [("main", dict(page=page, **network)), ("page", dict(page=page))]:
         row = from_snapshot(url, "2026-01-01T00:00:00Z", **kwargs)
         models[role] = summary(role, predict_row(row))
     return dict(status="healthy", version=VERSION, model=models["main"], models=models,

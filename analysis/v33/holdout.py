@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 from analysis.v3.dataset import group, source, ROOT
 from analysis.v3.multi import write
-from backend.app.services.model_loader import load_v3
+from analysis.v3.baseline32 import load_v3
 from backend.app.services.feature_pipeline_v3 import from_snapshot
 from backend.app.services.url_features_v3 import extract_url_features_v3
 from .train import predict

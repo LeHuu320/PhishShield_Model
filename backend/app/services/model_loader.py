@@ -36,28 +36,25 @@ def _load_and_validate(path: Path, role: str, expected) -> dict:
         raise ValueError(f"Threshold của {role} nằm ngoài [0, 1].")
     return bundle
 
-@lru_cache(maxsize=3)
+@lru_cache(maxsize=2)
 def load_v3(role):
     if role not in PROFILES:
-        raise ValueError("Cấu hình V3 không hợp lệ")
-    schema = multi
-    filename = "multi.json"
-    registry = json.loads((V3_DIR / filename).read_text(encoding="utf-8"))
-    if registry["version"] != schema.VERSION or registry["schema_sha256"] != schema.DIGEST:
-        raise ValueError("Sai phiên bản danh mục V3")
-    if role not in registry["available"]:
-        if role in registry.get("unavailable", {}):
-            return None
-        raise ValueError("Thiếu cấu hình trong danh mục")
+        raise ValueError("Cấu hình V3.3 không hợp lệ")
+    registry = json.loads((V3_DIR / "registry.json").read_text(encoding="utf-8"))
+    if (registry["version"] != multi.VERSION or registry["promoted"] is not True
+            or set(registry["models"]) != set(PROFILES)):
+        raise ValueError("Sai danh mục V3.3")
+    entry = registry["models"][role]
     path = V3_DIR / f"{role}.joblib"
-    if hashlib.sha256(path.read_bytes()).hexdigest() != registry["available"][role]:
-        raise ValueError("Sai mã băm mô hình V3")
+    if (tuple(entry["features"]) != PROFILES[role] or entry["family"] != "LGB"
+            or hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]):
+        raise ValueError("Sai đặc trưng hoặc mã băm mô hình V3.3")
     bundle = _load_and_validate(path, role, PROFILES[role])
-    if (bundle["configuration"] != role or bundle["version"] != schema.VERSION or
-            bundle["schema_sha256"] != schema.DIGEST or bundle["research_only"] is not True):
-        raise ValueError("Sai cấu hình mô hình V3")
-    if not 0 <= bundle["review_threshold"] <= bundle["threshold"]:
-        raise ValueError("Ngưỡng kiểm tra V3 không hợp lệ")
+    if (bundle["configuration"] != role or bundle["version"] != multi.VERSION
+            or bundle["model_name"] != "LGBMClassifier"
+            or bundle["calibration"] != entry["calibration"]
+            or not 0 <= bundle["review_threshold"] == entry["review"] <= bundle["threshold"] == entry["threshold"]):
+        raise ValueError("Sai cấu hình mô hình V3.3")
     params = bundle["calibration"]
     if not (math.isfinite(params["intercept"]) and 0 < params["slope"] < math.inf):
         raise ValueError("Sai tham số hiệu chỉnh V3")

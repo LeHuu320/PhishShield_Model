@@ -1,26 +1,12 @@
-# PhishShield AI V3.2
+# PhishShield AI V3.3
 
 PhishShield AI hỗ trợ nhận diện website có dấu hiệu giả mạo. Khi người dùng gửi một đường dẫn công khai, ứng dụng phân tích địa chỉ web, nội dung HTML/DOM và thông tin đăng ký tên miền cùng các bản ghi DNS. Kết quả gồm mức cảnh báo, điểm rủi ro, nguồn đã sử dụng và các yếu tố ảnh hưởng đến dự đoán.
 
 **Phạm vi sử dụng** — Ứng dụng chạy trên máy cá nhân. Điểm rủi ro hỗ trợ người dùng ra quyết định. Điểm thấp không bảo đảm website an toàn.
 
-[Hướng dẫn sử dụng](docs/USER_GUIDE.md) · [Phương pháp và kết quả](docs/V32.md) · [Định nghĩa đặc trưng](docs/AUDIT_V32.md)
+[Hướng dẫn sử dụng](docs/USER_GUIDE.md) · [Phương pháp và kết quả](docs/V33.md) · [Định nghĩa đặc trưng](docs/AUDIT_V32.md)
 
-## Kiểm tra ứng viên V3.3 trước khi hợp nhất
-
-Nhánh `research/v33-review` bổ sung [báo cáo task 63–77](docs/V33.md) và hai ứng viên LightGBM. **Kết quả chính và lịch sử vẫn dùng V3.2.** V3.3 chưa đạt tiêu chí thay thế trên dữ liệu ngoài.
-
-Để xem hai phiên bản trên cùng một lần thu thập, mở PowerShell ở thư mục cha và chạy trong bản sao riêng.
-
-```powershell
-git clone --depth 1 --branch research/v33-review https://github.com/LeHuu320/PhishShield_Model.git PhishShield-V33
-cd PhishShield-V33
-py -3.14 run_v3.py --setup --compare-v33 --port 8311
-```
-
-Mở [ứng dụng đối chiếu](http://127.0.0.1:8311), kiểm tra một liên kết công khai rồi xem **Đối chiếu V3.3** dưới kết quả chính. Main và Page có điểm và giải thích riêng. Khi chỉ đủ nguồn cho Network, ứng dụng chỉ hiển thị điểm V3.2. Lần sau dùng `py -3.14 run_v3.py --compare-v33 --port 8311`. Bỏ `--compare-v33` để chỉ chạy V3.2. Cổng khác vẫn có thể dùng chung cookie trên cùng máy chủ, hãy dùng cửa sổ riêng tư nếu muốn tách lịch sử kiểm tra.
-
-## Tải và cài đặt V3.2 gốc
+## Tải và cài đặt
 
 ### 1. Chuẩn bị môi trường
 
@@ -36,16 +22,18 @@ npm.cmd --version
 
 ### 2. Lấy mã nguồn
 
-**Tải trực tiếp** — [Tải PhishShield AI V3.2 dạng ZIP](https://github.com/LeHuu320/PhishShield_Model/archive/refs/heads/research/complete-v3.zip). Giải nén, chọn **File → Open Folder** trong VS Code và mở thư mục chứa `run_v3.py`.
+**Tải trực tiếp** — [Tải PhishShield AI V3.3 dạng ZIP](https://github.com/LeHuu320/PhishShield_Model/archive/refs/heads/main.zip). Giải nén, chọn **File → Open Folder** trong VS Code và mở thư mục chứa `run_v3.py`.
 
 **Tải bằng Git** — Mở PowerShell trong thư mục cha và chạy hai lệnh sau.
 
 ```powershell
-git clone --depth 1 --branch research/complete-v3 https://github.com/LeHuu320/PhishShield_Model.git PhishShield-V32
-cd PhishShield-V32
+git clone --depth 1 --branch main https://github.com/LeHuu320/PhishShield_Model.git PhishShield-V33-Main
+cd PhishShield-V33-Main
 ```
 
-Nếu đã có mã nguồn, dừng dịch vụ bằng **Ctrl+C** và kiểm tra `git status`. Khi thư mục làm việc sạch và đang ở nhánh `research/complete-v3`, chạy `git pull --ff-only origin research/complete-v3`. Nếu có thay đổi chưa lưu hoặc đang dùng nhánh khác, có thể tải vào thư mục mới để giữ nguyên công việc hiện tại.
+### 2a. Cập nhật từ phiên bản cũ
+
+Dừng ứng dụng bằng **Ctrl+C**. Nếu đang ở nhánh `main` và `git status` cho biết thư mục làm việc sạch, chạy `git pull --ff-only origin main`. Nếu trước đó chỉ tải nhánh đối chiếu hoặc đang có thay đổi cục bộ, dùng lệnh tải ở trên với một thư mục mới. Lịch sử mặc định nằm ngoài thư mục dự án. Dùng lại cùng tài khoản hệ điều hành, trình duyệt và địa chỉ máy chủ để đọc các lượt đã lưu.
 
 ### 3. Cài đặt và khởi động
 
@@ -73,17 +61,17 @@ Mở **[http://127.0.0.1:8310](http://127.0.0.1:8310)** và giữ Terminal hoạ
 
 Đối với HTML qua HTTPS, backend chờ tối đa 5 giây để kết nối và tối đa 7 giây giữa các lần đọc dữ liệu. Các bước cùng dùng ngân sách 8 giây cho toàn bộ lượt thu thập, kể cả DNS và chuyển hướng. Trang phản hồi sớm được xử lý ngay. Nếu yêu cầu HTML hết thời gian chờ, xem `collection.html` trong báo cáo chẩn đoán. Trang đã trả HTML nhưng còn phụ thuộc JavaScript có thể có `collection.limited_content` bằng `true` dù tải thành công.
 
-### Dựng DOM khi cần trên nhánh `research/v33-review`
+### Dựng DOM khi cần
 
-Sau khi cập nhật nhánh, chạy lại `py -3.14 run_v3.py --setup --compare-v33 --port 8311` để cài Playwright, tải Chromium và biên dịch giao diện. Nếu không tải được Chromium, ứng dụng trên Windows sẽ thử Edge hoặc Chrome đã cài. Có thể chỉ định đường dẫn tuyệt đối tới trình duyệt Chromium tin cậy bằng biến môi trường `PHISHSHIELD_CHROMIUM`. Kiểm tra bằng `py -3.14 run_v3.py --check`. Dòng `OK | DOM | Chromium | ngoại tuyến` xác nhận một trang mẫu nội bộ đã chạy JavaScript thành công.
+Chạy `py -3.14 run_v3.py --setup` để cài Playwright, tải Chromium và biên dịch giao diện. Nếu không tải được Chromium, ứng dụng trên Windows sẽ thử Edge hoặc Chrome đã cài. Có thể chỉ định đường dẫn tuyệt đối tới trình duyệt Chromium tin cậy bằng biến môi trường `PHISHSHIELD_CHROMIUM`. Kiểm tra bằng `py -3.14 run_v3.py --check`. Dòng `OK | DOM | Chromium | ngoại tuyến` xác nhận một trang mẫu nội bộ đã chạy JavaScript thành công.
 
-Khi HTML ban đầu rất ít nội dung và có script, hệ thống thử dựng lại trang trong một tiến trình trình duyệt riêng. Phần sau dấu # được giữ cho trình duyệt xử lý. Backend chỉ tải trước các tệp JavaScript cùng nguồn được khai báo trực tiếp. Trình duyệt phát lại chúng ngoại tuyến, đợi nội dung ổn định tối đa 6,5 giây sau khi tài liệu sẵn sàng rồi đóng. Trang có đủ nội dung được xử lý ngay. Nếu không có thêm nội dung sử dụng được, hệ thống giữ quan sát ban đầu. Dự đoán chính, đối chiếu và giải thích đều sử dụng cùng một quan sát.
+Khi HTML ban đầu rất ít nội dung và có script, hệ thống thử dựng lại trang trong một tiến trình trình duyệt riêng. Phần sau dấu # được giữ cho trình duyệt xử lý. Backend chỉ tải trước các tệp JavaScript cùng nguồn được khai báo trực tiếp. Trình duyệt phát lại chúng ngoại tuyến, đợi nội dung ổn định tối đa 6,5 giây sau khi tài liệu sẵn sàng rồi đóng. Trang có đủ nội dung được xử lý ngay. Nếu không có thêm nội dung sử dụng được, hệ thống giữ quan sát ban đầu. Dự đoán và giải thích đều sử dụng cùng một quan sát.
 
 Khi dòng **Nguồn đã dùng** ghi **nội dung sau khi trang tải thêm**, hệ thống đã dùng DOM mới. Trong JSON chẩn đoán, xem `collection.render`, `collection.render_ms` và `collection.limited_content`. [Điều kiện, giới hạn và kiểm thử](docs/V33.md#dựng-dom-có-điều-kiện).
 
 ### Quyền riêng tư và kết nối mạng
 
-Máy chạy ứng dụng truy vấn DNS, gửi tên miền đăng ký đến dịch vụ RDAP và có thể gửi đường dẫn cùng tham số đến website HTTPS đích. Ứng dụng tải HTML qua IPv4 công khai, trên cổng mặc định, theo tối đa hai lần chuyển hướng trong cùng miền đăng ký. Khi cần dựng DOM, backend có thể tải thêm tệp JavaScript. Trình duyệt dùng phiên mới, không dùng cookie đăng nhập cá nhân. Các trang phụ thuộc API, tài nguyên khác nguồn hoặc đăng nhập có thể hiển thị thiếu. Địa chỉ HTTP chỉ được phân tích qua URL và dữ liệu mạng.
+Máy chạy ứng dụng truy vấn DNS, gửi tên miền đăng ký đến dịch vụ RDAP và có thể gửi đường dẫn cùng tham số đến website HTTPS đích. Ứng dụng tải HTML qua IPv4 công khai, trên cổng mặc định, theo tối đa hai lần chuyển hướng trong cùng miền đăng ký. Khi cần dựng DOM, backend có thể tải thêm tệp JavaScript. Trình duyệt dùng phiên mới, không dùng cookie đăng nhập cá nhân. Các trang phụ thuộc API, tài nguyên khác nguồn hoặc đăng nhập có thể hiển thị thiếu. Địa chỉ HTTP không có HTML đủ điều kiện để chấm điểm.
 
 Mỗi kết quả trên giao diện được tự động lưu vào SQLite tại `~/.phishshield/history.sqlite3`. Có thể đổi vị trí bằng biến môi trường `PHISHSHIELD_DB`. Bản ghi chứa tên máy chủ, thời điểm UTC, cấu hình, điểm và nhãn nếu có. Lịch sử không lưu đường dẫn đầy đủ, tham số truy vấn hay nội dung trang. Cookie HttpOnly phân tách lịch sử theo trình duyệt. Dữ liệu quá 30 ngày được dọn khi truy cập cơ sở dữ liệu. Muốn xóa ngay, hãy xóa lịch sử trong ứng dụng trước khi xóa cookie.
 
@@ -91,14 +79,15 @@ Mỗi kết quả trên giao diện được tự động lưu vào SQLite tại
 
 Lược đồ nghiên cứu bao gồm 66 thuộc tính, trong đó có 19 thuộc tính URL, 28 thuộc tính HTML/DOM và 19 thuộc tính đăng ký tên miền và DNS. RDAP cung cấp thông tin đăng ký tương ứng với nhóm WHOIS. Mô hình chính sử dụng 37 thuộc tính đã chọn, gồm 4 thuộc tính tên miền, 19 thuộc tính HTML và 14 thuộc tính mạng.
 
-Các cấu hình dưới đây đều thuộc V3.2. Hệ thống tự chọn theo dữ liệu thu được.
+Ứng dụng luôn thử thu thập cả ba nhóm. Mỗi lượt chỉ có một kết quả V3.3. Hai mô hình LightGBM sử dụng [danh mục đặc trưng và ngưỡng đã hiệu chỉnh](backend/models/v3/registry.json).
 
-| Dữ liệu đủ điều kiện | Cấu hình | Thuật toán | Số thuộc tính |
-|---|---|---|---:|
-| URL, HTML và mạng | `main` | XGBoost | 37 |
-| URL và mạng | `network` | LightGBM | 18 |
-| URL và HTML | `page` | XGBoost | 23 |
-| Chỉ URL | Chưa đủ dữ liệu | Không chấm điểm | — |
+| Dữ liệu sử dụng | Cấu hình | Số thuộc tính | Ngưỡng quyết định gần đúng |
+|---|---|---:|---|
+| Tên miền trong URL, HTML/DOM và RDAP hoặc DNS đủ điều kiện | Main | 37 | Cảnh báo từ 48,21% |
+| Tên miền trong URL và HTML/DOM khi thiếu dữ liệu mạng | Page | 9 | Cần xác minh từ 42,01%, cảnh báo từ 52,66% |
+| Không có HTML hợp lệ, kể cả khi có DNS | Chưa đủ dữ liệu | — | Không trả điểm |
+
+Page sử dụng 4 thuộc tính tên miền cùng số ảnh, số script, số iframe, sự hiện diện của tiêu đề và ô mật khẩu. Khi dùng Page, hãy kiểm tra thêm địa chỉ qua kênh chính thức.
 
 Nhóm mạng đủ điều kiện khi có tuổi tên miền hoặc ít nhất một địa chỉ IPv4/IPv6. Một số trường mạng có thể thiếu và được điền bằng trung vị học từ tập huấn luyện. Giao diện chỉ giải thích các giá trị quan sát được. Mỗi cấu hình có ngưỡng riêng. Điểm của hai cấu hình không thể so sánh trực tiếp như cùng một phép đo.
 
@@ -112,16 +101,19 @@ Kết quả của cấu hình `main` trên **30.077 mẫu kiểm thử lịch s�
 
 | Độ chính xác tổng thể | Precision | Recall | F1 lớp giả mạo | Tỷ lệ báo nhầm |
 |---:|---:|---:|---:|---:|
-| 99,52% | 98,31% | 98,24% | 98,28% | 0,27% |
+| 99,59% | 98,83% | 98,24% | 98,53% | 0,19% |
 
-Các chỉ số trên chỉ mô tả tập kiểm thử đã chọn. Dữ liệu lịch sử thiếu phản hồi HTML và RDAP/DNS gốc thu đồng thời với nhãn. Khi phát lại tám trang hợp pháp từ dữ liệu lưu trước đây, hệ thống cảnh báo nhầm hai trang. Cần đánh giá độc lập trên dữ liệu thu trực tiếp để ước lượng hiệu quả thực tế. Xem [báo cáo đầy đủ](docs/V32.md), [độ phủ dữ liệu](results/v32/coverage.csv) và [kết quả đối chứng](results/v32/metrics.json).
+Trên cùng tập lịch sử, số cảnh báo nhầm giảm từ 71 xuống 49 so với V3.2, số mẫu giả mạo bị bỏ sót vẫn là 74. Tập này đã được dùng trong quá trình phân tích lỗi. Chưa có tập kiểm thử độc lập thu đồng thời cả ba nguồn để ước lượng hiệu quả của Main trong thực tế.
+
+Trên **2.330 miền tách khỏi huấn luyện** từ nguồn bổ sung, Page phát hiện 133 trong 220 mẫu giả mạo (recall 60,45%), cảnh báo nhầm 173 trong 2.110 mẫu hợp pháp (8,20%). Nguồn này cũng cung cấp các miền khác cho huấn luyện Page. Hai tập kiểm thử có thành phần khác nhau. Xem [thiết kế thí nghiệm](docs/V33.md) và [bảng kết quả](results/v33/comparison.csv).
 
 ## Chẩn đoán và kiểm thử
 
-**Kiểm tra ngoại tuyến** — Chạy `py -3.14 run_v3.py --check` sau khi cài đặt. Kết quả mong đợi cho biết cả ba cấu hình có thể dự đoán và giải thích trên dữ liệu mẫu.
+**Kiểm tra ngoại tuyến** — Chạy `py -3.14 run_v3.py --check` sau khi cài đặt. Kết quả mong đợi cho biết cả hai cấu hình có thể dự đoán và giải thích trên dữ liệu mẫu.
 
 ```text
-OK | V3.2.0 | main 37 | network 18 | page 23 | TreeSHAP
+OK | V3.3.0 | main 37 | page 9 | TreeSHAP
+OK | DOM | Chromium | ngoại tuyến
 ```
 
 **Kiểm tra trực tiếp** — Giữ ứng dụng chạy ở cổng 8310 và mở Terminal thứ hai tại thư mục gốc. Chạy `py -3.14 diagnose_v3.py` để kiểm tra tám trang chủ công khai. Công cụ tạo tệp `PhishShield_Diagnostic_*.json` và cập nhật sau từng trang. Xem `collection`, `configuration`, `inputs` và `error` để phân biệt lỗi kết nối, nguồn thiếu và lỗi dự đoán. Không cần chuyển hướng kết quả bằng dấu `>`.
@@ -148,12 +140,12 @@ npm.cmd run build
 | GET | `/api/history` | Đọc lịch sử theo cookie |
 | DELETE | `/api/history` | Xóa lịch sử theo cookie |
 
-## Các phiên bản trước
+## Lịch sử thay đổi phiên bản
 
-Theo mặc định, ứng dụng chỉ nạp V3.2. Tài liệu, kết quả và mô hình đối chứng cũ được lưu riêng để tái lập nghiên cứu.
-
-| Phiên bản | Nội dung nghiên cứu |
+| Phiên bản | Thay đổi chính |
 |---|---|
+| [V3.3.0](docs/V33.md) · hiện hành | Dùng LightGBM cho Main và Page, bổ sung dữ liệu mô phỏng trang thiếu nội dung, dựng DOM có điều kiện và giải thích bằng TreeSHAP. Gỡ chế độ đối chiếu và cấu hình Network. Mỗi lượt lưu một kết quả có nhãn phiên bản. |
+| [V3.2](docs/V32.md) | Tích hợp URL, HTML/DOM, RDAP và DNS. Tự chọn Main, Network hoặc Page, loại số liên kết ngoài khỏi đầu vào và tự lưu lịch sử. Các gói cũ chỉ dùng để [tái lập nghiên cứu](results/v32/baseline). |
 | [V3.1](docs/V31.md) | Mô hình 39 thuộc tính URL, kiểm tra ảnh hưởng của đường dẫn con và hiệu chỉnh ngưỡng |
 | [V3.0](docs/TASKS_14_24_V3.md) | Chuẩn hóa lược đồ, phân chia theo miền và xây dựng mô hình đối chứng URL |
 | [V2](docs/REAL_WORLD_ERROR_ANALYSIS.md) | Đánh giá sai lệch giữa huấn luyện và suy luận, phân tích sự phụ thuộc vào số liên kết ngoài |

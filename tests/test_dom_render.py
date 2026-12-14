@@ -72,18 +72,17 @@ class RenderingTests(unittest.TestCase):
         with patch.object(dom_render.SLOTS,'acquire',return_value=False):
             self.assertEqual(enrich(SHELL).quality['render'],'busy')
 
-    def test_same_row_for_both_models(self):
+    def test_render_once_before_scoring(self):
         with patch.object(collect,'resolve',return_value=None), \
                 patch.object(collect,'fetch_rdap',return_value=None), \
                 patch.object(collect,'get',return_value=page(SHELL)) as fetch, \
                 patch.object(dom_render,'render',return_value=dict(status='rendered',
                     body='<title>Portal</title><img src="logo.png">'+SHELL)) as render, \
                 patch.object(collect,'predict_row',return_value={'configuration':'page'}) as main:
-            compare = MagicMock(return_value={})
-            result = collect.predict_public(URL,compare=compare)
+            result = collect.predict_public(URL)
             fetch.assert_called_once()
             render.assert_called_once()
-            self.assertIs(main.call_args.args[0],compare.call_args.args[0])
+            main.assert_called_once()
             self.assertEqual(main.call_args.args[0].features['NoOfImage'],1)
             self.assertEqual(result['collection']['render'],'rendered')
             self.assertFalse(result['collection']['limited_content'])

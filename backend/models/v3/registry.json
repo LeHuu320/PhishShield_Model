@@ -1,6 +1,6 @@
 {
   "version": "3.3.0",
-  "promoted": false,
+  "promoted": true,
   "models": {
     "main": {
       "sha256": "428293bb3eb18d6ad922f2bec696dd4658e055be2cd3c2e3f3b95eb75bf88448",
