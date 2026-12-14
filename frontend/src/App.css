@@ -31,7 +31,15 @@ article p,.panel p{font-size:15px}
 .alert{--tone:#ad3724}.review{--tone:#895400}.below{--tone:#087766}
 .meter{position:relative;background:#e5ecee;border-radius:9px;margin:18px 0 12px}
 .meter div{background:var(--tone);height:9px;border-radius:9px}
-details{margin-top:18px}
+.explanation{margin-top:18px;border-top:1px solid #dee7ea;padding-top:18px}
+.explanation h3{margin-top:0}
+.reasons{list-style:none;padding:0;margin:0}
+.reasons li{display:flex;gap:16px;align-items:baseline;margin:18px 0}
+.reasons span{flex:none;font-size:14px;font-weight:650;padding:4px 10px;border-radius:8px}
+.reasons .phishing{background:#fff1eb;color:#983c20}
+.reasons .legitimate{background:#e5f6f2;color:#075e55}
+.reasons p{margin-top:3px;max-width:75ch}
+@media(max-width:600px){.reasons li{flex-direction:column;gap:6px}}
 summary{cursor:pointer;font-weight:650;color:#086e60;margin-bottom:10px}
 .factor{padding:12px 0;border-bottom:1px solid #e6edef;overflow-wrap:anywhere}
 footer{padding:24px 0;border-top:1px solid #dee7ea;color:#536976;font-size:14px}
@@ -44,9 +52,6 @@ article h2{font-size:19px;margin:10px 0 7px}
 .panel h2{margin-bottom:6px}
 details{border-top:1px solid #dee7ea;padding-top:16px}
 details:not([open]) summary{margin:0}
-details li{margin-block:4px}
-details ul{padding-left:22px;margin-top:0}
-details h3{font-size:16px;margin-top:18px}
 .factor small{color:#536976;letter-spacing:0;font-weight:500}
 .factor b{font-size:15px;color:var(--tone)}
 .factor:last-child{border:0;padding-bottom:0}

@@ -33,17 +33,27 @@ const outcomes = {
   below: ['Chưa phát hiện dấu hiệu giả mạo','Hãy kiểm tra kỹ tên miền trước khi cung cấp thông tin cá nhân.'],
 }
 
+function Reasons({ rows }) {
+  return <ul className="reasons">{rows.map(({feature,direction,observation,context}) =>
+    <li key={feature}>
+      <span className={direction}>{direction === 'phishing' ? '↑ Tăng điểm' : '↓ Giảm điểm'}</span>
+      <div><strong>{observation}</strong><p>{context}</p></div>
+    </li>
+  )}</ul>
+}
+
 function Explanation({ items }) {
-  const { phishing, legitimate } = factors(items)
-  if (!phishing.length && !legitimate.length) return null
-  return <details>
-    <summary>Vì sao có kết quả này?</summary>
-    <p>Đây là những yếu tố ảnh hưởng nhiều nhất đến điểm của lần kiểm tra này. Một dấu hiệu riêng lẻ không đủ để kết luận trang giả mạo.</p>
-    {[[phishing,'Làm tăng điểm rủi ro'],[legitimate,'Làm giảm điểm rủi ro']].map(([rows,title]) =>
-      rows.length > 0 && <div key={title}><h3>{title}</h3>
-        <ul>{rows.map(text => <li key={text}>{text}</li>)}</ul></div>)}
-    {items.some(x=>x.imputed) && <p>Phần giải thích đã lược bỏ các giá trị ước tính khi thiếu dữ liệu.</p>}
-  </details>
+  const { highlights, remaining } = factors(items)
+  if (!highlights.length) return null
+  return <section className="explanation">
+    <h3>Vì sao có kết quả này?</h3>
+    <p>Mỗi dấu hiệu có thể làm tăng hoặc giảm điểm rủi ro trong lần kiểm tra này.</p>
+    <Reasons rows={highlights}/>
+    {remaining.length > 0 && <details>
+      <summary>Xem thêm {remaining.length} dấu hiệu</summary>
+      <Reasons rows={remaining}/>
+    </details>}
+  </section>
 }
 
 function Result({ result: r }) {
