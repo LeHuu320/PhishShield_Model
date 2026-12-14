@@ -1,5 +1,6 @@
 """Khởi động PhishShield V3.2 cục bộ với giao diện và API cùng nguồn."""
 import argparse
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -30,6 +31,10 @@ def setup():
     if not PYTHON.is_file():
         subprocess.run([sys.executable, "-m", "venv", ENV], check=True)
     subprocess.run([PYTHON, "-m", "pip", "install", "-r", ROOT / "requirements.txt"], check=True)
+    if not os.environ.get("PHISHSHIELD_CHROMIUM"):
+        install = subprocess.run([PYTHON, "-m", "playwright", "install", "chromium", "--only-shell"])
+        if install.returncode:
+            print("Chưa tải được Chromium. Trên Windows sẽ thử Edge hoặc Chrome. Nếu không có trình duyệt, ứng dụng vẫn dùng HTML ban đầu.")
     for args in (["ci"], ["run", "build"]):
         subprocess.run([npm, *args], cwd=FRONT, check=True)
 
@@ -113,7 +118,15 @@ def main():
     import uvicorn
     app = local_app(args.compare_v33)
     check(app)
-    if not args.check:
+    if args.check:
+        from app.services.dom_render import run_worker
+        probe = run_worker(dict(url="https://example.org/#/check", scripts={},
+            body="<main></main><script>document.querySelector('main').innerHTML='<button>OK</button>'</script>"))
+        if probe.get('status') == 'rendered' and '<button>OK</button>' in probe['body']:
+            print("OK | DOM | Chromium | ngoại tuyến")
+        else:
+            print("Chưa dựng được DOM. Kiểm tra cài đặt Chromium. Ứng dụng vẫn dùng HTML ban đầu.")
+    else:
         uvicorn.run(app, host="127.0.0.1", port=args.port)
 
 

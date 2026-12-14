@@ -75,14 +75,15 @@ function Result({ result: r }) {
     <h2>Chưa đủ dữ liệu để chấm điểm</h2>
     <p>Chỉ đọc được địa chỉ web. Hãy kiểm tra kết nối mạng và thử lại sau.</p></section>
   const [title, advice] = outcomes[r.verdict]
-  const used = Object.keys(sources).filter(k=>r.inputs?.[k]?.observed > 0).map(k=>sources[k])
+  const used = Object.keys(sources).filter(k=>r.inputs?.[k]?.observed > 0).map(k=>
+    k==='html' && r.collection?.render==='rendered' ? 'nội dung sau khi trang tải thêm' : sources[k])
   return <section className={'panel '+r.verdict} aria-live="polite">
     {r.comparison !== undefined && <small>V3.2 · Kết quả chính</small>}
     <div className="row"><div><h2>{title}</h2><p>{advice}</p></div>
       <div className="score"><b>{pct(r.phishing_probability)}</b>Điểm rủi ro</div></div>
     <div className="meter" aria-hidden="true"><div style={{width:(100*r.phishing_probability)+'%'}}/></div>
     <p>Nguồn đã dùng: {used.join(', ')}.</p>
-    {r.collection?.limited_content && <p className="notice">Trang có thể tải thêm nội dung sau khi mở. PhishShield chỉ đọc được phần ban đầu nên kết quả có thể thiếu chính xác.</p>}
+    {r.collection?.limited_content && <p className="notice">PhishShield chỉ đọc được phần nội dung ban đầu. Trang có thể hiển thị thêm thông tin khi bạn mở trong trình duyệt.</p>}
     <Explanation items={r.explanation}/>
     <Comparison data={r.comparison}/>
   </section>
@@ -110,7 +111,7 @@ function Checker({ busy, setBusy }) {
     setResult(null)
     setError('')
     try {
-      const {data} = await axios.post('/api/history/check',{url:url.trim()},{timeout:20000})
+      const {data} = await axios.post('/api/history/check',{url:url.trim()},{timeout:32000})
       if (data.verdict === 'unavailable') {
         setError('Dịch vụ chấm điểm chưa sẵn sàng. Hãy thử lại sau.')
       } else if (data.model_version !== '3.2.0' || !data.collection ||

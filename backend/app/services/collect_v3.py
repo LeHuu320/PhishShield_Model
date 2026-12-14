@@ -13,6 +13,7 @@ import dns.exception
 import dns.resolver
 import urllib3
 
+from . import dom_render
 from .rdap_dns_v3 import RECORDS, identities, dns_record
 from .feature_pipeline_v3 import from_snapshot
 from .prediction_v3 import predict_row
@@ -56,7 +57,7 @@ def addresses(answer):
     return [ip_address(item.address) for item in answer]
 
 
-def get(url, deadline, rdap=False):
+def get(url, deadline, rdap=False, *, script=False):
     """Chỉ GET HTTPS, ghim IP công khai, giữ SNI và kiểm tra chứng thư ở từng bước."""
     first_domain = public_name(url)[1]
     history = []
@@ -74,8 +75,8 @@ def get(url, deadline, rdap=False):
         if remaining <= 0:
             return None
         timeout = urllib3.Timeout(total=remaining,
-                                  connect=2.0 if rdap else HTML_CONNECT_SECONDS,
-                                  read=2.0 if rdap else HTML_READ_SECONDS)
+                                  connect=2.0 if rdap or script else HTML_CONNECT_SECONDS,
+                                  read=2.0 if rdap or script else HTML_READ_SECONDS)
         path = urlunsplit(("", "", parsed.path or "/", parsed.query, ""))
         with urllib3.HTTPSConnectionPool(str(ips[0]), port=443, server_hostname=host,
                 assert_hostname=host, cert_reqs="CERT_REQUIRED", ca_certs=certifi.where()) as pool:
@@ -84,6 +85,8 @@ def get(url, deadline, rdap=False):
                 preload_content=False, timeout=timeout)
             try:
                 if response.status in (301, 302, 303, 307, 308):
+                    if script:
+                        return None
                     target = urljoin(url, response.headers["Location"])
                     history.append([url, target])
                     url = target
@@ -91,9 +94,12 @@ def get(url, deadline, rdap=False):
                 media = response.headers.get("Content-Type", "").split(";")[0].strip().lower()
                 if response.status != 200 or response.headers.get("Content-Encoding", "identity") != "identity":
                     return None
-                if not rdap and media not in ("text/html", "application/xhtml+xml"):
+                if script and media not in ("text/javascript", "application/javascript", "application/ecmascript",
+                                            "text/ecmascript", "application/x-javascript"):
                     return None
-                limit = MAX_RDAP if rdap else MAX_HTML
+                if not script and not rdap and media not in ("text/html", "application/xhtml+xml"):
+                    return None
+                limit = dom_render.MAX_SCRIPT if script else MAX_RDAP if rdap else MAX_HTML
                 raw = bytearray()
                 for chunk in response.stream(16384, decode_content=False):
                     raw.extend(chunk)
@@ -102,9 +108,12 @@ def get(url, deadline, rdap=False):
                 if rdap:
                     return json.loads(raw)
                 body = raw.decode("utf8", "replace")
+                if script:
+                    return body
                 if re.search(r"<title[^>]*>\s*(just a moment|access denied|attention required|captcha)", body, re.I):
                     return None
-                return dict(body=body, status=200, content_type=media, history=history, final_url=url)
+                return dict(body=body, status=200, content_type=media, history=history, final_url=url,
+                            csp=response.headers.get("Content-Security-Policy"))
             finally:
                 response.close()
     return None
@@ -135,6 +144,27 @@ def combine_sources(raw, utc, page, rdap, records):
         return from_snapshot(raw, utc)
 
 
+def enrich(row, raw, utc, page, rdap, records):
+    if not page or row.quality["html_status"] != "ok" or not row.quality["limited_content"]:
+        row.quality["render"] = "not_needed" if row.quality["html_status"] == "ok" else "no_html"
+        return row
+    started = monotonic()
+    result = dom_render.render(page, get)
+    status = result["status"]
+    if status == "rendered":
+        try:
+            rendered = from_snapshot(raw, utc, page={**page, "body":result["body"]},
+                                     rdap=rdap, records=records)
+            if rendered.quality["html_status"] == "ok" and not rendered.quality["limited_content"]:
+                row = rendered
+            else:
+                status = "unchanged"
+        except (ValueError, TypeError, AttributeError, RecursionError, OverflowError):
+            status = "failed"
+    row.quality.update(render=status, render_ms=round(1000*(monotonic()-started)))
+    return row
+
+
 def observe_public(url):
     raw = url.strip()
     if "://" not in raw:
@@ -158,7 +188,7 @@ def observe_public(url):
     if page is not None and (page in pending or isinstance(
             page.exception(), (TimeoutError, urllib3.exceptions.TimeoutError))):
         row.quality["html_status"] = "timeout"
-    return row
+    return enrich(row, raw, utc, answers.get("page"), answers.get("rdap"), records)
 
 
 def predict_public(url, *, compare=None):
@@ -167,6 +197,8 @@ def predict_public(url, *, compare=None):
     result["collection"] = {"limited_content": row.quality["limited_content"],
                             "html": row.quality["html_status"], "rdap": row.quality["rdap_status"],
                             "dns": row.quality["dns_status"]}
+    result["collection"].update(render=row.quality.get("render","not_needed"),
+                                render_ms=row.quality.get("render_ms",0))
     if compare is not None:
         try:
             result["comparison"] = compare(row, result["configuration"])

@@ -36,7 +36,8 @@ def read(directory, role):
 def compare(row):
     actual = predict_row(row)
     role = actual['configuration']
-    result = dict(html=row.quality['html_status'], rdap=row.quality['rdap_status'],
+    result = dict(render=row.quality.get('render'), render_ms=row.quality.get('render_ms', 0),
+                  html=row.quality['html_status'], rdap=row.quality['rdap_status'],
                   dns=row.quality['dns_status'], configuration=role,
                   v32={k:actual[k] for k in ('verdict','phishing_probability')})
     result['v33'] = preview(row, role)

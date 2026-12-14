@@ -11,7 +11,7 @@ from app.services.collect_v3 import predict_public
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
-TIMEOUT = 15.0
+TIMEOUT = 27.0
 _pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="phishshield-v3")
 _slots = BoundedSemaphore(8)
 

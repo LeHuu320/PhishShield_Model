@@ -11,7 +11,7 @@ Sau khi [cài đặt và khởi động](../README.md), mở [PhishShield AI](ht
 | Chưa phát hiện dấu hiệu giả mạo | Điểm dưới ngưỡng cần xem xét. Vẫn cần kiểm tra tên miền trước khi cung cấp thông tin cá nhân. |
 | Chưa đủ dữ liệu để chấm điểm | Hệ thống chỉ có địa chỉ web. Kiểm tra kết nối rồi thử lại. Kết quả này không tương đương với điểm 0%. |
 
-Dòng **Nguồn đã dùng** liệt kê nguồn có dữ liệu quan sát tham gia dự đoán. Trang yêu cầu đăng nhập, dùng JavaScript để dựng nội dung hoặc chặn kết nối có thể thiếu dữ liệu. [Ngưỡng cảnh báo](V32.md) phụ thuộc vào cấu hình.
+Dòng **Nguồn đã dùng** liệt kê nguồn có dữ liệu quan sát tham gia dự đoán. Trên nhánh đối chiếu, dòng **nội dung sau khi trang tải thêm** cho biết hệ thống đã dựng và sử dụng DOM mới. Nếu bạn thấy thông báo chỉ đọc được nội dung ban đầu, trang có thể cần đăng nhập hoặc tải thêm dữ liệu mà hệ thống không lấy được. [Ngưỡng cảnh báo](V32.md) phụ thuộc vào cấu hình.
 
 Mục **Vì sao có kết quả này?** hiển thị tối đa hai dấu hiệu nổi bật kèm lời giải thích. Nếu có cả hai hướng tác động, bạn sẽ thấy một dấu hiệu mỗi hướng. Chọn **Xem thêm** để đọc các dấu hiệu còn lại nếu có.
 

@@ -1,6 +1,6 @@
 # PhishShield AI V3.2
 
-PhishShield AI hỗ trợ nhận diện website có dấu hiệu giả mạo. Khi người dùng gửi một đường dẫn công khai, ứng dụng phân tích địa chỉ web, nội dung HTML/DOM tĩnh và thông tin đăng ký tên miền cùng các bản ghi DNS. Kết quả gồm mức cảnh báo, điểm rủi ro, nguồn đã sử dụng và các yếu tố ảnh hưởng đến dự đoán.
+PhishShield AI hỗ trợ nhận diện website có dấu hiệu giả mạo. Khi người dùng gửi một đường dẫn công khai, ứng dụng phân tích địa chỉ web, nội dung HTML/DOM và thông tin đăng ký tên miền cùng các bản ghi DNS. Kết quả gồm mức cảnh báo, điểm rủi ro, nguồn đã sử dụng và các yếu tố ảnh hưởng đến dự đoán.
 
 **Phạm vi sử dụng** — Ứng dụng chạy trên máy cá nhân. Điểm rủi ro hỗ trợ người dùng ra quyết định. Điểm thấp không bảo đảm website an toàn.
 
@@ -20,7 +20,7 @@ py -3.14 run_v3.py --setup --compare-v33 --port 8311
 
 Mở [ứng dụng đối chiếu](http://127.0.0.1:8311), kiểm tra một liên kết công khai rồi xem **Đối chiếu V3.3** dưới kết quả chính. Main và Page có điểm và giải thích riêng. Khi chỉ đủ nguồn cho Network, ứng dụng chỉ hiển thị điểm V3.2. Lần sau dùng `py -3.14 run_v3.py --compare-v33 --port 8311`. Bỏ `--compare-v33` để chỉ chạy V3.2. Cổng khác vẫn có thể dùng chung cookie trên cùng máy chủ, hãy dùng cửa sổ riêng tư nếu muốn tách lịch sử kiểm tra.
 
-## Tải và cài đặt
+## Tải và cài đặt V3.2 gốc
 
 ### 1. Chuẩn bị môi trường
 
@@ -73,9 +73,17 @@ Mở **[http://127.0.0.1:8310](http://127.0.0.1:8310)** và giữ Terminal hoạ
 
 Đối với HTML qua HTTPS, backend chờ tối đa 5 giây để kết nối và tối đa 7 giây giữa các lần đọc dữ liệu. Các bước cùng dùng ngân sách 8 giây cho toàn bộ lượt thu thập, kể cả DNS và chuyển hướng. Trang phản hồi sớm được xử lý ngay. Nếu yêu cầu HTML hết thời gian chờ, xem `collection.html` trong báo cáo chẩn đoán. Trang đã trả HTML nhưng còn phụ thuộc JavaScript có thể có `collection.limited_content` bằng `true` dù tải thành công.
 
+### Dựng DOM khi cần trên nhánh `research/v33-review`
+
+Sau khi cập nhật nhánh, chạy lại `py -3.14 run_v3.py --setup --compare-v33 --port 8311` để cài Playwright, tải Chromium và biên dịch giao diện. Nếu không tải được Chromium, ứng dụng trên Windows sẽ thử Edge hoặc Chrome đã cài. Có thể chỉ định đường dẫn tuyệt đối tới trình duyệt Chromium tin cậy bằng biến môi trường `PHISHSHIELD_CHROMIUM`. Kiểm tra bằng `py -3.14 run_v3.py --check`. Dòng `OK | DOM | Chromium | ngoại tuyến` xác nhận một trang mẫu nội bộ đã chạy JavaScript thành công.
+
+Khi HTML ban đầu rất ít nội dung và có script, hệ thống thử dựng lại trang trong một tiến trình trình duyệt riêng. Phần sau dấu # được giữ cho trình duyệt xử lý. Backend chỉ tải trước các tệp JavaScript cùng nguồn được khai báo trực tiếp. Trình duyệt phát lại chúng ngoại tuyến, đợi nội dung ổn định tối đa 6,5 giây sau khi tài liệu sẵn sàng rồi đóng. Trang có đủ nội dung được xử lý ngay. Nếu không có thêm nội dung sử dụng được, hệ thống giữ quan sát ban đầu. Dự đoán chính, đối chiếu và giải thích đều sử dụng cùng một quan sát.
+
+Khi dòng **Nguồn đã dùng** ghi **nội dung sau khi trang tải thêm**, hệ thống đã dùng DOM mới. Trong JSON chẩn đoán, xem `collection.render`, `collection.render_ms` và `collection.limited_content`. [Điều kiện, giới hạn và kiểm thử](docs/V33.md#dựng-dom-có-điều-kiện).
+
 ### Quyền riêng tư và kết nối mạng
 
-Máy chạy ứng dụng truy vấn DNS, gửi tên miền đăng ký đến dịch vụ RDAP và có thể gửi đường dẫn cùng tham số đến website HTTPS đích. Ứng dụng chỉ tải HTML tĩnh qua IPv4 công khai, trên cổng mặc định, theo tối đa hai lần chuyển hướng trong cùng miền đăng ký. Ứng dụng không chạy JavaScript hoặc sử dụng phiên đăng nhập của trình duyệt. Địa chỉ HTTP chỉ được phân tích qua URL và dữ liệu mạng.
+Máy chạy ứng dụng truy vấn DNS, gửi tên miền đăng ký đến dịch vụ RDAP và có thể gửi đường dẫn cùng tham số đến website HTTPS đích. Ứng dụng tải HTML qua IPv4 công khai, trên cổng mặc định, theo tối đa hai lần chuyển hướng trong cùng miền đăng ký. Khi cần dựng DOM, backend có thể tải thêm tệp JavaScript. Trình duyệt dùng phiên mới, không dùng cookie đăng nhập cá nhân. Các trang phụ thuộc API, tài nguyên khác nguồn hoặc đăng nhập có thể hiển thị thiếu. Địa chỉ HTTP chỉ được phân tích qua URL và dữ liệu mạng.
 
 Mỗi kết quả trên giao diện được tự động lưu vào SQLite tại `~/.phishshield/history.sqlite3`. Có thể đổi vị trí bằng biến môi trường `PHISHSHIELD_DB`. Bản ghi chứa tên máy chủ, thời điểm UTC, cấu hình, điểm và nhãn nếu có. Lịch sử không lưu đường dẫn đầy đủ, tham số truy vấn hay nội dung trang. Cookie HttpOnly phân tách lịch sử theo trình duyệt. Dữ liệu quá 30 ngày được dọn khi truy cập cơ sở dữ liệu. Muốn xóa ngay, hãy xóa lịch sử trong ứng dụng trước khi xóa cookie.
 
