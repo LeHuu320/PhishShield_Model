@@ -13,7 +13,12 @@ Sau khi [cài đặt và khởi động](../README.md), mở [PhishShield AI](ht
 
 Dòng **Nguồn đã dùng** liệt kê nguồn có dữ liệu quan sát tham gia dự đoán. Trang yêu cầu đăng nhập, dùng JavaScript để dựng nội dung hoặc chặn kết nối có thể thiếu dữ liệu. [Ngưỡng cảnh báo](V32.md) phụ thuộc vào cấu hình.
 
-Mở **Vì sao có kết quả này?** để xem những yếu tố ảnh hưởng đến điểm. Ví dụ, nếu “Trang có ô nhập mật khẩu” nằm trong nhóm **Làm tăng điểm rủi ro**, đặc điểm này đã góp phần tăng điểm trong lần kiểm tra đó. Trang hợp pháp cũng có thể có ô nhập mật khẩu. Không cộng các yếu tố này thành phần trăm.
+Mục **Vì sao có kết quả này?** hiển thị tối đa hai dấu hiệu nổi bật kèm lời giải thích. Nếu có cả hai hướng tác động, bạn sẽ thấy một dấu hiệu mỗi hướng. Chọn **Xem thêm** để đọc các dấu hiệu còn lại nếu có.
+
+- **Tăng điểm** nghĩa là dấu hiệu này khiến PhishShield đánh giá rủi ro cao hơn trong lần kiểm tra này.
+- **Giảm điểm** nghĩa là dấu hiệu này kéo điểm rủi ro xuống. Trang vẫn có thể bị cảnh báo nếu các dấu hiệu khác ảnh hưởng mạnh hơn.
+
+Ví dụ, nếu ô nhập mật khẩu làm tăng điểm, hãy kiểm tra tên miền trước khi đăng nhập. Trang thật cũng có thể yêu cầu mật khẩu. Một dấu hiệu riêng lẻ không đủ để xác nhận trang giả mạo. Phần giải thích chỉ sử dụng những gì PhishShield quan sát được.
 
 ## Quản lý lịch sử
 

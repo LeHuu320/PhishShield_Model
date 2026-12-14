@@ -52,7 +52,7 @@ Mở **[http://127.0.0.1:8310](http://127.0.0.1:8310)** và giữ Terminal hoạ
 
 1. Nhập tên miền hoặc đường dẫn công khai, chẳng hạn `https://example.org/`. Tránh liên kết chứa mã đăng nhập, mã đặt lại mật khẩu hoặc dữ liệu cá nhân.
 2. Nhấn **Kiểm tra**. Ứng dụng tự thu thập dữ liệu đa nguồn. Xem kết luận và dòng **Nguồn đã dùng** để biết dữ liệu nào thực sự tham gia dự đoán.
-3. Mở **Vì sao có kết quả này?** để xem các yếu tố làm tăng và giảm điểm rủi ro. Hướng tác động được tính riêng cho mỗi lần kiểm tra bằng TreeSHAP.
+3. Đọc mục **Vì sao có kết quả này?** để xem tối đa hai dấu hiệu nổi bật và ý nghĩa của chúng. Chọn **Xem thêm** nếu còn dấu hiệu khác. Hướng tác động được tính riêng cho mỗi lần kiểm tra bằng TreeSHAP.
 4. Mở **Lịch sử** để xem tối đa 100 lượt gần nhất của trình duyệt trong 30 ngày qua. Chọn **Xóa tất cả** và xác nhận để xóa dữ liệu của trình duyệt này.
 
 ### Quyền riêng tư và kết nối mạng
