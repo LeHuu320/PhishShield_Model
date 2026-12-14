@@ -39,21 +39,21 @@ def setup():
         subprocess.run([npm, *args], cwd=FRONT, check=True)
 
 
-def local_app(v34=False):
+def local_app(v34=False, v35=False):
     sys.path.insert(0, str(ROOT / "backend"))
     from starlette.applications import Starlette
     from starlette.responses import FileResponse
     from starlette.routing import Mount, Route
     from starlette.staticfiles import StaticFiles
     from app.main import create_app
-    app = create_app(v34)
-    from app.services.model_loader import load_v3, load_v34
+    app = create_app(v34, v35)
+    from app.services.model_loader import load_v3, load_v34, load_v35
 
     if not (DIST / "index.html").is_file():
         raise RuntimeError("Thiếu giao diện. Chạy lại với --setup.")
     # Nạp trước khi nhận yêu cầu để tách lỗi gói khỏi thời gian dự đoán.
-    loader = load_v34 if v34 else load_v3
-    for role in (("main", "page", "network") if v34 else ("main", "page")):
+    loader = load_v35 if v35 else load_v34 if v34 else load_v3
+    for role in (("main", "page", "network") if v34 or v35 else ("main", "page")):
         if loader(role) is None:
             raise RuntimeError(f"Không tìm thấy cấu hình {role}.")
 
@@ -67,7 +67,7 @@ def local_app(v34=False):
     ])
 
 
-def check(app, v34=False):
+def check(app, v34=False, v35=False):
     from starlette.testclient import TestClient
     with TestClient(app) as client:
         client.get("/").raise_for_status()
@@ -78,7 +78,9 @@ def check(app, v34=False):
         sizes = {"main":37,"page":9}
         if v34:
             sizes["network"] = 18
-        version = "3.4.0" if v34 else "3.3.0"
+        if v35:
+            sizes = {"main":36,"page":8,"network":17}
+        version = "3.5.0" if v35 else "3.4.0" if v34 else "3.3.0"
         for role, count in sizes.items():
             model = models.get(role, {})
             if (model.get("version"), model.get("configuration"), model.get("feature_count")) != (version, role, count):
@@ -91,7 +93,9 @@ def main():
     parser.add_argument("--setup", action="store_true", help="Cài thư viện và biên dịch giao diện")
     parser.add_argument("--check", action="store_true", help="Kiểm tra rồi thoát")
     parser.add_argument("--port", type=int, default=8310)
-    parser.add_argument("--v34", action="store_true", help="Chạy nhánh đánh giá V3.4")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--v35", action="store_true", help="Chạy nhánh đánh giá V3.5")
+    modes.add_argument("--v34", action="store_true", help="Chạy nhánh đánh giá V3.4")
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
         parser.error("Cổng phải từ 1 đến 65535.")
@@ -107,12 +111,14 @@ def main():
         options = ["--port", str(args.port)] + (["--check"] if args.check else [])
         if args.v34:
             options.append("--v34")
+        if args.v35:
+            options.append("--v35")
         return subprocess.call([PYTHON, Path(__file__).resolve(), *options], cwd=ROOT)
 
     print(f"Python {sys.version.split()[0]} | {ENV.name}", flush=True)
     import uvicorn
-    app = local_app(args.v34)
-    check(app, args.v34)
+    app = local_app(args.v34, args.v35)
+    check(app, args.v34, args.v35)
     if args.check:
         from app.services.dom_render import run_worker
         probe = run_worker(dict(url="https://example.org/#/check", scripts={},

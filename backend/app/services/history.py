@@ -40,7 +40,7 @@ def recent(token):
     with database() as db:
         return [dict(row) for row in db.execute(
             "SELECT id,host,mode,prediction,score,created FROM checks WHERE owner=? "
-            "AND (mode='v3.1' OR mode LIKE 'v3.2-%' OR mode LIKE 'v3.3-%' OR mode LIKE 'v3.4-%') ORDER BY id DESC LIMIT 100",
+            "AND (mode='v3.1' OR mode LIKE 'v3.2-%' OR mode LIKE 'v3.3-%' OR mode LIKE 'v3.4-%' OR mode LIKE 'v3.5-%') ORDER BY id DESC LIMIT 100",
             (owner(token),))]
 
 

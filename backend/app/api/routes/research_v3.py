@@ -29,7 +29,8 @@ async def run_prediction(request, http, *, compare):
             state = "busy"
             raise HTTPException(status_code=503, detail="Hệ thống đang bận")
         try:
-            kwargs = dict(v34=True, compare=compare) if http.app.state.v34 else {}
+            state_app = http.app.state
+            kwargs = dict(v34=state_app.v34, v35=state_app.v35, compare=compare) if state_app.v34 or state_app.v35 else {}
             future = _pool.submit(predict_public, request.url, **kwargs)
         except RuntimeError:
             _slots.release()

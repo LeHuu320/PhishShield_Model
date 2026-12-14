@@ -64,21 +64,30 @@ def load_v3(role):
 @lru_cache(maxsize=3)
 def load_v34(role):
     from .schema_v34 import PROFILES as profiles, VERSION
+    return _load_candidate(role, ROOT/"results/v34", profiles, VERSION)
+
+
+@lru_cache(maxsize=3)
+def load_v35(role):
+    from .schema_v35 import PROFILES as profiles, VERSION
+    return _load_candidate(role, ROOT/"results/v35", profiles, VERSION)
+
+
+def _load_candidate(role, directory, profiles, version):
     if role not in ("main", "page", "network"):
-        raise ValueError("Cấu hình không phục vụ trong V3.4")
-    directory = ROOT / "results/v34"
+        raise ValueError("Cấu hình không phục vụ trong bản đánh giá")
     registry = json.loads((directory / "registry.json").read_text(encoding="utf-8"))
     entry = registry["models"][role]
     path = directory / (role + ".joblib")
-    if (registry["version"] != VERSION or registry["promoted"] is not False
+    if (registry["version"] != version or registry["promoted"] is not False
             or tuple(entry["features"]) != profiles[role]
             or hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]):
-        raise ValueError("Sai danh mục hoặc mã băm V3.4")
+        raise ValueError("Sai danh mục hoặc mã băm bản đánh giá")
     model = _load_and_validate(path, role, profiles[role])
     params = model["calibration"]
-    if (model["configuration"] != role or model["version"] != VERSION
+    if (model["configuration"] != role or model["version"] != version
             or model["model_name"] != "LGBMClassifier" or params != entry["calibration"]
             or not (math.isfinite(params["intercept"]) and 0 < params["slope"] < math.inf)
             or not 0 <= model["review_threshold"] == entry["review"] <= model["threshold"] == entry["threshold"]):
-        raise ValueError("Sai cấu hình V3.4")
+        raise ValueError("Sai cấu hình đánh giá")
     return model

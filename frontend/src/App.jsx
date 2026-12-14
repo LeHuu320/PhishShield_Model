@@ -94,7 +94,7 @@ function Result({ result: r }) {
     {r.configuration === 'network' && <p className="notice">
       {r.collection?.limited_content ? 'Trang chưa hiển thị đủ nội dung.' : missingPage(r.collection?.html)} Điểm sơ bộ chưa tính nội dung trang. Hãy xác minh trước khi đăng nhập.
     </p>}
-    {r.configuration !== 'network' && r.collection?.limited_content && <p className="notice">PhishShield chỉ đọc được phần nội dung ban đầu. Trang có thể hiển thị thêm thông tin khi bạn mở trong trình duyệt.</p>}
+    {r.configuration !== 'network' && r.collection?.limited_content && <p className="notice">{r.model_version === '3.5.0' ? 'Trang chưa tải đủ. PhishShield chỉ tính các dấu hiệu đọc được và chưa thể kết luận.' : 'PhishShield chỉ đọc được phần nội dung ban đầu. Trang có thể hiển thị thêm thông tin khi bạn mở trong trình duyệt.'}</p>}
     {r.configuration === 'page' && <p className="notice">Thiếu dữ liệu đăng ký tên miền và DNS. Hãy đối chiếu địa chỉ với nguồn chính thức.</p>}
     <Explanation items={r.explanation}/>
   </section>
@@ -125,7 +125,7 @@ function Checker({ busy, setBusy }) {
       const {data} = await axios.post('/api/history/check',{url:url.trim()},{timeout:40000})
       if (data.verdict === 'unavailable') {
         setError('Dịch vụ chấm điểm chưa sẵn sàng. Hãy thử lại sau.')
-      } else if (!['3.3.0','3.4.0'].includes(data.model_version) || !data.collection ||
+      } else if (!['3.3.0','3.4.0','3.5.0'].includes(data.model_version) || !data.collection ||
         (data.verdict !== 'insufficient_data' && (!['main','page','network'].includes(data.configuration) ||
         !Object.hasOwn(outcomes,data.verdict) || !Number.isFinite(data.phishing_probability)))) {
         setError('Không nhận được kết quả hợp lệ. Hãy khởi động lại ứng dụng.')

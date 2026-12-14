@@ -29,10 +29,10 @@ def health_check(request: Request):
                         "events": [{"eventAction":"registration","eventDate":"2020-01-01T00:00:00Z"}]},
                    records={"A": {"status":"ok","count":1,"ttl":120}})
     cases = [("main", dict(page=page, **network)), ("page", dict(page=page))]
-    if preview:
+    if preview or request.app.state.v35:
         cases.append(("network", network))
     for role, kwargs in cases:
         row = from_snapshot(url, "2026-01-01T00:00:00Z", **kwargs)
-        models[role] = summary(role, predict_row(row, v34=preview))
+        models[role] = summary(role, predict_row(row, v34=preview, v35=request.app.state.v35))
     return dict(status="healthy", version=request.app.version, model=models["main"], models=models,
                 check="offline", live_network_checked=False)

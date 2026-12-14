@@ -288,13 +288,16 @@ def observe_public(url):
     return row
 
 
-def predict_public(url, *, v34=False, compare=False):
+def predict_public(url, *, v34=False, v35=False, compare=False):
     row = observe_public(url)
-    result = predict_row(row, v34=True) if v34 else predict_row(row)
-    if v34 and compare:
+    result = predict_row(row, v34=v34, v35=v35) if v34 or v35 else predict_row(row)
+    if (v34 or v35) and compare:
         baseline = predict_row(row)
         result["baseline"] = {key: baseline.get(key) for key in
                               ("configuration", "verdict", "phishing_probability", "model_version")}
+        if v35:
+            other = predict_row(row, v34=True)
+            result["v34"] = {key: other.get(key) for key in result["baseline"]}
     result["collection"] = {"limited_content": row.quality["limited_content"],
                             "html": row.quality["html_status"], "rdap": row.quality["rdap_status"],
                             "dns": row.quality["dns_status"]}
