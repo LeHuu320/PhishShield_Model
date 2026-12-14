@@ -1,4 +1,4 @@
-"""Phân tích đa nguồn V3.2, không lưu URL trong nhật ký."""
+"""Phân tích đa nguồn V3.3, không lưu URL trong nhật ký."""
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
 import logging
@@ -11,7 +11,7 @@ from app.services.collect_v3 import predict_public
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
-TIMEOUT = 15.0
+TIMEOUT = 27.0
 _pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="phishshield-v3")
 _slots = BoundedSemaphore(8)
 

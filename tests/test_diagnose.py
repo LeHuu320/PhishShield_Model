@@ -27,7 +27,7 @@ class DiagnosticTests(unittest.TestCase):
     def test_continue_after_timeout(self):
         def fetch(port, host=None):
             if host is None:
-                return dict(status="healthy", version="3.2.0")
+                return dict(status="healthy", version="3.3.0")
             if host == "example.org":
                 raise TimeoutError()
             return dict(configuration="main", collection={"html":"ok"}, phishing_probability=0)
@@ -39,4 +39,4 @@ class DiagnosticTests(unittest.TestCase):
     def test_old_backend(self):
         report = self.check_report(lambda port: dict(status="healthy", version="3.1.0"))
         self.assertEqual(report["results"], [])
-        self.assertIn("3.2", report["error"])
+        self.assertIn("3.3", report["error"])

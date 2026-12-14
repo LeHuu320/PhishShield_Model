@@ -34,7 +34,7 @@ class MultiTests(unittest.TestCase):
     def test_four_routes_and_66_columns(self):
         case = fixture()
         self.assertEqual([len(x) for x in (URL, HTML, NETWORK)], [19, 28, 19])
-        for page, net, role in [(1,1,"main"),(1,0,"page"),(0,1,"network"),(0,0,None)]:
+        for page, net, role in [(1,1,"main"),(1,0,"page"),(0,1,None),(0,0,None)]:
             row = from_snapshot(case["url"],case["utc"],page=case["page"] if page else None,
                                 rdap=case["rdap"] if net else None, records=case["records"] if net else None)
             self.assertEqual(tuple(row.full), FULL)
@@ -88,15 +88,17 @@ class MultiTests(unittest.TestCase):
             self.assertEqual(res["collection"]["rdap"],"ok")
             self.assertEqual(res["collection"]["dns"]["A"],"ok")
             self.assertEqual(res["collection"]["html"],"ok")
-            self.assertEqual(client.get("/api/history").json()[0]["mode"], "v3.2-main")
+            self.assertEqual(client.get("/api/history").json()[0]["mode"], "v3.3-main")
             self.assertNotIn("body",res)
             get.side_effect = TimeoutError()
-            self.assertEqual(client.post(api,json=body).json()["configuration"],"network")
+            failed = client.post(api,json=body).json()
+            self.assertEqual(failed["verdict"], "insufficient_data")
+            self.assertIsNone(failed["phishing_probability"])
 
     def test_health_checks_all_profiles(self):
         with TestClient(app) as client:
             data = client.get("/api/health").json()
-            self.assertEqual(data["version"],"3.2.0")
+            self.assertEqual(data["version"],"3.3.0")
             self.assertEqual(set(data["models"]),set(PROFILES))
             self.assertFalse(data["live_network_checked"])
 

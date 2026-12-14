@@ -7,7 +7,7 @@ from app.api.routes import health, research_v3, history
 app = FastAPI(
     title="PhishShield AI API",
     description="API hỗ trợ phát hiện website lừa đảo bằng Machine Learning.",
-    version="3.2.0"
+    version="3.3.0"
 )
 
 
@@ -27,5 +27,5 @@ def root():
     }
 
 
-app.include_router(research_v3.router, prefix="/api/v3", tags=["PhishShield V3.2"])
+app.include_router(research_v3.router, prefix="/api/v3", tags=["PhishShield V3.3"])
 app.include_router(history.router, prefix="/api/history", tags=["History"])

@@ -17,3 +17,4 @@ tldextract==5.4.0
 httpx==0.28.1
 urllib3>=2.2,<3
 certifi
+playwright>=1.55,<2

@@ -20,7 +20,7 @@ async def check(body: URLPredictionRequest, request: Request, response: Response
     token = ps_history or secrets.token_urlsafe(32)
     response.headers["Cache-Control"] = "no-store"
     try:
-        version = "v3.2-" + (result.get("configuration") or "unavailable")
+        version = "v3.3-" + (result.get("configuration") or "unavailable")
         await run_in_threadpool(history.save, token, body.url, version, result)
     except (sqlite3.Error, OSError, ValueError):
         return {**result, "saved": False}

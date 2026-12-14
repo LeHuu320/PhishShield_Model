@@ -59,14 +59,17 @@ function Explanation({ items }) {
 function Result({ result: r }) {
   if (r.verdict === 'insufficient_data') return <section className="panel" role="status">
     <h2>Chưa đủ dữ liệu để chấm điểm</h2>
-    <p>Chỉ đọc được địa chỉ web. Hãy kiểm tra kết nối mạng và thử lại sau.</p></section>
+    <p>Chưa đọc được đủ nội dung trang. Hãy kiểm tra đường dẫn HTTPS công khai và thử lại sau.</p></section>
   const [title, advice] = outcomes[r.verdict]
-  const used = Object.keys(sources).filter(k=>r.inputs?.[k]?.observed > 0).map(k=>sources[k])
+  const used = Object.keys(sources).filter(k=>r.inputs?.[k]?.observed > 0).map(k=>
+    k==='html' && r.collection?.render==='rendered' ? 'nội dung sau khi trang tải thêm' : sources[k])
   return <section className={'panel '+r.verdict} aria-live="polite">
     <div className="row"><div><h2>{title}</h2><p>{advice}</p></div>
       <div className="score"><b>{pct(r.phishing_probability)}</b>Điểm rủi ro</div></div>
     <div className="meter" aria-hidden="true"><div style={{width:(100*r.phishing_probability)+'%'}}/></div>
     <p>Nguồn đã dùng: {used.join(', ')}.</p>
+    {r.collection?.limited_content && <p className="notice">PhishShield chỉ đọc được phần nội dung ban đầu. Trang có thể hiển thị thêm thông tin khi bạn mở trong trình duyệt.</p>}
+    {r.configuration === 'page' && <p className="notice">Thiếu dữ liệu đăng ký tên miền và DNS. Hãy đối chiếu địa chỉ với nguồn chính thức.</p>}
     <Explanation items={r.explanation}/>
   </section>
 }
@@ -93,13 +96,13 @@ function Checker({ busy, setBusy }) {
     setResult(null)
     setError('')
     try {
-      const {data} = await axios.post('/api/history/check',{url:url.trim()},{timeout:20000})
+      const {data} = await axios.post('/api/history/check',{url:url.trim()},{timeout:32000})
       if (data.verdict === 'unavailable') {
         setError('Dịch vụ chấm điểm chưa sẵn sàng. Hãy thử lại sau.')
-      } else if (data.model_version !== '3.2.0' || !data.collection ||
-        (data.verdict !== 'insufficient_data' && (!['main','page','network'].includes(data.configuration) ||
+      } else if (data.model_version !== '3.3.0' || !data.collection ||
+        (data.verdict !== 'insufficient_data' && (!['main','page'].includes(data.configuration) ||
         !Object.hasOwn(outcomes,data.verdict) || !Number.isFinite(data.phishing_probability)))) {
-        setError('Không nhận được kết quả V3.2. Hãy khởi động lại ứng dụng.')
+        setError('Không nhận được kết quả V3.3. Hãy khởi động lại ứng dụng.')
       } else setResult(data)
     } catch(err) {
       setError(({422:'Hãy nhập địa chỉ website công khai hợp lệ.',503:'Dịch vụ đang bận.',504:'Quá thời gian kiểm tra.'})[err.response?.status] || 'Không thể kiểm tra. Vui lòng thử lại sau.')
@@ -134,5 +137,5 @@ export default function App() {
     <nav aria-label="Điều hướng">{['Kiểm tra','Lịch sử'].map(t=><button key={t} disabled={busy} aria-current={tab===t?'page':undefined} onClick={()=>setTab(t)}>{t}</button>)}</nav>
   </div></header>
   <main className="wrap"><div hidden={tab!=='Kiểm tra'}><Checker busy={busy} setBusy={setBusy}/></div>{tab==='Lịch sử'&&<History/>}</main>
-  <footer className="wrap row"><strong>PhishShield AI</strong><span>Phiên bản 3.2</span></footer></>
+  <footer className="wrap row"><strong>PhishShield AI</strong><span>Phiên bản 3.3</span></footer></>
 }

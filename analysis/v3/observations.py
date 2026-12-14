@@ -4,7 +4,8 @@ import pandas as pd
 
 from backend.app.services.feature_pipeline_v3 import from_snapshot
 from backend.app.services.quality_v3 import assess
-from backend.app.services.multisource_v3 import FULL, DIGEST
+from backend.app.services.multisource_v3 import FULL
+from .baseline32 import DIGEST
 from .dataset import group, sha
 from .splits import PARTS
 

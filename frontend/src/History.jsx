@@ -22,7 +22,7 @@ export default function History(){
     {!rows&&!error&&<p>Đang tải…</p>}
     {rows?.length===0&&<p className="factor">Chưa có lượt kiểm tra nào.</p>}
     {rows?.map(r=><div className="factor" key={r.id}>
-      <div><strong>{r.host}</strong><br/><small>{new Date(r.created.replace(' ','T')+'Z').toLocaleString('vi-VN')}</small></div>
+      <div><strong>{r.host}</strong><br/><small>{r.mode.split('-')[0].toUpperCase()} · {new Date(r.created.replace(' ','T')+'Z').toLocaleString('vi-VN')}</small></div>
       <b className={r.prediction==null?"review":r.prediction===0?"alert":"below"}>
         {r.prediction==null?(r.score==null?"Chưa có điểm":"Cần xác minh"):r.prediction===0?"Cảnh báo":"Dưới ngưỡng cảnh báo"}
         {r.score!=null && " · "+(100*r.score).toLocaleString("vi-VN",{maximumFractionDigits:2})+"%"}

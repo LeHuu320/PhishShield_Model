@@ -1,4 +1,4 @@
-"""Kiểm tra Backend V3.2 cục bộ, chỉ cần thư viện chuẩn Python."""
+"""Kiểm tra Backend V3.3 cục bộ, chỉ cần thư viện chuẩn Python."""
 import argparse
 from contextlib import closing
 from datetime import datetime, timezone
@@ -48,8 +48,8 @@ def diagnose(port, folder, fetch=request):
     try:
         health = fetch(port)
         report["version"] = health.get("version")
-        if health.get("status") != "healthy" or not str(health.get("version")).startswith("3.2."):
-            raise RuntimeError("Cần Backend PhishShield V3.2 trên cổng đã chọn.")
+        if health.get("status") != "healthy" or not str(health.get("version")).startswith("3.3."):
+            raise RuntimeError("Cần Backend PhishShield V3.3 trên cổng đã chọn.")
         report["status"] = "running"
         save(path, report)
         for i, host in enumerate(SITES, 1):
@@ -59,9 +59,9 @@ def diagnose(port, folder, fetch=request):
                 result = fetch(port, host)
                 row.update({k: result.get(k) for k in FIELDS})
                 if row["verdict"] == "insufficient_data":
-                    raise RuntimeError("Không đủ dữ liệu ngoài URL để chấm điểm.")
+                    raise RuntimeError("Không đủ nội dung HTML để chấm điểm.")
                 if not isinstance(row["collection"], dict) or row["configuration"] not in (
-                        "main", "network", "page") or row["phishing_probability"] is None:
+                        "main", "page") or row["phishing_probability"] is None:
                     raise RuntimeError("Thiếu dữ liệu thu thập hoặc kết quả dự đoán.")
             except (OSError, HTTPException, ValueError, RuntimeError) as exc:
                 row["error"] = f"{type(exc).__name__}: {exc}"

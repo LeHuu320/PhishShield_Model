@@ -1,0 +1,8 @@
+{
+  "external_sha256": "e380235c9ce36c6f59ab5166df8d9530d4a085b4fe0bd61b2d9f639bd3ba4c1b",
+  "external_domains": 15177,
+  "overlap": 0,
+  "train_augmented": 148426,
+  "synthetic_train": 13988,
+  "sparse_external_legit": 296
+}

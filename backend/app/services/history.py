@@ -39,7 +39,8 @@ def save(token, url, mode, result):
 def recent(token):
     with database() as db:
         return [dict(row) for row in db.execute(
-            "SELECT id,host,mode,prediction,score,created FROM checks WHERE owner=? AND (mode='v3.1' OR mode LIKE 'v3.2-%') ORDER BY id DESC LIMIT 100",
+            "SELECT id,host,mode,prediction,score,created FROM checks WHERE owner=? "
+            "AND (mode='v3.1' OR mode LIKE 'v3.2-%' OR mode LIKE 'v3.3-%') ORDER BY id DESC LIMIT 100",
             (owner(token),))]
 
 

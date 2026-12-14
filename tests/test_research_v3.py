@@ -108,9 +108,9 @@ class MultiProfileTests(unittest.TestCase):
         from backend.app.services.model_loader import PROFILES
         data = json.loads(FIXTURE.read_text().splitlines()[0])
         data.pop("case")
-        for expected in ["main", "network"]:
-            if expected == "network":
-                data.pop("page")
+        for expected in ["main", "page"]:
+            if expected == "page":
+                del data["records"], data["rdap"]
             pipe = MagicMock()
             pipe.predict_proba.return_value = np.array([[.8, .2]])
             model = dict(feature_columns=list(PROFILES[expected]), pipeline=pipe,

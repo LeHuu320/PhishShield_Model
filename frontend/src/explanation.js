@@ -8,7 +8,7 @@ const age = n => n >= 730 ? 'khoảng ' + Math.floor(n / 365) + ' năm'
 
 // Mỗi mục tách quan sát khỏi lời giải thích. Hướng tác động do TreeSHAP cung cấp.
 const address = 'Hãy so sánh toàn bộ tên miền với địa chỉ chính thức, kể cả các chữ và dấu chấm.'
-const layout = 'Những đoạn mã này có thể giúp hiển thị menu hoặc tải thêm nội dung. PhishShield chỉ đếm chúng mà không chạy thử.'
+const layout = 'Những đoạn mã này có thể giúp hiển thị menu hoặc tải thêm nội dung.'
 const network = 'Đây là thông tin về cách kết nối với website. Nó không xác nhận ai sở hữu website.'
 const registration = 'Đây là thông tin đăng ký địa chỉ web. Chủ sở hữu hoặc nội dung trang có thể đã thay đổi.'
 const topic = 'Từ ngữ này cho biết chủ đề của trang. Cả trang thật và trang giả đều có thể dùng những từ này.'
@@ -24,7 +24,7 @@ export const descriptions = {
   Robots: [has('chỉ dẫn cho công cụ tìm kiếm'), 'Chủ trang dùng chỉ dẫn này để yêu cầu công cụ tìm kiếm hiển thị hoặc ẩn trang.'],
   IsResponsive: [has('thiết lập hiển thị trên điện thoại'), 'Thiết lập này giúp trang vừa với màn hình nhỏ.'],
   HasDescription: [has('đoạn giới thiệu cho công cụ tìm kiếm'), 'Đoạn giới thiệu này có thể xuất hiện dưới tên trang trong kết quả tìm kiếm.'],
-  NoOfPopup: [count('lệnh mở cửa sổ mới'), 'Đây là khả năng mở thêm cửa sổ. PhishShield không chạy các lệnh đó.'],
+  NoOfPopup: [count('lệnh mở cửa sổ mới'), 'Lệnh mở cửa sổ có thể chỉ hoạt động khi bạn nhấn nút trên trang.'],
   NoOfiFrame: [count('khung nhúng nội dung'), 'Khung nhúng có thể hiển thị video, bản đồ hoặc một trang khác ngay trên trang này.'],
   HasExternalFormSubmit: [has('biểu mẫu gửi thông tin đến tên miền khác'), 'Nơi nhận thông tin có thể là dịch vụ bên ngoài. Hãy kiểm tra nơi nhận trước khi gửi.'],
   HasSocialNet: [has('liên kết đến mạng xã hội'), 'Liên kết mạng xã hội có thể bị sao chép và không xác nhận danh tính chủ trang.'],
@@ -35,7 +35,7 @@ export const descriptions = {
   Pay: [has('từ ngữ liên quan đến thanh toán'), topic],
   Crypto: [has('từ ngữ liên quan đến tiền mã hóa'), topic],
   HasCopyrightInfo: [has('dòng thông báo bản quyền'), 'Dòng bản quyền thường nằm ở cuối trang và có thể bị sao chép.'],
-  NoOfImage: [count('hình ảnh'), 'PhishShield chỉ đếm ảnh trong phần trang tải về ban đầu. Số ảnh bạn thấy khi mở trang có thể khác.'],
+  NoOfImage: [count('hình ảnh'), 'PhishShield đếm ảnh trong phần nội dung đọc được. Số ảnh bạn thấy khi mở trang có thể khác.'],
   NoOfCSS: [count('phần định dạng giao diện'), 'Các phần này quy định màu sắc, kiểu chữ và bố cục của trang.'],
   NoOfJS: [count('đoạn mã giúp trang tương tác với người dùng'), layout],
   DomainAgeDays: [n => 'Tên miền đã được đăng ký ' + age(n), 'Đây là tuổi của địa chỉ web. Nội dung hiện tại có thể mới hơn nhiều.'],

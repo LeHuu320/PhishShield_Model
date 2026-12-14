@@ -23,6 +23,7 @@ class Observation:
     status: str
     features: dict[str, int | float | None]
     ignored_refs: int | None = None
+    limited_content: bool = False
 
 
 def _missing(reason):
@@ -156,7 +157,12 @@ def extract_html_features_v3(url, html, *, status=200, content_type="text/html",
     }
     for key, terms in KEYWORDS.items():
         values[key] = int(any(re.search(r"\b" + re.escape(t) + r"\b", text, re.I) for t in terms))
-    return Observation("ok", {key: values[key] for key in COLUMNS}, ignored)
+    # Chỉ đánh dấu chất lượng. Không coi vỏ ứng dụng là bằng chứng an toàn.
+    body = soup.body or soup
+    visible = " ".join(str(node).strip() for node in body.stripped_strings)
+    interactive = body.find(["input", "form", "button", "textarea", "select", "img", "a"])
+    limited = bool(scripts) and interactive is None and len(visible) < 120
+    return Observation("ok", {key: values[key] for key in COLUMNS}, ignored, limited)
 
 
 def from_response(response, history, final_url):
