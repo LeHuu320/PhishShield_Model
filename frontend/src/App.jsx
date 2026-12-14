@@ -56,6 +56,20 @@ function Explanation({ items }) {
   </section>
 }
 
+function Comparison({ data }) {
+  if (data === undefined) return null
+  if (data === null) return <p>V3.3 chưa có cấu hình đối chiếu cho nguồn dữ liệu này.</p>
+  if (data.error) return <p>Chưa thể tính điểm đối chiếu V3.3.</p>
+  return <aside className="comparison">
+    <h3>Đối chiếu V3.3 · {data.configuration === 'main' ? 'Main' : 'Page'}</h3>
+    <p><strong>{pct(data.phishing_probability)} · {outcomes[data.verdict][0]}</strong></p>
+    <p>Ngưỡng cảnh báo {pct(data.threshold)}. Kết quả này chỉ dùng để so sánh. Lịch sử lưu kết quả V3.2 ở trên.</p>
+    <details><summary>Xem giải thích của V3.3</summary>
+      <Explanation items={data.explanation}/>
+    </details>
+  </aside>
+}
+
 function Result({ result: r }) {
   if (r.verdict === 'insufficient_data') return <section className="panel" role="status">
     <h2>Chưa đủ dữ liệu để chấm điểm</h2>
@@ -63,11 +77,14 @@ function Result({ result: r }) {
   const [title, advice] = outcomes[r.verdict]
   const used = Object.keys(sources).filter(k=>r.inputs?.[k]?.observed > 0).map(k=>sources[k])
   return <section className={'panel '+r.verdict} aria-live="polite">
+    {r.comparison !== undefined && <small>V3.2 · Kết quả chính</small>}
     <div className="row"><div><h2>{title}</h2><p>{advice}</p></div>
       <div className="score"><b>{pct(r.phishing_probability)}</b>Điểm rủi ro</div></div>
     <div className="meter" aria-hidden="true"><div style={{width:(100*r.phishing_probability)+'%'}}/></div>
     <p>Nguồn đã dùng: {used.join(', ')}.</p>
+    {r.collection?.limited_content && <p className="notice">Trang có thể tải thêm nội dung sau khi mở. PhishShield chỉ đọc được phần ban đầu nên kết quả có thể thiếu chính xác.</p>}
     <Explanation items={r.explanation}/>
+    <Comparison data={r.comparison}/>
   </section>
 }
 

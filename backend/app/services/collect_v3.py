@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import datetime, timezone
 from ipaddress import ip_address
 import json
+import logging
 import re
 from time import monotonic
 from urllib.parse import urljoin, urlsplit, urlunsplit
@@ -38,7 +39,7 @@ def resolve(host, kind):
     for lifetime in (2.0, 1.0):
         try:
             return dns.resolver.resolve(host, kind, search=False, lifetime=lifetime)
-        except (dns.exception.Timeout, dns.resolver.NoNameservers) as exc:
+        except (TimeoutError, dns.exception.Timeout, dns.resolver.NoNameservers) as exc:
             last = exc
         except Exception as error:
             return error
@@ -147,10 +148,16 @@ def observe_public(url):
     return combine_sources(raw, utc, answers.get("page"), answers.get("rdap"), records)
 
 
-def predict_public(url):
+def predict_public(url, *, compare=None):
     row = observe_public(url)
     result = predict_row(row)
     result["collection"] = {"limited_content": row.quality["limited_content"],
                             "html": row.quality["html_status"], "rdap": row.quality["rdap_status"],
                             "dns": row.quality["dns_status"]}
+    if compare is not None:
+        try:
+            result["comparison"] = compare(row, result["configuration"])
+        except Exception as error:
+            logging.getLogger(__name__).warning("compare_failed type=%s", type(error).__name__)
+            result["comparison"] = {"error": True}
     return result

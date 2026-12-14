@@ -5,7 +5,7 @@ import logging
 from threading import BoundedSemaphore
 from time import monotonic
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from app.schemas.prediction import URLPredictionRequest
 from app.services.collect_v3 import predict_public
 
@@ -17,7 +17,7 @@ _slots = BoundedSemaphore(8)
 
 
 @router.post("/predict-url")
-async def predict_url_research(request: URLPredictionRequest):
+async def predict_url_research(request: URLPredictionRequest, http: Request):
     start = monotonic()
     state = "collect"
     try:
@@ -25,7 +25,8 @@ async def predict_url_research(request: URLPredictionRequest):
             state = "busy"
             raise HTTPException(status_code=503, detail="Hệ thống đang bận")
         try:
-            future = _pool.submit(predict_public, request.url)
+            predictor = getattr(http.app.state, "comparison_predictor", None) or predict_public
+            future = _pool.submit(predictor, request.url)
         except RuntimeError:
             _slots.release()
             raise HTTPException(status_code=503, detail="Dịch vụ chưa sẵn sàng") from None

@@ -16,7 +16,7 @@ async def check(body: URLPredictionRequest, request: Request, response: Response
                 ps_history: str | None = Cookie(None)):
     if "mode" in request.query_params:
         raise HTTPException(422, "Không hỗ trợ chọn phiên bản")
-    result = await predict_url_research(body)
+    result = await predict_url_research(body, request)
     token = ps_history or secrets.token_urlsafe(32)
     response.headers["Cache-Control"] = "no-store"
     try:

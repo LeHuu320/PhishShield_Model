@@ -34,7 +34,7 @@ def setup():
         subprocess.run([npm, *args], cwd=FRONT, check=True)
 
 
-def local_app():
+def local_app(compare_v33=False):
     sys.path.insert(0, str(ROOT / "backend"))
     from starlette.applications import Starlette
     from starlette.responses import FileResponse
@@ -49,6 +49,16 @@ def local_app():
     for role in ("main", "network", "page"):
         if load_v3(role) is None:
             raise RuntimeError(f"Không tìm thấy cấu hình {role}.")
+
+    app.state.comparison_predictor = None
+    if compare_v33:
+        from functools import partial
+        from app.services.collect_v3 import predict_public
+        from analysis.v33.candidate import bundled, preview
+        for role in ("main", "page"):
+            bundled(role)
+        app.state.comparison_predictor = partial(predict_public, compare=preview)
+        print("Đối chiếu V3.3 trên cùng quan sát. Lịch sử chỉ lưu V3.2.", flush=True)
 
     async def index(request):
         return FileResponse(DIST / "index.html", headers={"Cache-Control": "no-store"})
@@ -79,6 +89,7 @@ def check(app):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--setup", action="store_true", help="Cài thư viện và biên dịch giao diện")
+    parser.add_argument("--compare-v33", action="store_true", help="Hiển thị thêm dự đoán đối chứng của V3.3")
     parser.add_argument("--check", action="store_true", help="Kiểm tra rồi thoát")
     parser.add_argument("--port", type=int, default=8310)
     args = parser.parse_args()
@@ -94,11 +105,13 @@ def main():
         if not PYTHON.is_file():
             parser.error("Chưa có môi trường V3. Hãy chạy thêm --setup lần đầu.")
         options = ["--port", str(args.port)] + (["--check"] if args.check else [])
+        if args.compare_v33:
+            options.append("--compare-v33")
         return subprocess.call([PYTHON, Path(__file__).resolve(), *options], cwd=ROOT)
 
     print(f"Python {sys.version.split()[0]} | {ENV.name}", flush=True)
     import uvicorn
-    app = local_app()
+    app = local_app(args.compare_v33)
     check(app)
     if not args.check:
         uvicorn.run(app, host="127.0.0.1", port=args.port)

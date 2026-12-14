@@ -73,3 +73,7 @@ details:not([open]) summary{margin:0}
   article h2{margin:2px 0 6px;font-size:17px}
   article p{grid-column:2}
 }
+.comparison{margin-top:22px;padding:18px;border:1px solid #b8d6df;border-radius:14px;background:#f4fafc}
+.comparison h3{margin-top:0}
+.comparison strong{color:#133950}
+.comparison details{margin-top:14px}
