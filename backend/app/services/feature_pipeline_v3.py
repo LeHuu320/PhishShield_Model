@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 from . import html_features_v3 as html
 from . import rdap_dns_v3 as network
 from .profile_v3 import extract
+from .multisource_v3 import full_vector
 from . import url_features_v3 as url_features
 
 VERSION = "3.0.0"
@@ -70,6 +71,8 @@ class Row:
     quality: dict
     profile: dict = field(default_factory=dict)
 
+    full: dict = field(default_factory=dict)
+
     def vector(self):
         validate(self.features)
         return tuple(self.features.values())
@@ -77,6 +80,7 @@ class Row:
 
 def _combine(url, page, net):
     values = url_features.extract_url_features_v3(url)
+    full = full_vector(url, values, page.features, net.features)
     values.update({k: page.features[k] for k in html.CANDIDATES})
     values.update({k: net.features[k] for k in network.CANDIDATES})
     validate(values)
@@ -87,7 +91,7 @@ def _combine(url, page, net):
                    observed=observed, available=len(COLUMNS) - len(missing),
                    complete=not missing, missing=missing, html_status=page.status,
                    rdap_status=net.rdap_status, dns_status=net.dns_status)
-    return Row(values, quality, extract(url))
+    return Row(values, quality, extract(url), full)
 
 
 def _root(value):
