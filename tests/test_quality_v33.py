@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 import dns.resolver
 from backend.app.services import collect_v3 as collect
 from backend.app.services.feature_pipeline_v3 import from_snapshot
@@ -47,3 +47,33 @@ class ObservationTests(unittest.TestCase):
         bad = collect.combine_sources(URL,UTC,{**PAGE,'final_url':'https://example.net'},rdap,DNS)
         self.assertEqual(bad.features['DomainAgeDays'],365)
         self.assertEqual(bad.quality['html_status'],'not_observed')
+
+    def test_html_budget_and_redirect(self):
+        pool = MagicMock()
+        client = pool.__enter__.return_value
+        first = MagicMock(status=302, headers={'Location':'/home'})
+        final = MagicMock(status=200, headers={'Content-Type':'text/html'})
+        final.stream.return_value = [b'<p>OK</p>']
+        client.urlopen.side_effect = [first, final]
+        with patch.object(collect, 'resolve'), patch.object(collect, 'addresses',
+                return_value=[collect.ip_address('93.184.216.34')]), \
+                patch.object(collect.urllib3, 'HTTPSConnectionPool', return_value=pool), \
+                patch.object(collect, 'monotonic', side_effect=[0, .1, 5, 5.5, 6]):
+            self.assertEqual(collect.get(URL, 8)['body'], '<p>OK</p>')
+        a, b = [call.kwargs['timeout'] for call in client.urlopen.call_args_list]
+        self.assertEqual((a.connect_timeout, a.read_timeout), (5, 7))
+        self.assertEqual((b.total, b.connect_timeout), (2.5, 2.5))
+        first.close.assert_called_once()
+        final.close.assert_called_once()
+
+    def test_html_timeout_preserves_network(self):
+        rdap = dict(objectClassName='domain',ldhName='example.org',events=[
+            {'eventAction':'registration','eventDate':'2020-01-01T00:00:00Z'}])
+        with patch.object(collect,'fetch_rdap',return_value=rdap), \
+                patch.object(collect,'resolve',return_value=None), \
+                patch.object(collect,'get',side_effect=collect.urllib3.exceptions.ReadTimeoutError(
+                    None, '/', 'timeout')):
+            row = collect.observe_public(URL)
+        self.assertEqual(row.quality['html_status'], 'timeout')
+        self.assertEqual(row.quality['rdap_status'], 'ok')
+        self.assertIsNone(row.features['NoOfImage'])

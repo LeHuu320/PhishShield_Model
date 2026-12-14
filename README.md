@@ -69,6 +69,10 @@ Mở **[http://127.0.0.1:8310](http://127.0.0.1:8310)** và giữ Terminal hoạ
 3. Đọc mục **Vì sao có kết quả này?** để xem tối đa hai dấu hiệu nổi bật và ý nghĩa của chúng. Chọn **Xem thêm** nếu còn dấu hiệu khác. Hướng tác động được tính riêng cho mỗi lần kiểm tra bằng TreeSHAP.
 4. Mở **Lịch sử** để xem tối đa 100 lượt gần nhất của trình duyệt trong 30 ngày qua. Chọn **Xóa tất cả** và xác nhận để xóa dữ liệu của trình duyệt này.
 
+### Thời gian tải trang
+
+Đối với HTML qua HTTPS, backend chờ tối đa 5 giây để kết nối và tối đa 7 giây giữa các lần đọc dữ liệu. Các bước cùng dùng ngân sách 8 giây cho toàn bộ lượt thu thập, kể cả DNS và chuyển hướng. Trang phản hồi sớm được xử lý ngay. Nếu yêu cầu HTML hết thời gian chờ, xem `collection.html` trong báo cáo chẩn đoán. Trang đã trả HTML nhưng còn phụ thuộc JavaScript có thể có `collection.limited_content` bằng `true` dù tải thành công.
+
 ### Quyền riêng tư và kết nối mạng
 
 Máy chạy ứng dụng truy vấn DNS, gửi tên miền đăng ký đến dịch vụ RDAP và có thể gửi đường dẫn cùng tham số đến website HTTPS đích. Ứng dụng chỉ tải HTML tĩnh qua IPv4 công khai, trên cổng mặc định, theo tối đa hai lần chuyển hướng trong cùng miền đăng ký. Ứng dụng không chạy JavaScript hoặc sử dụng phiên đăng nhập của trình duyệt. Địa chỉ HTTP chỉ được phân tích qua URL và dữ liệu mạng.

@@ -17,6 +17,10 @@ from .rdap_dns_v3 import RECORDS, identities, dns_record
 from .feature_pipeline_v3 import from_snapshot
 from .prediction_v3 import predict_row
 
+# Giới hạn theo bước, không cộng dồn qua các lần chuyển hướng.
+COLLECTION_SECONDS = 8.0
+HTML_CONNECT_SECONDS = 5.0
+HTML_READ_SECONDS = 7.0
 MAX_HTML = 1_500_000
 MAX_RDAP = 256_000
 _POOL = ThreadPoolExecutor(max_workers=20, thread_name_prefix="observations")
@@ -66,14 +70,18 @@ def get(url, deadline, rdap=False):
         ips = addresses(resolve(host, "A"))
         if not ips or any(not ip.is_global or ip.is_multicast or ip.version != 4 for ip in ips):
             return None
-        if monotonic() >= deadline:
+        remaining = deadline - monotonic()
+        if remaining <= 0:
             return None
+        timeout = urllib3.Timeout(total=remaining,
+                                  connect=2.0 if rdap else HTML_CONNECT_SECONDS,
+                                  read=2.0 if rdap else HTML_READ_SECONDS)
         path = urlunsplit(("", "", parsed.path or "/", parsed.query, ""))
         with urllib3.HTTPSConnectionPool(str(ips[0]), port=443, server_hostname=host,
                 assert_hostname=host, cert_reqs="CERT_REQUIRED", ca_certs=certifi.where()) as pool:
             response = pool.urlopen("GET", path, headers={"Host": host, "Accept-Encoding": "identity",
                 "User-Agent": "PhishShield/3.2"}, redirect=False, retries=False,
-                preload_content=False, timeout=urllib3.Timeout(connect=2, read=2))
+                preload_content=False, timeout=timeout)
             try:
                 if response.status in (301, 302, 303, 307, 308):
                     target = urljoin(url, response.headers["Location"])
@@ -135,17 +143,22 @@ def observe_public(url):
     # Từ chối đầu vào không hợp lệ trước khi thực hiện quan sát.
     utc = datetime.now(timezone.utc)
     from_snapshot(raw, utc)
-    deadline = monotonic() + 8
+    deadline = monotonic() + COLLECTION_SECONDS
     jobs = {k: _POOL.submit(resolve, host, k) for k in RECORDS}
     jobs["rdap"] = _POOL.submit(fetch_rdap, domain, deadline)
     if urlsplit(raw).scheme == "https":
         jobs["page"] = _POOL.submit(get, raw, deadline)
-    done, pending = wait(jobs.values(), timeout=8)
+    done, pending = wait(jobs.values(), timeout=max(0, deadline - monotonic()))
     for future in pending:
         future.cancel()
     answers = {k: f.result() for k, f in jobs.items() if f in done and f.exception() is None}
     records = {k: dns_record(answers.get(k)) for k in RECORDS}
-    return combine_sources(raw, utc, answers.get("page"), answers.get("rdap"), records)
+    row = combine_sources(raw, utc, answers.get("page"), answers.get("rdap"), records)
+    page = jobs.get("page")
+    if page is not None and (page in pending or isinstance(
+            page.exception(), (TimeoutError, urllib3.exceptions.TimeoutError))):
+        row.quality["html_status"] = "timeout"
+    return row
 
 
 def predict_public(url, *, compare=None):
