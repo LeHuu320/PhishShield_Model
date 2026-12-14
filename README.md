@@ -6,6 +6,20 @@ PhishShield AI hỗ trợ nhận diện website có dấu hiệu giả mạo. Kh
 
 [Hướng dẫn sử dụng](docs/USER_GUIDE.md) · [Phương pháp và kết quả](docs/V32.md) · [Định nghĩa đặc trưng](docs/AUDIT_V32.md)
 
+## Kiểm tra ứng viên V3.3 trước khi hợp nhất
+
+Nhánh `research/v33-review` bổ sung [báo cáo task 63–77](docs/V33.md) và hai ứng viên LightGBM. **Kết quả chính và lịch sử vẫn dùng V3.2.** V3.3 chưa đạt tiêu chí thay thế trên dữ liệu ngoài.
+
+Để xem hai phiên bản trên cùng một lần thu thập, mở PowerShell ở thư mục cha và chạy trong bản sao riêng.
+
+```powershell
+git clone --depth 1 --branch research/v33-review https://github.com/LeHuu320/PhishShield_Model.git PhishShield-V33
+cd PhishShield-V33
+py -3.14 run_v3.py --setup --compare-v33 --port 8311
+```
+
+Mở [ứng dụng đối chiếu](http://127.0.0.1:8311), kiểm tra một liên kết công khai rồi xem **Đối chiếu V3.3** dưới kết quả chính. Main và Page có điểm và giải thích riêng. Khi chỉ đủ nguồn cho Network, ứng dụng chỉ hiển thị điểm V3.2. Lần sau dùng `py -3.14 run_v3.py --compare-v33 --port 8311`. Bỏ `--compare-v33` để chỉ chạy V3.2. Cổng khác vẫn có thể dùng chung cookie trên cùng máy chủ, hãy dùng cửa sổ riêng tư nếu muốn tách lịch sử kiểm tra.
+
 ## Tải và cài đặt
 
 ### 1. Chuẩn bị môi trường
@@ -124,7 +138,7 @@ npm.cmd run build
 
 ## Các phiên bản trước
 
-Ứng dụng chỉ nạp V3.2. Tài liệu, kết quả và mô hình đối chứng cũ được lưu riêng để tái lập nghiên cứu.
+Theo mặc định, ứng dụng chỉ nạp V3.2. Tài liệu, kết quả và mô hình đối chứng cũ được lưu riêng để tái lập nghiên cứu.
 
 | Phiên bản | Nội dung nghiên cứu |
 |---|---|
