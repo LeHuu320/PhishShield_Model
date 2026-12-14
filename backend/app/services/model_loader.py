@@ -3,7 +3,6 @@ import hashlib
 import json
 import math
 
-from . import profile_v3 as url_profile
 from . import multisource_v3 as multi
 from .multisource_v3 import PROFILES
 from functools import lru_cache
@@ -37,12 +36,12 @@ def _load_and_validate(path: Path, role: str, expected) -> dict:
         raise ValueError(f"Threshold của {role} nằm ngoài [0, 1].")
     return bundle
 
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=3)
 def load_v3(role):
     if role not in PROFILES:
         raise ValueError("Cấu hình V3 không hợp lệ")
-    schema = url_profile if role == "url" else multi
-    filename = "registry.json" if role == "url" else "multi.json"
+    schema = multi
+    filename = "multi.json"
     registry = json.loads((V3_DIR / filename).read_text(encoding="utf-8"))
     if registry["version"] != schema.VERSION or registry["schema_sha256"] != schema.DIGEST:
         raise ValueError("Sai phiên bản danh mục V3")

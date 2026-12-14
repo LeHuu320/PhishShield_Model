@@ -34,7 +34,7 @@ class MultiTests(unittest.TestCase):
     def test_four_routes_and_66_columns(self):
         case = fixture()
         self.assertEqual([len(x) for x in (URL, HTML, NETWORK)], [19, 28, 19])
-        for page, net, role in [(1,1,"main"),(1,0,"page"),(0,1,"network"),(0,0,"url")]:
+        for page, net, role in [(1,1,"main"),(1,0,"page"),(0,1,"network"),(0,0,None)]:
             row = from_snapshot(case["url"],case["utc"],page=case["page"] if page else None,
                                 rdap=case["rdap"] if net else None, records=case["records"] if net else None)
             self.assertEqual(tuple(row.full), FULL)
@@ -43,6 +43,10 @@ class MultiTests(unittest.TestCase):
                 self.assertFalse(any(v is None for v in row.full.values()))
             result = predict_row(row)
             self.assertEqual(result["configuration"], role)
+            if role is None:
+                self.assertIsNone(result["phishing_probability"])
+                self.assertEqual(result["verdict"], "insufficient_data")
+                continue
             self.assertEqual(result["explanation_method"], "TreeSHAP")
             self.assertEqual(sum(v["total"] for v in result["inputs"].values()), len(PROFILES[role]))
             self.assertEqual(result["binary_alert"], result["verdict"] == "alert")
@@ -75,10 +79,10 @@ class MultiTests(unittest.TestCase):
              TestClient(app) as client:
             body = {"url":case["url"]}
             api = "/api/v3/predict-url"
-            self.assertEqual(client.post(api,json=body).json()["configuration"], "url")
+            for flag in (True, False, "true"):
+                self.assertEqual(client.post(api,json={**body,"collect_public":flag}).status_code,422)
             get.assert_not_called()
-            self.assertEqual(client.post(api,json={**body,"collect_public":"true"}).status_code,422)
-            body["collect_public"] = True
+            self.assertEqual(client.post(api,json=body).json()["configuration"], "main")
             res = client.post("/api/history/check",json=body).json()
             self.assertEqual(res["configuration"],"main")
             self.assertEqual(res["collection"]["rdap"],"ok")

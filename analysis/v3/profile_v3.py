@@ -5,7 +5,7 @@ import math
 import re
 from urllib.parse import urlsplit, unquote
 
-from .url_features_v3 import COLUMNS, _PSL, extract_url_features_v3
+from backend.app.services.url_features_v3 import COLUMNS, _PSL, extract_url_features_v3
 
 VERSION = "3.1.0"
 LABELS = {
@@ -63,3 +63,15 @@ def extract(url):
     base = extract_url_features_v3("https://" + authority + tail)
     del base["IsHTTPS"]
     return base | extra(raw)
+
+
+def load_baseline():
+    """Chỉ dùng để tái lập đối chứng V3.1 ngoại tuyến."""
+    import json
+    import joblib
+    from .dataset import ROOT, sha
+    folder = ROOT / "results/v31"
+    path = folder / "baseline/url.joblib"
+    if sha(path) != json.loads((folder / "training.json").read_text(encoding="utf8"))["sha256"]:
+        raise ValueError("Sai mã băm đối chứng V3.1")
+    return joblib.load(path)

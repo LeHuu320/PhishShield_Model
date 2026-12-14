@@ -12,7 +12,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 
 from backend.app.services.calibration_v3 import logits, calibrated
-from backend.app.services.profile_v3 import FIELDS, VERSION, DIGEST, extract
+from analysis.v3.profile_v3 import FIELDS, VERSION, DIGEST, extract
 from . import external, splits
 from .dataset import ROOT, group, sha, source, deduplicate
 from .train import candidates, metrics

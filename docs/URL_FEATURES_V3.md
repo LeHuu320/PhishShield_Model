@@ -1,6 +1,6 @@
 # Task 10 – Chuẩn hóa 18 đặc trưng URL dùng chung cho V3
 
-**Quyết định** giữ nguyên pipeline V2 đang phục vụ. Bản thử nghiệm chỉ dùng
+Ở thời điểm Task 10, mô hình đối chứng chỉ dùng
 URL đã ổn định trước hai cách viết dấu / ở trang gốc và phân loại đúng tám
 ca hồi quy. Tuy nhiên, trên Validation mô hình mới bỏ sót 667 URL phishing.
 Không đưa vector V3 vào bundle V2.

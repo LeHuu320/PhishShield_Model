@@ -19,11 +19,15 @@ class HistoryTests(unittest.TestCase):
         env = patch.dict(os.environ, PHISHSHIELD_DB=str(Path(tmp.name) / "history.sqlite3"))
         env.start()
         self.addCleanup(env.stop)
+        collect = patch("app.api.routes.research_v3.predict_public", return_value=dict(
+            configuration="page", prediction=1, phishing_probability=.01))
+        collect.start()
+        self.addCleanup(collect.stop)
         self.client = TestClient(app)
         self.addCleanup(self.client.close)
 
     def record(self):
-        result = self.client.post("/api/history/check?mode=v3",
+        result = self.client.post("/api/history/check",
             json={"url": "https://example.org/path?private=123"})
         self.assertTrue(result.json()["saved"])
         self.assertIn("HttpOnly", result.headers["set-cookie"])
@@ -39,7 +43,7 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(self.client.delete("/api/history").json()["deleted"], 1)
         self.assertEqual(self.client.get("/api/history").json(), [])
 
-    def test_expiry_and_opt_in(self):
+    def test_expiry_and_stateless_diagnostics(self):
         self.client.post("/api/v3/predict-url", json={"url": "https://example.org/"})
         self.assertEqual(self.client.get("/api/history").json(), [])
         self.record()
@@ -47,12 +51,11 @@ class HistoryTests(unittest.TestCase):
             db.execute("UPDATE checks SET created=datetime('now','-31 days')")
         self.assertEqual(self.client.get("/api/history").json(), [])
 
-    def test_admin(self):
-        self.record()
-        with patch.dict(os.environ, PHISHSHIELD_ADMIN_TOKEN=""):
-            self.assertEqual(self.client.get("/api/admin/stats").status_code, 503)
-        with patch.dict(os.environ, PHISHSHIELD_ADMIN_TOKEN="unit-test"):
-            self.assertEqual(self.client.get("/api/admin/stats").status_code, 403)
-            data = self.client.get("/api/admin/stats", headers={"Authorization": "Bearer unit-test"}).json()
-            self.assertEqual((data["total"], data["url_model"]), (1, 1))
-            self.assertNotIn("example.org", str(data))
+    def test_admin_removed(self):
+        self.assertEqual(self.client.get("/api/admin/stats").status_code, 404)
+
+    def test_storage_failure_preserves_result(self):
+        with patch("app.services.history.save", side_effect=OSError):
+            data = self.client.post("/api/history/check", json={"url": "example.org"}).json()
+        self.assertFalse(data["saved"])
+        self.assertEqual(data["phishing_probability"], .01)

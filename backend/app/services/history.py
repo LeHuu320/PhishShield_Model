@@ -1,4 +1,4 @@
-"""Lịch sử tự nguyện, tách theo mã trình duyệt. Không lưu URL đầy đủ."""
+"""Lịch sử tự động, tách theo mã trình duyệt. Không lưu URL đầy đủ."""
 from contextlib import closing, contextmanager
 import hashlib
 import os
@@ -28,7 +28,7 @@ def owner(token):
 
 
 def save(token, url, mode, result):
-    host = urlsplit(url if "://" in url else "https://" + url).hostname
+    host = urlsplit(url.strip() if "://" in url else "https://" + url.strip()).hostname
     if not host:
         raise ValueError("Thiếu tên miền")
     with database() as db:
@@ -46,14 +46,3 @@ def recent(token):
 def delete(token):
     with database() as db:
         return db.execute("DELETE FROM checks WHERE owner=?", (owner(token),)).rowcount
-
-
-def stats():
-    with database() as db:
-        days = db.execute("""SELECT substr(created,1,10) AS day, COUNT(*) AS total,
-            SUM(prediction IS 0) AS flagged, SUM(prediction IS NULL) AS inconclusive,
-            SUM(mode IN ('v3.1','v3.2-url')) AS url_model, SUM(mode='v3.2-main') AS main_model,
-            SUM(mode='v3.2-page') AS page_model, SUM(mode='v3.2-network') AS network_model
-            FROM checks WHERE mode='v3.1' OR mode LIKE 'v3.2-%' GROUP BY day ORDER BY day DESC""").fetchall()
-    return {"days": [dict(day) for day in days],
-            **{key: sum(day[key] for day in days) for key in ("total", "flagged", "inconclusive", "url_model", "main_model", "page_model", "network_model")}}

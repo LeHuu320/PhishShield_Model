@@ -38,9 +38,9 @@ class LauncherTests(unittest.TestCase):
                 self.assertEqual(client.get("/").text, "<main>V3</main>")
                 self.assertEqual(client.get("/assets/sample.js").text, "true")
                 self.assertEqual(client.post("/api/predict-url", json={}).status_code, 404)
-                with patch("app.api.routes.health.predict_url", return_value={"configuration": None}):
+                with patch("app.api.routes.health.predict_row", return_value={"configuration": None}):
                     self.assertEqual(client.get("/api/health").status_code, 503)
-            with patch("app.api.routes.health.predict_url", return_value={
+            with patch("app.api.routes.health.predict_row", return_value={
                     "model_version": "3.0.0", "configuration": "url", "model_name": "old",
                     "feature_count": 18, "phishing_probability": .3,
                     "explanation_method": "TreeSHAP", "explanation": [{}]}):

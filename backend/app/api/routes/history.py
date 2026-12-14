@@ -1,8 +1,7 @@
 import secrets
 import sqlite3
-from typing import Literal
 
-from fastapi import APIRouter, Cookie, Request, Response
+from fastapi import APIRouter, HTTPException, Cookie, Request, Response
 from starlette.concurrency import run_in_threadpool
 
 from app.api.routes.research_v3 import predict_url_research
@@ -14,12 +13,14 @@ router = APIRouter()
 
 @router.post("/check")
 async def check(body: URLPredictionRequest, request: Request, response: Response,
-                mode: Literal["v3"] = "v3", ps_history: str | None = Cookie(None)):
+                ps_history: str | None = Cookie(None)):
+    if "mode" in request.query_params:
+        raise HTTPException(422, "Không hỗ trợ chọn phiên bản")
     result = await predict_url_research(body)
     token = ps_history or secrets.token_urlsafe(32)
     response.headers["Cache-Control"] = "no-store"
     try:
-        version = "v3.2-" + (result.get("configuration") or "unavailable") if body.collect_public else "v3.1"
+        version = "v3.2-" + (result.get("configuration") or "unavailable")
         await run_in_threadpool(history.save, token, body.url, version, result)
     except (sqlite3.Error, OSError, ValueError):
         return {**result, "saved": False}

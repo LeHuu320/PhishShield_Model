@@ -15,15 +15,18 @@ export default function History(){
     try{await axios.delete('/api/history');setRows([]);setError('')}
     catch{setError('Chưa thể xóa lịch sử.')}
   }
-  return <section className="panel">
-    <div className="row"><h2>Lịch sử kiểm tra</h2>{rows?.length>0&&<button onClick={clear}>Xóa tất cả</button>}</div>
-    <p>Tối đa 100 lượt V3 gần nhất trên trình duyệt này trong 30 ngày qua.</p>
+  return <section className="panel history">
+    <div className="row"><h1>Lịch sử kiểm tra</h1>{rows?.length>0&&<button className="clear" onClick={clear}>Xóa tất cả</button>}</div>
+    <p>Hiển thị tối đa 100 lượt gần nhất của trình duyệt này trong 30 ngày qua.</p>
     {error&&<p className="notice" role="alert">{error}</p>}
     {!rows&&!error&&<p>Đang tải…</p>}
-    {rows?.length===0&&<p className="notice">Chưa có lượt đã lưu. Chọn lưu lịch sử trước khi kiểm tra.</p>}
+    {rows?.length===0&&<p className="factor">Chưa có lượt kiểm tra nào.</p>}
     {rows?.map(r=><div className="factor" key={r.id}>
-      <div><strong>{r.host}</strong><br/><small>{r.mode.toUpperCase()} · {new Date(r.created.replace(' ','T')+'Z').toLocaleString('vi-VN')}</small></div>
-      <b className={r.prediction===0?'danger':'ok'}>{r.prediction==null?(r.score==null?'Chưa đủ dữ liệu':'Cần xác minh'):(r.prediction===0?'Cảnh báo':'Dưới ngưỡng')+' · '+(100*r.score).toFixed(1)+'%'}</b>
+      <div><strong>{r.host}</strong><br/><small>{new Date(r.created.replace(' ','T')+'Z').toLocaleString('vi-VN')}</small></div>
+      <b className={r.prediction==null?"review":r.prediction===0?"alert":"below"}>
+        {r.prediction==null?(r.score==null?"Chưa có điểm":"Cần xác minh"):r.prediction===0?"Cảnh báo":"Dưới ngưỡng cảnh báo"}
+        {r.score!=null && " · "+(100*r.score).toLocaleString("vi-VN",{maximumFractionDigits:2})+"%"}
+      </b>
     </div>)}
   </section>
 }

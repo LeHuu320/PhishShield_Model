@@ -1,9 +1,0 @@
-{
-  "version": "3.1.0",
-  "schema_sha256": "647581245b74b34a066f4167aac14bc4f1a22e0c78d17c8e925a036141294152",
-  "research_only": true,
-  "available": {
-    "url": "6e79164464cdf9d05e95046405e696ee0909ac29bfe07b93c5bfbbd5c1e7ce81"
-  },
-  "multisource_registry": "multi.json"
-}

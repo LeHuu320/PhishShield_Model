@@ -5,9 +5,8 @@ import pandas as pd
 from scipy.special import expit
 import xgboost as xgb
 
-from .profile_v3 import LABELS
 
-FEATURE_LABELS = LABELS | {
+FEATURE_LABELS = {
     "DomainAgeDays":"Tuổi tên miền (ngày)", "DomainUpdatedAgeDays":"Số ngày sau lần cập nhật",
     "DomainExpirationDays":"Số ngày đến hạn", "HasRegistrar":"Có nhà đăng ký",
     "RDAPNameServerCount":"Máy chủ tên miền theo RDAP", "DomainStatusCount":"Số trạng thái miền",

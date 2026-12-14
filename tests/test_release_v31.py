@@ -8,9 +8,8 @@ import pandas as pd
 from fastapi.testclient import TestClient
 
 from analysis.v3.dataset import ROOT, sha
-from backend.app.services.model_loader import load_v3, V3_DIR
-from backend.app.services.profile_v3 import extract, FIELDS, VERSION
-from backend.app.services.prediction_v3 import predict_url, verdict
+from analysis.v3.profile_v3 import extract, FIELDS, load_baseline
+from backend.app.services.prediction_v3 import verdict
 from backend.app.services.calibration_v3 import calibrated
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
@@ -24,10 +23,9 @@ class ReleaseTests(unittest.TestCase):
                 self.assertEqual(client.post(path, json={}).status_code, 404)
             body = {"url": "https://example.org"}
             self.assertEqual(client.post("/api/history/check?mode=v2", json=body).status_code, 422)
-            self.assertEqual(client.get("/api/health").json()["models"]["url"]["version"], VERSION)
-            response = client.post("/api/v3/predict-url", json=body).json()
-            self.assertEqual(response["model_version"], VERSION)
-            self.assertEqual(response["feature_count"], len(FIELDS))
+            models = client.get("/api/health").json()["models"]
+            self.assertEqual(set(models), {"main", "page", "network"})
+            self.assertEqual({m["version"] for m in models.values()}, {"3.2.0"})
 
     def test_boundaries(self):
         self.assertEqual(verdict(.8, .2, .8), "alert")
@@ -47,19 +45,15 @@ class ReleaseTests(unittest.TestCase):
         self.assertNotIn("IsHTTPS", FIELDS)
 
     def test_parity(self):
-        bundle = load_v3("url")
-        self.assertEqual(sha(V3_DIR / "url.joblib"),
+        bundle = load_baseline()
+        self.assertEqual(sha(ROOT / "results/v31/baseline/url.joblib"),
                          json.loads((ROOT / "results/v31/training.json").read_text())["sha256"])
         with patch("socket.getaddrinfo", side_effect=AssertionError):
             for name in ("legitimate_websites", "deep_links"):
                 cases = pd.read_csv(ROOT / f"tests/regression/{name}.csv")
                 frame = pd.DataFrame([extract(u) for u in cases.url])
                 scores = calibrated(bundle["pipeline"].predict_proba(frame)[:, 0], bundle["calibration"])
-                for url, expected in zip(cases.url, scores):
-                    result = predict_url(url)
-                    self.assertAlmostEqual(result["phishing_probability"], expected, places=6)
-                    self.assertEqual(result["explanation_method"], "TreeSHAP")
-                    self.assertNotEqual(result["verdict"], "alert")
+                self.assertTrue(all(v < bundle["threshold"] for v in scores))
 
     def test_external_evidence(self):
         report = ROOT / "results/v31"

@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 from backend.app.services.calibration_v3 import calibrated
 from backend.app.services.model_loader import load_v3
-from backend.app.services.profile_v3 import extract
+from analysis.v3.profile_v3 import extract, load_baseline
 from backend.app.services.feature_pipeline_v3 import from_snapshot
 from backend.app.services.prediction_v3 import predict_row, verdict
 from backend.app.services.multisource_v3 import NET
@@ -19,7 +19,7 @@ from .train import metrics
 
 
 def score(frame, role):
-    bundle = load_v3(role)
+    bundle = load_baseline() if role == "url" else load_v3(role)
     pred = bundle["pipeline"].predict_proba(frame[bundle["feature_columns"]])[:, 0]
     p = calibrated(pred, bundle["calibration"])
     high, low = bundle["threshold"], bundle["review_threshold"]
