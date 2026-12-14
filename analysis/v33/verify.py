@@ -19,8 +19,10 @@ def summarize_pairs(pairs):
     for role, part in [('all',frame), *frame.groupby('role')]:
         result = dict(n=len(part))
         for version in ('v32','v33'):
-            result[version] = summarize(part.label,part[version])
-            result[version]['unscored'] = int(part[version].eq('unavailable').sum())
+            available = part.loc[part[version] != 'unavailable']
+            result[version] = dict(unscored=len(part)-len(available), scored=len(available),
+                                   coverage=len(available)/len(part),
+                                   scored_metrics=summarize(available.label,available[version]))
         report[role] = result
     return report
 

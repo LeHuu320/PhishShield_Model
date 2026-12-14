@@ -37,12 +37,17 @@ def render(path, executable):
 
 
 def measure(path):
-    from backend.app.services.html_features_v3 import extract_html_features_v3
+    from backend.app.services.feature_pipeline_v3 import from_snapshot
+    from .candidate import compare
     with path.open(encoding='utf8') as stream:
         for item in csv.DictReader(stream):
             url = 'https://example.org/' + ('profile/'*30 if item['case']=='deep_link' else '')
-            obs = extract_html_features_v3(url,item.pop('body'), history=[])
-            yield dict(**item,limited=obs.limited_content,**{k:obs.features[k] for k in
+            row = from_snapshot(url, '2026-01-01T00:00:00Z', page=dict(body=item.pop('body'),
+                                status=200, content_type='text/html',history=[]))
+            result = compare(row)
+            yield dict(**item, limited=row.quality['limited_content'],
+                       v32_page=result['v32']['verdict'],v33_page=result['v33']['verdict'],
+                       **{k:row.features[k] for k in
                        ['NoOfImage','HasTitle','HasSubmitButton','HasCopyrightInfo','NoOfJS']})
 
 

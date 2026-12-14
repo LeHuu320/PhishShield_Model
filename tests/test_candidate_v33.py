@@ -50,7 +50,10 @@ class CandidateTests(unittest.TestCase):
     def test_coverage(self):
         pairs = [dict(label=0,role='network',v32='alert',v33='unavailable'),
                  dict(label=1,role='page',v32='review',v33='below')]
-        self.assertEqual(summarize_pairs(pairs)['all']['v33']['unscored'],1)
+        report = summarize_pairs(pairs)['all']['v33']
+        self.assertEqual(report['unscored'],1)
+        self.assertEqual(report['coverage'],.5)
+        self.assertNotIn('accuracy',report['scored_metrics'])
 
     def test_same_observation_history_and_default(self):
         with TemporaryDirectory() as tmp, patch.dict(os.environ,PHISHSHIELD_DB=tmp+'/test.db'):
