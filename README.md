@@ -59,7 +59,7 @@ Mở **[http://127.0.0.1:8310](http://127.0.0.1:8310)** và giữ Terminal hoạ
 
 ### Thời gian tải trang
 
-Đối với HTML qua HTTPS, backend chờ tối đa 5 giây để kết nối và tối đa 7 giây giữa các lần đọc dữ liệu. Các bước cùng dùng ngân sách 8 giây cho toàn bộ lượt thu thập, kể cả DNS và chuyển hướng. Trang phản hồi sớm được xử lý ngay. Nếu yêu cầu HTML hết thời gian chờ, xem `collection.html` trong báo cáo chẩn đoán. Trang đã trả HTML nhưng còn phụ thuộc JavaScript có thể có `collection.limited_content` bằng `true` dù tải thành công.
+Đối với HTML qua HTTPS, backend chờ tối đa 5 giây để kết nối và tối đa 7 giây giữa các lần đọc dữ liệu. Toàn bộ lượt thu thập có hạn chờ chung 15 giây, kể cả DNS và chuyển hướng. Khi kết nối bị gián đoạn hoặc hết thời gian kết nối hay đọc HTML, hệ thống tự thử lại một lần nếu còn ít nhất 1 giây. Hệ thống không tự thử lại khi gặp lỗi chứng thư HTTPS hoặc nhận mã lỗi HTTP như 403, 404 và 429. Hạn chờ của API là 35 giây, của giao diện và công cụ chẩn đoán là 40 giây. Trang phản hồi sớm được xử lý ngay. Nếu yêu cầu HTML hết thời gian chờ, xem `collection.html` trong báo cáo chẩn đoán. Trang đã trả HTML nhưng còn phụ thuộc JavaScript có thể có `collection.limited_content` bằng `true` dù tải thành công.
 
 ### Dựng DOM khi cần
 
@@ -85,7 +85,7 @@ Lược đồ nghiên cứu bao gồm 66 thuộc tính, trong đó có 19 thuộ
 |---|---|---:|---|
 | Tên miền trong URL, HTML/DOM và RDAP hoặc DNS đủ điều kiện | Main | 37 | Cảnh báo từ 48,21% |
 | Tên miền trong URL và HTML/DOM khi thiếu dữ liệu mạng | Page | 9 | Cần xác minh từ 42,01%, cảnh báo từ 52,66% |
-| Không có HTML hợp lệ, kể cả khi có DNS | Chưa đủ dữ liệu | — | Không trả điểm |
+| Không có HTML hợp lệ, kể cả khi có DNS | Chưa thể kiểm tra đường dẫn | — | Không trả điểm |
 
 Page sử dụng 4 thuộc tính tên miền cùng số ảnh, số script, số iframe, sự hiện diện của tiêu đề và ô mật khẩu. Khi dùng Page, hãy kiểm tra thêm địa chỉ qua kênh chính thức.
 
@@ -118,10 +118,12 @@ OK | DOM | Chromium | ngoại tuyến
 
 **Kiểm tra trực tiếp** — Giữ ứng dụng chạy ở cổng 8310 và mở Terminal thứ hai tại thư mục gốc. Chạy `py -3.14 diagnose_v3.py` để kiểm tra 10 trang chủ công khai, bắt đầu với Tiền Phong và Steam Community. Công cụ tạo tệp `PhishShield_Diagnostic_*.json` và cập nhật sau từng trang. Xem `collection`, `configuration`, `inputs` và `error` để phân biệt lỗi kết nối, nguồn thiếu và lỗi dự đoán. Không cần chuyển hướng kết quả bằng dấu `>`.
 
-Khi chưa có điểm, xem `collection.html`. Trình duyệt cá nhân và PhishShield có thể nhận phản hồi khác nhau. Ứng dụng không dùng phiên đăng nhập của người dùng.
+Khi chưa có điểm, xem `collection.html`. Trường `collection.html_attempts` cho biết số lần thử tải HTML (1 hoặc 2), bằng 0 nếu URL không dùng HTTPS và bằng `null` nếu không xác định được số lần thử khi kết thúc thu thập. Trình duyệt cá nhân và PhishShield có thể nhận phản hồi khác nhau. Ứng dụng không dùng phiên đăng nhập của người dùng.
 
 | Mã trong báo cáo | Ý nghĩa |
 |---|---|
+| `dns_timeout`, `dns_not_found` | Hết thời gian tra cứu DNS hoặc tên miền không tồn tại |
+| `http_404` | Máy chủ không tìm thấy trang được yêu cầu |
 | `dns_error`, `connection_error`, `tls_error`, `timeout` | Không lấy được IPv4, lỗi kết nối, lỗi HTTPS hoặc hết thời gian chờ |
 | `http_403`, `http_429`, `challenge` | Máy chủ từ chối, giới hạn truy cập hoặc yêu cầu xác minh |
 | `too_large` | Dữ liệu truyền hoặc nội dung HTML sau giải nén vượt 1.500.000 byte |
@@ -155,7 +157,7 @@ npm.cmd run build
 
 | Phiên bản | Thay đổi chính |
 |---|---|
-| [V3.3.0](docs/V33.md) · hiện hành | Dùng LightGBM cho Main và Page, bổ sung dữ liệu mô phỏng trang thiếu nội dung, dựng DOM có điều kiện và giải thích bằng TreeSHAP. Gỡ chế độ đối chiếu và cấu hình Network. Mỗi lượt lưu một kết quả có nhãn phiên bản. |
+| [V3.3.0](docs/V33.md) · hiện hành | Dùng LightGBM cho Main và Page, bổ sung dữ liệu mô phỏng trang thiếu nội dung, dựng DOM có điều kiện và giải thích bằng TreeSHAP. Gỡ chế độ đối chiếu và cấu hình Network. Hỗ trợ HTML nén, thử lại khi kết nối gặp lỗi tạm thời và hiển thị nguyên nhân khi không tải được trang. Lịch sử ghi “Chưa có điểm” khi thiếu HTML hợp lệ. |
 | [V3.2](docs/V32.md) | Tích hợp URL, HTML/DOM, RDAP và DNS. Tự chọn Main, Network hoặc Page, loại số liên kết ngoài khỏi đầu vào và tự lưu lịch sử. Các gói cũ chỉ dùng để [tái lập nghiên cứu](results/v32/baseline). |
 | [V3.1](docs/V31.md) | Mô hình 39 thuộc tính URL, kiểm tra ảnh hưởng của đường dẫn con và hiệu chỉnh ngưỡng |
 | [V3.0](docs/TASKS_14_24_V3.md) | Chuẩn hóa lược đồ, phân chia theo miền và xây dựng mô hình đối chứng URL |

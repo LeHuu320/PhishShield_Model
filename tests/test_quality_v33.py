@@ -119,3 +119,33 @@ class ObservationTests(unittest.TestCase):
                     self.assertEqual(result["collection"]["html"], code)
                     self.assertEqual(result["verdict"], "insufficient_data")
                     self.assertIsNone(result["phishing_probability"])
+
+    def test_timeout_recovers_once_with_shared_deadline(self):
+        deadline = collect.monotonic()+15
+        with patch.object(collect,'get',side_effect=[TimeoutError(), PAGE]) as fetch:
+            self.assertEqual(collect.fetch_page(URL,deadline), (PAGE,None,2))
+            self.assertEqual([call.args for call in fetch.call_args_list],[(URL,deadline)]*2)
+        with patch.object(collect,'get',side_effect=TimeoutError()) as fetch:
+            self.assertEqual(collect.fetch_page(URL,collect.monotonic()+.1), (None,"timeout",1))
+            fetch.assert_called_once()
+
+    def test_only_retry_transient_errors(self):
+        for error, status, count in [
+                (ConnectionResetError(), "connection_error", 2),
+                (collect.urllib3.exceptions.SSLError("private"), "tls_error", 1),
+                (collect.CollectionError("http_403"), "http_403", 1),
+                (collect.CollectionError("http_429"), "http_429", 1),
+                (collect.CollectionError("blocked_address"), "blocked_address", 1)]:
+            with patch.object(collect,'get',side_effect=error) as fetch:
+                self.assertEqual(collect.fetch_page(URL,collect.monotonic()+15), (None,status,count))
+                self.assertEqual(fetch.call_count,count)
+
+    def test_dns_failures_unscored(self):
+        for error, reason in [(dns.resolver.NXDOMAIN(), "dns_not_found"),
+                              (dns.exception.Timeout(), "dns_timeout")]:
+            with patch.object(collect,"resolve",return_value=error), \
+                    patch.object(collect,'fetch_rdap',return_value=None):
+                result = collect.predict_public(URL)
+            self.assertEqual(result["collection"]["html"],reason)
+            self.assertEqual(result["verdict"],"insufficient_data")
+            self.assertIsNone(result["phishing_probability"])

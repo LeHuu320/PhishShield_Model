@@ -17,7 +17,7 @@ FIELDS = ("configuration", "model_version", "feature_count", "inputs", "collecti
 
 
 def request(port, host=None):
-    with closing(HTTPConnection("127.0.0.1", port, timeout=30)) as conn:
+    with closing(HTTPConnection("127.0.0.1", port, timeout=40)) as conn:
         if host is None:
             conn.request("GET", "/api/health")
         else:

@@ -19,7 +19,7 @@ from .feature_pipeline_v3 import from_snapshot
 from .prediction_v3 import predict_row
 
 # Giới hạn theo bước, không cộng dồn qua các lần chuyển hướng.
-COLLECTION_SECONDS = 8.0
+COLLECTION_SECONDS = 15.0
 HTML_CONNECT_SECONDS = 5.0
 HTML_READ_SECONDS = 7.0
 MAX_HTML = 1_500_000
@@ -106,7 +106,12 @@ def _fetch(url, deadline, rdap, script):
             raise CollectionError("redirect_blocked")
         if monotonic() >= deadline:
             raise CollectionError("timeout")
-        ips = addresses(resolve(host, "A"))
+        answer = resolve(host, "A")
+        if isinstance(answer, (TimeoutError, dns.exception.Timeout)):
+            raise CollectionError("dns_timeout")
+        if isinstance(answer, dns.resolver.NXDOMAIN):
+            raise CollectionError("dns_not_found")
+        ips = addresses(answer)
         if not ips:
             raise CollectionError("dns_error")
         if any(not ip.is_global or ip.is_multicast or ip.version != 4 for ip in ips):
@@ -153,6 +158,26 @@ def _fetch(url, deadline, rdap, script):
             finally:
                 response.close()
     raise CollectionError("redirect_limit")
+
+
+def fetch_page(url, deadline):
+    """Chỉ thử lại một lần khi lỗi truyền tạm thời, không đặt lại thời hạn."""
+    for attempt in (1, 2):
+        try:
+            return get(url, deadline), None, attempt
+        except CollectionError as error:
+            return None, str(error), attempt
+        except urllib3.exceptions.SSLError:
+            return None, "tls_error", attempt
+        except (urllib3.exceptions.NewConnectionError, urllib3.exceptions.ProtocolError,
+                ConnectionError):
+            reason = "connection_error"
+        except (TimeoutError, urllib3.exceptions.TimeoutError):
+            reason = "timeout"
+        except (urllib3.exceptions.HTTPError, OSError, ValueError):
+            return None, "fetch_error", attempt
+        if attempt == 2 or deadline - monotonic() < 1:
+            return None, reason, attempt
 
 
 def fetch_rdap(domain, deadline):
@@ -213,34 +238,25 @@ def observe_public(url):
     jobs = {k: _POOL.submit(resolve, host, k) for k in RECORDS}
     jobs["rdap"] = _POOL.submit(fetch_rdap, domain, deadline)
     if urlsplit(raw).scheme == "https":
-        jobs["page"] = _POOL.submit(get, raw, deadline)
+        jobs["page"] = _POOL.submit(fetch_page, raw, deadline)
     done, pending = wait(jobs.values(), timeout=max(0, deadline - monotonic()))
     for future in pending:
         future.cancel()
     answers = {k: f.result() for k, f in jobs.items() if f in done and f.exception() is None}
     records = {k: dns_record(answers.get(k)) for k in RECORDS}
-    row = combine_sources(raw, utc, answers.get("page"), answers.get("rdap"), records)
-    page = jobs.get("page")
-    if page is None:
-        row.quality["html_status"] = "https_required"
-    elif page in pending:
-        row.quality["html_status"] = "timeout"
-    elif page.exception() is not None:
-        error = page.exception()
-        if isinstance(error, CollectionError):
-            reason = str(error)
-        elif isinstance(error, urllib3.exceptions.SSLError):
-            reason = "tls_error"
-        elif isinstance(error, urllib3.exceptions.NewConnectionError):
-            reason = "connection_error"
-        elif isinstance(error, (TimeoutError, urllib3.exceptions.TimeoutError)):
-            reason = "timeout"
-        else:
-            reason = "fetch_error"
+    page, reason, attempts = answers.get("page", (None, "fetch_error", None))
+    if "page" not in jobs:
+        reason, attempts = "https_required", 0
+    elif jobs["page"] in pending:
+        reason = "timeout"
+    row = combine_sources(raw, utc, page, answers.get("rdap"), records)
+    if reason:
         row.quality["html_status"] = reason
     elif row.quality["html_status"] == "not_observed":
-        row.quality["html_status"] = "parse_error" if answers.get("page") else "fetch_error"
-    return enrich(row, raw, utc, answers.get("page"), answers.get("rdap"), records)
+        row.quality["html_status"] = "parse_error" if page else "fetch_error"
+    row = enrich(row, raw, utc, page, answers.get("rdap"), records)
+    row.quality["html_attempts"] = attempts
+    return row
 
 
 def predict_public(url):
@@ -249,6 +265,7 @@ def predict_public(url):
     result["collection"] = {"limited_content": row.quality["limited_content"],
                             "html": row.quality["html_status"], "rdap": row.quality["rdap_status"],
                             "dns": row.quality["dns_status"]}
-    result["collection"].update(render=row.quality.get("render","not_needed"),
+    result["collection"].update(html_attempts=row.quality.get("html_attempts"),
+                                render=row.quality.get("render","not_needed"),
                                 render_ms=row.quality.get("render_ms",0))
     return result

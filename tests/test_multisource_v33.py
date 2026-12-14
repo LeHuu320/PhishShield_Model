@@ -95,6 +95,14 @@ class MultiTests(unittest.TestCase):
             failed = client.post(api,json=body).json()
             self.assertEqual(failed["verdict"], "insufficient_data")
             self.assertIsNone(failed["phishing_probability"])
+            saved = client.post("/api/history/check", json=body).json()
+            self.assertEqual(saved["collection"]["html"], "timeout")
+            self.assertEqual(saved["collection"]["html_attempts"], 2)
+            self.assertIsNone(saved["prediction"])
+            history = client.get("/api/history").json()
+            self.assertEqual(len(history), 2)
+            self.assertIsNone(history[0]["score"])
+            self.assertIsNone(history[0]["prediction"])
 
     def test_health_checks_all_profiles(self):
         with TestClient(app) as client:

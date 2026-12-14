@@ -1,3 +1,4 @@
+import { missingPage, requestError } from './loadErrors'
 import { factors } from "./explanation"
 import { useState } from 'react'
 import axios from 'axios'
@@ -56,33 +57,11 @@ function Explanation({ items }) {
   </section>
 }
 
-function missingPage(reason) {
-  const messages = {
-    https_required: 'Ứng dụng chỉ đọc nội dung qua HTTPS. Hãy dùng địa chỉ HTTPS chính thức nếu có.',
-    dns_error: 'Không tìm được địa chỉ IPv4 của trang qua DNS. Hãy kiểm tra kết nối mạng và thử lại.',
-    timeout: 'Trang chưa trả đủ nội dung trong thời gian chờ. Hãy thử lại sau.',
-    tls_error: 'Không thiết lập được kết nối HTTPS bảo mật với trang.',
-    connection_error: 'Không kết nối được với máy chủ của trang. Hãy thử lại sau.',
-    challenge: 'Trang yêu cầu xác minh hoặc từ chối trình kiểm tra tự động.',
-    too_large: 'Nội dung trang vượt giới hạn dung lượng của trình kiểm tra.',
-    redirect_blocked: 'Trang chuyển đến địa chỉ mà trình kiểm tra không thể truy cập.',
-    redirect_limit: 'Trang chuyển hướng quá nhiều lần.',
-    blocked_address: 'Ứng dụng chỉ kiểm tra các địa chỉ mạng công khai.',
-    not_html: 'Máy chủ trả về tệp không phải trang HTML.',
-    invalid_encoding: 'Không giải nén được nội dung trang. Hãy thử lại sau.',
-    unsupported_encoding: 'Trang dùng định dạng nén mà ứng dụng chưa hỗ trợ.',
-    http_403: 'Máy chủ từ chối yêu cầu của PhishShield (HTTP 403).',
-    http_429: 'Máy chủ giới hạn số lần truy cập. Hãy thử lại sau (HTTP 429).',
-  }
-  if (Object.hasOwn(messages, reason)) return messages[reason]
-  if (/^http_\d{3}$/.test(reason)) return `Máy chủ trả về mã HTTP ${reason.slice(5)}. Hãy kiểm tra lại đường dẫn.`
-  return 'Chưa đọc được nội dung HTML hợp lệ. Hãy kiểm tra đường dẫn và thử lại sau.'
-}
-
 function Result({ result: r }) {
   if (r.verdict === 'insufficient_data') return <section className="panel" role="status">
-    <h2>Chưa đủ dữ liệu để chấm điểm</h2>
-    <p>{missingPage(r.collection?.html)}</p></section>
+    <h2>Chưa thể kiểm tra đường dẫn</h2>
+    <p>{missingPage(r.collection?.html)}</p>
+    <p>Chưa có kết luận về độ an toàn của đường dẫn này.</p></section>
   const [title, advice] = outcomes[r.verdict]
   const used = Object.keys(sources).filter(k=>r.inputs?.[k]?.observed > 0).map(k=>
     k==='html' && r.collection?.render==='rendered' ? 'nội dung sau khi trang tải thêm' : sources[k])
@@ -119,7 +98,7 @@ function Checker({ busy, setBusy }) {
     setResult(null)
     setError('')
     try {
-      const {data} = await axios.post('/api/history/check',{url:url.trim()},{timeout:32000})
+      const {data} = await axios.post('/api/history/check',{url:url.trim()},{timeout:40000})
       if (data.verdict === 'unavailable') {
         setError('Dịch vụ chấm điểm chưa sẵn sàng. Hãy thử lại sau.')
       } else if (data.model_version !== '3.3.0' || !data.collection ||
@@ -128,7 +107,7 @@ function Checker({ busy, setBusy }) {
         setError('Không nhận được kết quả V3.3. Hãy khởi động lại ứng dụng.')
       } else setResult(data)
     } catch(err) {
-      setError(({422:'Hãy nhập địa chỉ website công khai hợp lệ.',503:'Dịch vụ đang bận.',504:'Quá thời gian kiểm tra.'})[err.response?.status] || 'Không thể kiểm tra. Vui lòng thử lại sau.')
+      setError(requestError(err))
     } finally {setBusy(false)}
   }
   return <>
@@ -141,7 +120,7 @@ function Checker({ busy, setBusy }) {
       <form onSubmit={submit}>
         <div className="search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg>
           <input aria-label="Địa chỉ website" placeholder="https://example.org" type="text" inputMode="url" autoComplete="off" spellCheck="false" maxLength={2048} required value={url} disabled={busy} onChange={e=>{setUrl(e.target.value);setResult(null);setError('')}}/>
-          <button disabled={busy}>{busy?'Đang phân tích…':'Kiểm tra →'}</button>
+          <button disabled={busy}>{busy?'Đang phân tích…':result?.verdict === 'insufficient_data' || error ? 'Thử lại →' : 'Kiểm tra →'}</button>
         </div>
         <p className="privacy">Chỉ nhập liên kết công khai. Hệ thống truy cập trang HTTPS, tra cứu tên miền và tự lưu tên miền cùng kết quả trong 30 ngày.</p>
       </form>
