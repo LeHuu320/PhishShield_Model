@@ -84,19 +84,13 @@ def evaluate(out):
 
 def external(path, out):
     excluded = set(source()[0].URL.map(group))
-    seen, rows = set(), []
-    with path.open(encoding="utf8") as stream:
-        for line in stream:
-            record = json.loads(line)
-            label = record.pop("label")
-            if label not in (0, 1) or not record.pop("evidence", "").strip():
-                raise ValueError("Cần nhãn và căn cứ xác nhận")
-            domain = group(record["url"])
-            if domain in excluded or domain in seen:
-                raise ValueError("Trùng miền với PhiUSIIL hoặc trong tập ngoài")
-            seen.add(domain)
-            result = predict_row(from_snapshot(**record))
-            rows.append((label, result["configuration"] or "unavailable", result["verdict"]))
+    from .observations import read
+    rows = []
+    for domain, label, row in read(path):
+        if domain in excluded:
+            raise ValueError("Trùng miền với PhiUSIIL")
+        result = predict_row(row)
+        rows.append((label, result["configuration"] or "unavailable", result["verdict"]))
     df = pd.DataFrame(rows, columns=["label","role","action"])
     if set(df.label) != {0,1}:
         raise ValueError("Thiếu một trong hai lớp")

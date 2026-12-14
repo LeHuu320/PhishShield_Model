@@ -69,9 +69,13 @@ def models():
           colsample_bytree=.75, deterministic=True, force_col_wise=True, verbosity=-1, **common)
 
 
-def run(out):
+def run(out, observations=None):
     out.mkdir(parents=True, exist_ok=True)
-    data = historical(out)
+    if observations is None:
+        data = historical(out)
+    else:
+        from .observations import build
+        data = build(observations, out)
     fit, tune, cal, select, test = [data[data.split == key] for key in PARTS]
     weights = (10 / fit.groupby(["domain_id", "label"]).label.transform("size")).clip(upper=1)
     variants = {"full66": FULL, "minus_external": tuple(k for k in FULL if k != "NoOfExternalRef"),
@@ -133,4 +137,6 @@ def run(out):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("output", type=Path)
-    run(parser.parse_args().output)
+    parser.add_argument("--observations", type=Path)
+    args = parser.parse_args()
+    run(args.output, args.observations)

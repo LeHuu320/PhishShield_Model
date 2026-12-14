@@ -95,3 +95,51 @@ class MultiTests(unittest.TestCase):
             self.assertEqual(data["version"],"3.2.0")
             self.assertEqual(set(data["models"]),set(PROFILES))
             self.assertFalse(data["live_network_checked"])
+
+    def test_snapshot_dataset_and_holdout(self):
+        from analysis.v3.observations import build, read
+        from analysis.v3.splits import PARTS
+        with TemporaryDirectory() as work:
+            out = Path(work)
+            path = out / "input.jsonl"
+            cases = []
+            for i in range(80):
+                case = fixture()
+                domain = f"fixture-{i}.org"
+                case["url"] = "https://" + domain + "/"
+                case["rdap"]["ldhName"] = domain
+                case.update(label=i%2, evidence="unit test", utc=f"2026-01-01T00:{i//60:02}:{i%60:02}Z")
+                cases.append(json.dumps(case))
+            path.write_text("\n".join(cases))
+            data = build(path, out)
+            self.assertEqual(list(data.split.unique()),list(PARTS))
+            self.assertEqual(data.domain_id.nunique(),80)
+            self.assertTrue(data.utc.is_monotonic_increasing)
+            path.write_text(cases[0]+"\n"+cases[0])
+            with self.assertRaisesRegex(ValueError, "Trùng miền"):
+                list(read(path))
+            path.write_text(json.dumps(fixture()))
+            with self.assertRaisesRegex(ValueError, "thiếu nhãn"):
+                list(read(path))
+
+    def test_transport(self):
+        from unittest.mock import MagicMock
+        pool = MagicMock()
+        response = pool.__enter__.return_value.urlopen.return_value
+        response.status = 200
+        response.headers = {"Content-Type":"text/html"}
+        response.stream.return_value = [b"<p>Test</p>"]
+        with patch.object(collect,"resolve",return_value=Answers([SimpleNamespace(address="93.184.216.34")])), \
+                patch.object(collect.urllib3,"HTTPSConnectionPool",return_value=pool) as factory:
+            result = collect.get("https://example.org/a?q=123#fragment", monotonic()+5)
+            self.assertEqual(result["body"],"<p>Test</p>")
+            self.assertEqual(factory.call_args.args[0],"93.184.216.34")
+            self.assertEqual(factory.call_args.kwargs["assert_hostname"],"example.org")
+            self.assertEqual(pool.__enter__.return_value.urlopen.call_args.args[1],"/a?q=123")
+            response.status = 302
+            response.headers = {"Location":"https://example.net/"}
+            self.assertIsNone(collect.get("https://example.org", monotonic()+5))
+            response.status = 200
+            response.headers = {"Content-Type":"text/html"}
+            response.stream.return_value = [b"x"*(collect.MAX_HTML+1)]
+            self.assertIsNone(collect.get("https://example.org", monotonic()+5))
