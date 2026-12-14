@@ -1,4 +1,4 @@
-# PhishShield AI · Nhánh đánh giá V3.4
+# PhishShield AI · Nhánh đánh giá V3.5
 
 PhishShield AI hỗ trợ nhận diện website có dấu hiệu giả mạo. Khi người dùng gửi một đường dẫn công khai, ứng dụng phân tích địa chỉ web, nội dung HTML/DOM và thông tin đăng ký tên miền cùng các bản ghi DNS. Kết quả gồm mức cảnh báo, điểm rủi ro, nguồn đã sử dụng và các yếu tố ảnh hưởng đến dự đoán.
 
@@ -6,17 +6,17 @@ PhishShield AI hỗ trợ nhận diện website có dấu hiệu giả mạo. Kh
 
 [Hướng dẫn sử dụng](docs/USER_GUIDE.md) · [Phương pháp và kết quả](docs/V33.md) · [Định nghĩa đặc trưng](docs/AUDIT_V32.md)
 
-## Chạy nhánh đánh giá V3.4
+## Chạy nhánh đánh giá V3.5
 
-V3.3 vẫn là phiên bản chính. Xem [báo cáo task 78–96, kết quả và giới hạn](docs/V34.md). Sau khi cài Python 3.14.2, Node.js 24 và Git, chạy trong PowerShell ở thư mục cha.
+V3.3 vẫn là bản chính. [Báo cáo task 97–114](docs/V35.md) trình bày kiểm toán 19 đặc trưng RDAP/DNS, so sánh ba phiên bản và giới hạn kiểm thử. Sau khi cài Python 3.14.2, Node.js 24 và Git, chạy từ thư mục cha trong PowerShell.
 
 ```powershell
-git clone --depth 1 --branch research/v34-review https://github.com/LeHuu320/PhishShield_Model.git PhishShield-V34
-cd PhishShield-V34
-py -3.14 run_v3.py --setup --v34 --port 8311
+git clone --depth 1 --branch research/v35-review https://github.com/LeHuu320/PhishShield_Model.git PhishShield-V35
+cd PhishShield-V35
+py -3.14 run_v3.py --setup --v35 --port 8312
 ```
 
-Mở [PhishShield V3.4](http://127.0.0.1:8311). Lần sau chạy `py -3.14 run_v3.py --v34 --port 8311`. Dùng `py -3.14 diagnose_v3.py --port 8311` trong Terminal thứ hai để so sánh với V3.3 trên cùng quan sát. Không có `--v34`, ứng dụng chạy mô hình V3.3. Điểm sơ bộ của Network và Page V3.4 luôn đi kèm yêu cầu xác minh.
+Mở [PhishShield V3.5](http://127.0.0.1:8312). Lần sau chạy `py -3.14 run_v3.py --v35 --port 8312`. Chạy `py -3.14 diagnose_v3.py --port 8312 --extended` ở Terminal thứ hai để đối chiếu V3.3, V3.4 và V3.5 trên 61 địa chỉ. Bỏ `--extended` để kiểm tra nhanh 10 trang. Các mục cài bản chính dưới đây dùng mô hình mặc định V3.3.
 
 ## Tải và cài đặt bản chính V3.3
 
@@ -167,7 +167,8 @@ npm.cmd run build
 
 | Phiên bản | Thay đổi chính |
 |---|---|
-| [V3.4.0](docs/V34.md) · đang đánh giá | Thử IPv6 và nhiều IP công khai, phân loại chất lượng DOM, bổ sung điểm sơ bộ Network, kiểm toán SHAP và đo riêng độ phủ chấm điểm và quyết định. |
+| [V3.5.0](docs/V35.md) · đang đánh giá | Kiểm toán sai lệch hostname, huấn luyện lại ba cấu hình, giữ thông tin HTML khi DOM chưa đầy đủ và đối chiếu ba phiên bản trên cùng quan sát. |
+| [V3.4.0](docs/V34.md) · đối chứng | Thử IPv6 và nhiều IP công khai, phân loại chất lượng DOM, bổ sung điểm sơ bộ Network, kiểm toán SHAP và đo riêng độ phủ chấm điểm và quyết định. |
 | [V3.3.0](docs/V33.md) · hiện hành | Dùng LightGBM cho Main và Page, bổ sung dữ liệu mô phỏng trang thiếu nội dung, dựng DOM có điều kiện và giải thích bằng TreeSHAP. Gỡ chế độ đối chiếu và cấu hình Network. Mỗi lượt lưu một kết quả có nhãn phiên bản. |
 | [V3.2](docs/V32.md) | Tích hợp URL, HTML/DOM, RDAP và DNS. Tự chọn Main, Network hoặc Page, loại số liên kết ngoài khỏi đầu vào và tự lưu lịch sử. Các gói cũ chỉ dùng để [tái lập nghiên cứu](results/v32/baseline). |
 | [V3.1](docs/V31.md) | Mô hình 39 thuộc tính URL, kiểm tra ảnh hưởng của đường dẫn con và hiệu chỉnh ngưỡng |
