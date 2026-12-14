@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from ipaddress import ip_address
 import json
 import re
+import zlib
 from time import monotonic
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
@@ -56,7 +57,45 @@ def addresses(answer):
     return [ip_address(item.address) for item in answer]
 
 
+class CollectionError(Exception):
+    """Chỉ chứa mã lỗi nội bộ, không chứa URL hoặc dữ liệu phản hồi."""
+
+
+def read_body(response, limit, deadline):
+    encoding = response.headers.get("Content-Encoding", "identity").strip().lower()
+    if encoding not in ("identity", "gzip", "deflate"):
+        raise CollectionError("unsupported_encoding")
+    decoder = None if encoding == "identity" else zlib.decompressobj(
+        zlib.MAX_WBITS + 16 if encoding == "gzip" else zlib.MAX_WBITS)
+    raw = bytearray()
+    received = 0
+    for chunk in response.stream(16384, decode_content=False):
+        if monotonic() >= deadline:
+            raise CollectionError("timeout")
+        received += len(chunk)
+        if received > limit:
+            raise CollectionError("too_large")
+        try:
+            raw.extend(decoder.decompress(chunk, limit + 1 - len(raw)) if decoder else chunk)
+        except zlib.error:
+            raise CollectionError("invalid_encoding") from None
+        if len(raw) > limit:
+            raise CollectionError("too_large")
+    if decoder and (not decoder.eof or decoder.unused_data):
+        raise CollectionError("invalid_encoding")
+    return raw
+
+
 def get(url, deadline, rdap=False, *, script=False):
+    try:
+        return _fetch(url, deadline, rdap, script)
+    except CollectionError:
+        if rdap or script:
+            return None
+        raise
+
+
+def _fetch(url, deadline, rdap, script):
     """Chỉ GET HTTPS, ghim IP công khai, giữ SNI và kiểm tra chứng thư ở từng bước."""
     first_domain = public_name(url)[1]
     history = []
@@ -64,58 +103,56 @@ def get(url, deadline, rdap=False, *, script=False):
         host, domain = public_name(url)
         parsed = urlsplit(url)
         if parsed.scheme != "https" or (not rdap and domain != first_domain):
-            return None
+            raise CollectionError("redirect_blocked")
         if monotonic() >= deadline:
-            return None
+            raise CollectionError("timeout")
         ips = addresses(resolve(host, "A"))
-        if not ips or any(not ip.is_global or ip.is_multicast or ip.version != 4 for ip in ips):
-            return None
+        if not ips:
+            raise CollectionError("dns_error")
+        if any(not ip.is_global or ip.is_multicast or ip.version != 4 for ip in ips):
+            raise CollectionError("blocked_address")
         remaining = deadline - monotonic()
         if remaining <= 0:
-            return None
+            raise CollectionError("timeout")
         timeout = urllib3.Timeout(total=remaining,
                                   connect=2.0 if rdap or script else HTML_CONNECT_SECONDS,
                                   read=2.0 if rdap or script else HTML_READ_SECONDS)
         path = urlunsplit(("", "", parsed.path or "/", parsed.query, ""))
         with urllib3.HTTPSConnectionPool(str(ips[0]), port=443, server_hostname=host,
                 assert_hostname=host, cert_reqs="CERT_REQUIRED", ca_certs=certifi.where()) as pool:
-            response = pool.urlopen("GET", path, headers={"Host": host, "Accept-Encoding": "identity",
+            response = pool.urlopen("GET", path, headers={"Host": host, "Accept-Encoding": "identity" if rdap or script else "gzip, deflate",
                 "User-Agent": "PhishShield/3.3"}, redirect=False, retries=False,
                 preload_content=False, timeout=timeout)
             try:
                 if response.status in (301, 302, 303, 307, 308):
-                    if script:
-                        return None
+                    if script or not response.headers.get("Location"):
+                        raise CollectionError("redirect_blocked")
                     target = urljoin(url, response.headers["Location"])
                     history.append([url, target])
                     url = target
                     continue
                 media = response.headers.get("Content-Type", "").split(";")[0].strip().lower()
-                if response.status != 200 or response.headers.get("Content-Encoding", "identity") != "identity":
-                    return None
+                if response.status != 200:
+                    raise CollectionError(f"http_{response.status}")
                 if script and media not in ("text/javascript", "application/javascript", "application/ecmascript",
                                             "text/ecmascript", "application/x-javascript"):
                     return None
                 if not script and not rdap and media not in ("text/html", "application/xhtml+xml"):
-                    return None
+                    raise CollectionError("not_html")
                 limit = dom_render.MAX_SCRIPT if script else MAX_RDAP if rdap else MAX_HTML
-                raw = bytearray()
-                for chunk in response.stream(16384, decode_content=False):
-                    raw.extend(chunk)
-                    if len(raw) > limit or monotonic() >= deadline:
-                        return None
+                raw = read_body(response, limit, deadline)
                 if rdap:
                     return json.loads(raw)
                 body = raw.decode("utf8", "replace")
                 if script:
                     return body
                 if re.search(r"<title[^>]*>\s*(just a moment|access denied|attention required|captcha)", body, re.I):
-                    return None
+                    raise CollectionError("challenge")
                 return dict(body=body, status=200, content_type=media, history=history, final_url=url,
                             csp=response.headers.get("Content-Security-Policy"))
             finally:
                 response.close()
-    return None
+    raise CollectionError("redirect_limit")
 
 
 def fetch_rdap(domain, deadline):
@@ -184,9 +221,25 @@ def observe_public(url):
     records = {k: dns_record(answers.get(k)) for k in RECORDS}
     row = combine_sources(raw, utc, answers.get("page"), answers.get("rdap"), records)
     page = jobs.get("page")
-    if page is not None and (page in pending or isinstance(
-            page.exception(), (TimeoutError, urllib3.exceptions.TimeoutError))):
+    if page is None:
+        row.quality["html_status"] = "https_required"
+    elif page in pending:
         row.quality["html_status"] = "timeout"
+    elif page.exception() is not None:
+        error = page.exception()
+        if isinstance(error, CollectionError):
+            reason = str(error)
+        elif isinstance(error, urllib3.exceptions.SSLError):
+            reason = "tls_error"
+        elif isinstance(error, urllib3.exceptions.NewConnectionError):
+            reason = "connection_error"
+        elif isinstance(error, (TimeoutError, urllib3.exceptions.TimeoutError)):
+            reason = "timeout"
+        else:
+            reason = "fetch_error"
+        row.quality["html_status"] = reason
+    elif row.quality["html_status"] == "not_observed":
+        row.quality["html_status"] = "parse_error" if answers.get("page") else "fetch_error"
     return enrich(row, raw, utc, answers.get("page"), answers.get("rdap"), records)
 
 

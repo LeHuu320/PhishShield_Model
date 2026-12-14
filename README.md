@@ -116,7 +116,18 @@ OK | V3.3.0 | main 37 | page 9 | TreeSHAP
 OK | DOM | Chromium | ngoại tuyến
 ```
 
-**Kiểm tra trực tiếp** — Giữ ứng dụng chạy ở cổng 8310 và mở Terminal thứ hai tại thư mục gốc. Chạy `py -3.14 diagnose_v3.py` để kiểm tra tám trang chủ công khai. Công cụ tạo tệp `PhishShield_Diagnostic_*.json` và cập nhật sau từng trang. Xem `collection`, `configuration`, `inputs` và `error` để phân biệt lỗi kết nối, nguồn thiếu và lỗi dự đoán. Không cần chuyển hướng kết quả bằng dấu `>`.
+**Kiểm tra trực tiếp** — Giữ ứng dụng chạy ở cổng 8310 và mở Terminal thứ hai tại thư mục gốc. Chạy `py -3.14 diagnose_v3.py` để kiểm tra 10 trang chủ công khai, bắt đầu với Tiền Phong và Steam Community. Công cụ tạo tệp `PhishShield_Diagnostic_*.json` và cập nhật sau từng trang. Xem `collection`, `configuration`, `inputs` và `error` để phân biệt lỗi kết nối, nguồn thiếu và lỗi dự đoán. Không cần chuyển hướng kết quả bằng dấu `>`.
+
+Khi chưa có điểm, xem `collection.html`. Trình duyệt cá nhân và PhishShield có thể nhận phản hồi khác nhau. Ứng dụng không dùng phiên đăng nhập của người dùng.
+
+| Mã trong báo cáo | Ý nghĩa |
+|---|---|
+| `dns_error`, `connection_error`, `tls_error`, `timeout` | Không lấy được IPv4, lỗi kết nối, lỗi HTTPS hoặc hết thời gian chờ |
+| `http_403`, `http_429`, `challenge` | Máy chủ từ chối, giới hạn truy cập hoặc yêu cầu xác minh |
+| `too_large` | Dữ liệu truyền hoặc nội dung HTML sau giải nén vượt 1.500.000 byte |
+| `unsupported_encoding`, `invalid_encoding` | Kiểu nén chưa hỗ trợ hoặc dữ liệu nén không hợp lệ. Bộ tải hỗ trợ HTML không nén, gzip và deflate |
+| `redirect_blocked`, `redirect_limit` | Chuyển hướng không hợp lệ hoặc quá hai lần |
+| `ok` | Đã trích xuất HTML. Xem thêm `collection.render` để biết trạng thái dựng DOM |
 
 **Kiểm thử tự động** — Sau khi cài đặt trên Windows, chạy các lệnh sau.
 

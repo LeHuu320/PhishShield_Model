@@ -56,10 +56,33 @@ function Explanation({ items }) {
   </section>
 }
 
+function missingPage(reason) {
+  const messages = {
+    https_required: 'Ứng dụng chỉ đọc nội dung qua HTTPS. Hãy dùng địa chỉ HTTPS chính thức nếu có.',
+    dns_error: 'Không tìm được địa chỉ IPv4 của trang qua DNS. Hãy kiểm tra kết nối mạng và thử lại.',
+    timeout: 'Trang chưa trả đủ nội dung trong thời gian chờ. Hãy thử lại sau.',
+    tls_error: 'Không thiết lập được kết nối HTTPS bảo mật với trang.',
+    connection_error: 'Không kết nối được với máy chủ của trang. Hãy thử lại sau.',
+    challenge: 'Trang yêu cầu xác minh hoặc từ chối trình kiểm tra tự động.',
+    too_large: 'Nội dung trang vượt giới hạn dung lượng của trình kiểm tra.',
+    redirect_blocked: 'Trang chuyển đến địa chỉ mà trình kiểm tra không thể truy cập.',
+    redirect_limit: 'Trang chuyển hướng quá nhiều lần.',
+    blocked_address: 'Ứng dụng chỉ kiểm tra các địa chỉ mạng công khai.',
+    not_html: 'Máy chủ trả về tệp không phải trang HTML.',
+    invalid_encoding: 'Không giải nén được nội dung trang. Hãy thử lại sau.',
+    unsupported_encoding: 'Trang dùng định dạng nén mà ứng dụng chưa hỗ trợ.',
+    http_403: 'Máy chủ từ chối yêu cầu của PhishShield (HTTP 403).',
+    http_429: 'Máy chủ giới hạn số lần truy cập. Hãy thử lại sau (HTTP 429).',
+  }
+  if (Object.hasOwn(messages, reason)) return messages[reason]
+  if (/^http_\d{3}$/.test(reason)) return `Máy chủ trả về mã HTTP ${reason.slice(5)}. Hãy kiểm tra lại đường dẫn.`
+  return 'Chưa đọc được nội dung HTML hợp lệ. Hãy kiểm tra đường dẫn và thử lại sau.'
+}
+
 function Result({ result: r }) {
   if (r.verdict === 'insufficient_data') return <section className="panel" role="status">
     <h2>Chưa đủ dữ liệu để chấm điểm</h2>
-    <p>Chưa đọc được đủ nội dung trang. Hãy kiểm tra đường dẫn HTTPS công khai và thử lại sau.</p></section>
+    <p>{missingPage(r.collection?.html)}</p></section>
   const [title, advice] = outcomes[r.verdict]
   const used = Object.keys(sources).filter(k=>r.inputs?.[k]?.observed > 0).map(k=>
     k==='html' && r.collection?.render==='rendered' ? 'nội dung sau khi trang tải thêm' : sources[k])

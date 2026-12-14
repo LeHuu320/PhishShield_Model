@@ -66,7 +66,8 @@ class MultiTests(unittest.TestCase):
                     collect.predict_public(value)
         with patch.object(collect,"resolve",return_value=Answers([SimpleNamespace(address="10.0.0.1")])), \
              patch.object(collect.urllib3,"HTTPSConnectionPool") as pool:
-            self.assertIsNone(collect.get("https://example.org", monotonic()+2))
+            with self.assertRaisesRegex(collect.CollectionError, "blocked_address"):
+                collect.get("https://example.org", monotonic()+5)
             pool.assert_not_called()
 
     def test_public_api_and_history(self):
@@ -144,8 +145,10 @@ class MultiTests(unittest.TestCase):
             self.assertEqual(pool.__enter__.return_value.urlopen.call_args.args[1],"/a?q=123")
             response.status = 302
             response.headers = {"Location":"https://example.net/"}
-            self.assertIsNone(collect.get("https://example.org", monotonic()+5))
+            with self.assertRaisesRegex(collect.CollectionError, "redirect_blocked"):
+                collect.get("https://example.org", monotonic()+5)
             response.status = 200
             response.headers = {"Content-Type":"text/html"}
             response.stream.return_value = [b"x"*(collect.MAX_HTML+1)]
-            self.assertIsNone(collect.get("https://example.org", monotonic()+5))
+            with self.assertRaisesRegex(collect.CollectionError, "too_large"):
+                collect.get("https://example.org", monotonic()+5)

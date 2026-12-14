@@ -77,3 +77,45 @@ class ObservationTests(unittest.TestCase):
         self.assertEqual(row.quality['html_status'], 'timeout')
         self.assertEqual(row.quality['rdap_status'], 'ok')
         self.assertIsNone(row.features['NoOfImage'])
+
+    def test_compressed_public_html_is_scored(self):
+        import gzip
+        import zlib
+        pool = MagicMock()
+        response = pool.__enter__.return_value.urlopen.return_value
+        response.status = 200
+        body = PAGE["body"].encode()
+        with patch.object(collect, "resolve", return_value=None), \
+             patch.object(collect, "addresses", return_value=[collect.ip_address("93.184.216.34")]), \
+             patch.object(collect, "fetch_rdap", return_value=None), \
+             patch.object(collect.urllib3, "HTTPSConnectionPool", return_value=pool):
+            for encoding, pack in [("gzip", gzip.compress), ("deflate", zlib.compress)]:
+                response.headers = {"Content-Encoding": encoding, "Content-Type": "text/html"}
+                data = pack(body)
+                response.stream.return_value = [data[:5], data[5:]]
+                result = collect.predict_public(URL)
+                self.assertEqual(result["collection"]["html"], "ok")
+                self.assertEqual(result["configuration"], "page")
+                self.assertIsNotNone(result["phishing_probability"])
+                response.stream.return_value = [data[:-2]]
+                self.assertEqual(collect.predict_public(URL)["collection"]["html"], "invalid_encoding")
+                response.stream.return_value = [pack(b"a" * (collect.MAX_HTML + 1))]
+                self.assertEqual(collect.predict_public(URL)["collection"]["html"], "too_large")
+
+    def test_unavailable_html_has_specific_reason_and_no_score(self):
+        pool = MagicMock()
+        response = pool.__enter__.return_value.urlopen.return_value
+        response.headers = {"Content-Type": "text/html"}
+        with patch.object(collect, "resolve", return_value=None), \
+             patch.object(collect, "fetch_rdap", return_value=None), \
+             patch.object(collect.urllib3, "HTTPSConnectionPool", return_value=pool):
+            self.assertEqual(collect.predict_public(URL)["collection"]["html"], "dns_error")
+            self.assertEqual(collect.predict_public("http://example.org")["collection"]["html"], "https_required")
+            with patch.object(collect, "addresses", return_value=[collect.ip_address("93.184.216.34")]):
+                for status, code in [(403, "http_403"), (429, "http_429"), (200, "challenge")]:
+                    response.status = status
+                    response.stream.return_value = [b"<title>Just a moment</title>"]
+                    result = collect.predict_public(URL)
+                    self.assertEqual(result["collection"]["html"], code)
+                    self.assertEqual(result["verdict"], "insufficient_data")
+                    self.assertIsNone(result["phishing_probability"])

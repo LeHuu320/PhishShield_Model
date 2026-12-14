@@ -8,7 +8,8 @@ from pathlib import Path
 import sys
 from tempfile import NamedTemporaryFile
 
-SITES = ("www.google.com", "www.youtube.com", "chatgpt.com", "dantri.com.vn",
+SITES = ("tienphong.vn", "steamcommunity.com",
+         "www.google.com", "www.youtube.com", "chatgpt.com", "dantri.com.vn",
          "dkmh.tdmu.edu.vn", "tdmu.edu.vn", "github.com", "www.wikipedia.org")
 FIELDS = ("configuration", "model_version", "feature_count", "inputs", "collection",
           "verdict", "phishing_probability", "threshold", "review_threshold",
@@ -59,7 +60,8 @@ def diagnose(port, folder, fetch=request):
                 result = fetch(port, host)
                 row.update({k: result.get(k) for k in FIELDS})
                 if row["verdict"] == "insufficient_data":
-                    raise RuntimeError("Không đủ nội dung HTML để chấm điểm.")
+                    reason = (row.get("collection") or {}).get("html", "unknown")
+                    raise RuntimeError(f"Không thể chấm điểm. HTML = {reason}")
                 if not isinstance(row["collection"], dict) or row["configuration"] not in (
                         "main", "page") or row["phishing_probability"] is None:
                     raise RuntimeError("Thiếu dữ liệu thu thập hoặc kết quả dự đoán.")
