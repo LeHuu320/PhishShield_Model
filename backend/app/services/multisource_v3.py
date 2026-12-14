@@ -5,7 +5,7 @@ import re
 
 from . import html_features_v3 as html, rdap_dns_v3 as net
 from .url_feature_extractor import URL_FEATURE_COLUMNS
-from .profile_v3 import FIELDS
+
 
 VERSION = "3.2.0"
 URL = tuple(URL_FEATURE_COLUMNS)
@@ -20,8 +20,12 @@ OMIT = {"NoOfExternalRef", "NoOfSelfRef", "NoOfEmptyRef", "NoOfURLRedirect", "No
 PAGE = tuple(c for c in html.CANDIDATES if c not in OMIT)
 NET = net.CANDIDATES
 PROFILES = {"main": HOST + PAGE + NET, "network": HOST + NET,
-            "page": HOST + PAGE, "url": FIELDS}
-DIGEST = sha256(json.dumps([VERSION, PROFILES], separators=(",", ":")).encode()).hexdigest()
+            "page": HOST + PAGE}
+# Các gói đã huấn luyện mang mã băm gốc, bao gồm cả đối chứng ngoại tuyến.
+DIGEST = "caff5ebb8e44bd33c731d589f79350fa6b642ced3ca7cd06fd0f91a5d61b2b8c"
+SERVING_DIGEST = sha256(json.dumps([VERSION, PROFILES], separators=(",", ":")).encode()).hexdigest()
+if SERVING_DIGEST != "6373718a9762b85e53c8adba6c39936a1588ba09d1dd54951c3cc7146b722563":
+    raise RuntimeError("Lược đồ phục vụ V3.2 đã thay đổi")
 
 
 def continuation(url):

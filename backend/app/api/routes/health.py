@@ -1,7 +1,7 @@
-"""Kiểm tra cả bốn đường dự đoán ngoại tuyến, không thăm dò Internet."""
+"""Kiểm tra ba đường dự đoán ngoại tuyến, không thăm dò Internet."""
 from fastapi import APIRouter, HTTPException
 
-from app.services.prediction_v3 import predict_row, predict_url
+from app.services.prediction_v3 import predict_row
 from app.services.feature_pipeline_v3 import from_snapshot
 from app.services.multisource_v3 import VERSION
 
@@ -22,7 +22,7 @@ def summary(role, result):
 @router.get("/health")
 def health_check():
     url = "https://example.org/health"
-    models = {"url": summary("url", predict_url(url))}
+    models = {}
     page = dict(body="<html><title>Example</title><p>Test</p></html>", status=200,
                 content_type="text/html", history=[])
     network = dict(rdap={"objectClassName": "domain", "ldhName": "example.org",

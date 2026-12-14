@@ -7,7 +7,6 @@ from urllib.parse import urlsplit
 
 from . import html_features_v3 as html
 from . import rdap_dns_v3 as network
-from .profile_v3 import extract
 from .multisource_v3 import full_vector
 from . import url_features_v3 as url_features
 
@@ -69,7 +68,6 @@ def validate(features):
 class Row:
     features: dict
     quality: dict
-    profile: dict = field(default_factory=dict)
 
     full: dict = field(default_factory=dict)
 
@@ -91,7 +89,7 @@ def _combine(url, page, net):
                    observed=observed, available=len(COLUMNS) - len(missing),
                    complete=not missing, missing=missing, html_status=page.status,
                    rdap_status=net.rdap_status, dns_status=net.dns_status)
-    return Row(values, quality, extract(url), full)
+    return Row(values, quality, full)
 
 
 def _root(value):

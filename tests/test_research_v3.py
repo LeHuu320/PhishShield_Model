@@ -54,7 +54,7 @@ class ResearchTests(unittest.TestCase):
             choose(y, np.ones(4)*.5)
 
     def test_calibration(self):
-        params = load_v3("url")["calibration"]
+        params = load_v3("main")["calibration"]
         p = calibrated([0., .3, .7, 1.], params)
         self.assertTrue(np.isfinite(p).all())
         self.assertTrue((np.diff(p) > 0).all())
@@ -62,23 +62,18 @@ class ResearchTests(unittest.TestCase):
 
 class APITests(unittest.TestCase):
     def setUp(self):
-        api.clear_cache()
         self.client = TestClient(app)
         self.addCleanup(self.client.close)
-        self.addCleanup(api.clear_cache)
 
     def post(self, url="https://example.org/"):
         return self.client.post("/api/v3/predict-url", json={"url": url})
 
-    def test_cache_log_and_expiration(self):
-        with patch.object(api, "predict_url", wraps=api.predict_url) as predict, \
+    def test_fresh_observation_and_log(self):
+        with patch.object(api, "predict_public", return_value={"status": "complete"}) as predict, \
              self.assertLogs(api.logger, level="INFO") as logs:
             one = self.post()
             self.assertEqual(one.status_code, 200)
             self.assertEqual(one.json(), self.post().json())
-            self.assertEqual(predict.call_count, 1)
-            with patch.object(api, "monotonic", return_value=10**12):
-                self.assertEqual(self.post().status_code, 200)
             self.assertEqual(predict.call_count, 2)
         self.assertNotIn("example.org", str(logs.output))
 
@@ -89,9 +84,8 @@ class APITests(unittest.TestCase):
     def test_timeout(self):
         event = Event()
         try:
-            with patch.object(api, "TIMEOUT", .02), patch.object(api, "predict_url", side_effect=lambda _: event.wait(1)):
+            with patch.object(api, "TIMEOUT", .02), patch.object(api, "predict_public", side_effect=lambda _: event.wait(1)):
                 self.assertEqual(self.post().status_code, 504)
-                self.assertFalse(api._cache)
         finally:
             event.set()
 
@@ -100,9 +94,8 @@ class APITests(unittest.TestCase):
             self.assertEqual(self.post().status_code, 503)
 
     def test_no_cache_on_abstention(self):
-        with patch.object(api, "predict_url", return_value={"status": "inconclusive", "prediction": None}):
+        with patch.object(api, "predict_public", return_value={"status": "inconclusive", "prediction": None}):
             self.assertEqual(self.post().json()["status"], "inconclusive")
-            self.assertFalse(api._cache)
 
 
 class MultiProfileTests(unittest.TestCase):

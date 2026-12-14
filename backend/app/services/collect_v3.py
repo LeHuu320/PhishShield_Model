@@ -1,4 +1,4 @@
-"""Quan sát tùy chọn cho một URL công khai do người dùng nhập. Không dùng khi huấn luyện."""
+"""Thu thập dữ liệu cho một URL công khai do người dùng nhập. Không dùng khi huấn luyện."""
 from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import datetime, timezone
 from ipaddress import ip_address
@@ -66,7 +66,7 @@ def get(url, deadline, rdap=False):
         with urllib3.HTTPSConnectionPool(str(ips[0]), port=443, server_hostname=host,
                 assert_hostname=host, cert_reqs="CERT_REQUIRED", ca_certs=certifi.where()) as pool:
             response = pool.urlopen("GET", path, headers={"Host": host, "Accept-Encoding": "identity",
-                "User-Agent": "PhishShield-Research/3.2"}, redirect=False, retries=False,
+                "User-Agent": "PhishShield/3.2"}, redirect=False, retries=False,
                 preload_content=False, timeout=urllib3.Timeout(connect=2, read=2))
             try:
                 if response.status in (301, 302, 303, 307, 308):

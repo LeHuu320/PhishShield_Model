@@ -46,7 +46,7 @@ def local_app():
     if not (DIST / "index.html").is_file():
         raise RuntimeError("Thiếu giao diện. Chạy lại với --setup.")
     # Nạp trước khi nhận yêu cầu để tách lỗi gói khỏi thời gian dự đoán.
-    for role in ("main", "network", "page", "url"):
+    for role in ("main", "network", "page"):
         if load_v3(role) is None:
             raise RuntimeError(f"Không tìm thấy cấu hình {role}.")
 
@@ -68,20 +68,12 @@ def check(app):
         if health.status_code != 200:
             raise RuntimeError("Backend V3.2 không vượt qua kiểm tra dự đoán. Chạy lại với --setup và kiểm tra tệp mô hình.")
         models = health.json()["models"]
-        for role, count in {"main":37,"network":18,"page":23,"url":39}.items():
+        for role, count in {"main":37,"network":18,"page":23}.items():
             model = models.get(role, {})
-            version = "3.1.0" if role == "url" else "3.2.0"
+            version = "3.2.0"
             if (model.get("version"), model.get("configuration"), model.get("feature_count")) != (version, role, count):
                 raise RuntimeError(f"Backend sai cấu hình {role}.")
-        model = models["url"]
-        response = client.post("/api/v3/predict-url", json={"url": "https://example.org/user/profile?id=12"})
-        response.raise_for_status()
-        result = response.json()
-        if (result.get("model_version") != model["version"] or result.get("phishing_probability") is None
-                or result.get("verdict") not in {"alert", "review", "below"}
-                or result.get("explanation_method") != "TreeSHAP" or not result.get("explanation")):
-            raise RuntimeError("Không nhận được điểm và giải thích TreeSHAP của V3.1.")
-    print("OK | V3.2.0 | main 37 | network 18 | page 23 | url 39 | TreeSHAP", flush=True)
+    print("OK | V3.2.0 | main 37 | network 18 | page 23 | TreeSHAP", flush=True)
 
 
 def main():

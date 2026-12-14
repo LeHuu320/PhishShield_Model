@@ -9,8 +9,7 @@ import xgboost as xgb
 from backend.app.services.prediction_v3 import verdict
 
 from backend.app.services.calibration_v3 import calibrated
-from backend.app.services.model_loader import load_v3, V3_DIR
-from backend.app.services.profile_v3 import extract
+from analysis.v3.profile_v3 import extract, load_baseline
 from backend.app.services.url_features_v3 import extract_url_features_v3
 from . import external
 from .dataset import ROOT, OUT, group, source, sha
@@ -46,12 +45,10 @@ def evaluate(path):
     legacy = OUT / "baseline/url.joblib"
     if sha(legacy) != json.loads((legacy.parent / "registry.json").read_text())["available"]["url"]:
         raise ValueError("Sai mô hình đối chứng")
-    if sha(V3_DIR / "url.joblib") != json.loads((REPORT / "training.json").read_text())["sha256"]:
-        raise ValueError("Sai mô hình phục vụ")
     rows, scores, triage = [], [], []
     regression = cases[["case", "name", "expected"]].copy()
     for version, model, fn in [("v30", joblib.load(legacy), extract_url_features_v3),
-                               ("v31", load_v3("url"), extract)]:
+                               ("v31", load_baseline(), extract)]:
         threshold = model["threshold"]
         case_prob = measure(cases, model, fn)
         regression[version] = (case_prob < threshold).astype(int)

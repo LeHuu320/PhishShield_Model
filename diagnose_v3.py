@@ -20,7 +20,7 @@ def request(port, host=None):
         if host is None:
             conn.request("GET", "/api/health")
         else:
-            body = json.dumps({"url": "https://" + host + "/", "collect_public": True})
+            body = json.dumps({"url": "https://" + host + "/"})
             conn.request("POST", "/api/v3/predict-url", body, {"Content-Type": "application/json"})
         response = conn.getresponse()
         if response.status != 200:
@@ -58,8 +58,10 @@ def diagnose(port, folder, fetch=request):
             try:
                 result = fetch(port, host)
                 row.update({k: result.get(k) for k in FIELDS})
+                if row["verdict"] == "insufficient_data":
+                    raise RuntimeError("Không đủ dữ liệu ngoài URL để chấm điểm.")
                 if not isinstance(row["collection"], dict) or row["configuration"] not in (
-                        "main", "network", "page", "url") or row["phishing_probability"] is None:
+                        "main", "network", "page") or row["phishing_probability"] is None:
                     raise RuntimeError("Thiếu dữ liệu thu thập hoặc kết quả dự đoán.")
             except (OSError, HTTPException, ValueError, RuntimeError) as exc:
                 row["error"] = f"{type(exc).__name__}: {exc}"

@@ -12,11 +12,11 @@ def assess(row):
         raise ValueError("Thống kê chất lượng không khớp")
     states = {g: "complete" if n == len(GROUPS[g]) else "partial" if n else "unavailable"
               for g, n in seen.items()}
-    eligible = ["url"]
+    eligible = []
     if has_network(row.features):
         eligible.insert(0, "network")
         if row.quality["html_status"] == "ok" and all(row.features[k] is not None for k in PAGE):
-            eligible.insert(0, "main")
+            eligible = ["main"]
     elif row.quality["html_status"] == "ok" and all(row.features[k] is not None for k in PAGE):
         eligible.insert(0, "page")
     return dict(status="complete" if all(s == "complete" for s in states.values()) else "partial", groups=states,
