@@ -36,7 +36,7 @@ từ vector. Không so trực tiếp với tỷ lệ lỗi V2 vì tập kiểm t
 
 [Sáu cấu hình](../results/v3/tune.csv) · [Môi trường](../results/v3/training.json) ·
 [Hiệu chỉnh](../results/v3/calibration.json) · [Test](../results/v3/test.json) ·
-[Hồi quy](../results/v3/regression.csv) · [Danh mục](../backend/models/v3/registry.json)
+[Hồi quy](../results/v3/regression.csv) · [Danh mục](../results/v3/baseline/registry.json)
 
 Ở ngưỡng 0,5, F1 phishing tốt nhất từng họ trên tập chọn tham số lần lượt
 là 96,46% (Random Forest sâu 18), 96,54% (XGBoost sâu 7) và 96,51%

@@ -1,32 +1,26 @@
-# Sử dụng PhishShield AI
+# Sử dụng PhishShield AI V3.2
 
-1. [Khởi động Backend và Frontend](../README.md). Mở ứng dụng trong trình duyệt.
-2. Nhập địa chỉ HTTP(S). Dùng https://example.org/ để thử V3. Không nhập
-   liên kết riêng tư, mã đặt lại mật khẩu, thông tin cá nhân hoặc mã phiên.
-3. **Phân tích đa nguồn** mặc định bật. Khi gửi, máy chạy Backend truy vấn
-   DNS, RDAP và có thể tải trang HTTPS. Chỉ kiểm tra địa chỉ công khai được
-   phép. Bỏ chọn nếu muốn chỉ đọc URL mà không liên hệ website.
-4. Nếu muốn lưu tên miền và kết quả, đánh dấu ô lịch sử. Nhấn **Kiểm tra**.
-   Xem tên mô hình và mục **Dữ liệu dùng để tính điểm**. Ví dụ 4/7 chỉ ra
-   4 giá trị thực đo, 3 giá trị điền từ trung vị. Không dùng là cả nhóm
-   không nằm trong mô hình được chọn. Khi chỉ thấy 39 cột, kiểm tra tùy chọn
-   và trạng thái phản hồi HTML, DNS, RDAP. Trang đăng nhập, nội dung dựng
-   bằng JavaScript, lỗi chứng thư và chặn kết nối có thể làm thiếu dữ liệu.
-5. Điểm đã hiệu chỉnh và ngưỡng thay đổi theo mô hình. Từ mốc cảnh báo
-   trở lên là alert. Dưới mốc này, review là cần xác minh, below là chưa
-   phát hiện dấu hiệu. Hai mốc có thể trùng nhau. Nếu thiếu mô hình,
-   unavailable không có điểm. Không coi điểm thấp là bảo đảm an toàn.
-   Xem [bảng ngưỡng và giới hạn](V32.md).
-6. Mở **Vì sao có kết quả này?** để xem tám đóng góp. Với V3 giá trị âm
-   hướng dự đoán về phishing, dương hướng về hợp pháp. Đây là đóng góp trên
-   thang log-odds trước hiệu chỉnh, không cộng như phần trăm.
-7. Mở **Lịch sử** bằng cùng trình duyệt để xem hoặc xóa tất cả lượt đã lưu.
-   Dữ liệu của trình duyệt khác không hiển thị. Không lưu đường dẫn hay
-   tham số. Nếu muốn xóa ngay, dùng Xóa tất cả trước khi xóa cookie.
-8. Người quản trị mở **Quản trị**, nhập mã do người vận hành cấu hình, chọn
-   **Xem báo cáo**. Số liệu chỉ tính lượt V3.1 và V3.2 còn được lưu, nhóm theo ngày UTC.
-   Nhấn **Đóng báo cáo** khi rời máy. Số cảnh báo không phải số vụ xác minh.
+Sau khi [cài đặt và khởi động](../README.md), mở [PhishShield AI](http://127.0.0.1:8310). Nhập một liên kết công khai và nhấn **Kiểm tra**. Hệ thống sẽ liên hệ website HTTPS, tra cứu DNS và thông tin đăng ký tên miền. Không nhập liên kết đăng nhập cá nhân, đặt lại mật khẩu hoặc liên kết chứa thông tin riêng tư.
 
-Nếu không kết nối được, kiểm tra cả hai dịch vụ và cổng. HTTP 422 yêu cầu
-kiểm tra lại dữ liệu. HTTP 503 có thể do hệ thống bận hoặc dashboard chưa
-bật. HTTP 504 cho biết quá thời gian chờ. Không xem lỗi là kết quả hợp pháp.
+## Đọc kết quả
+
+| Kết luận | Ý nghĩa và hành động |
+|---|---|
+| Có dấu hiệu giả mạo | Điểm đạt ngưỡng cảnh báo. Tránh nhập mật khẩu, mã xác thực hoặc thông tin thanh toán. |
+| Cần xác minh thêm | Điểm nằm trong khoảng cần xem xét của cấu hình mạng. Hãy đối chiếu địa chỉ qua kênh chính thức. |
+| Chưa phát hiện dấu hiệu giả mạo | Điểm dưới ngưỡng cần xem xét. Vẫn cần kiểm tra tên miền trước khi cung cấp thông tin cá nhân. |
+| Chưa đủ dữ liệu để chấm điểm | Hệ thống chỉ có địa chỉ web. Kiểm tra kết nối rồi thử lại. Kết quả này không tương đương với điểm 0%. |
+
+Dòng **Nguồn đã dùng** liệt kê nguồn có dữ liệu quan sát tham gia dự đoán. Trang yêu cầu đăng nhập, dùng JavaScript để dựng nội dung hoặc chặn kết nối có thể thiếu dữ liệu. [Ngưỡng cảnh báo](V32.md) phụ thuộc vào cấu hình.
+
+Mở **Vì sao có kết quả này?** để xem những yếu tố ảnh hưởng đến điểm. Ví dụ, nếu “Trang có ô nhập mật khẩu” nằm trong nhóm **Làm tăng điểm rủi ro**, đặc điểm này đã góp phần tăng điểm trong lần kiểm tra đó. Trang hợp pháp cũng có thể có ô nhập mật khẩu. Không cộng các yếu tố này thành phần trăm.
+
+## Quản lý lịch sử
+
+Ứng dụng tự lưu tên miền, thời gian, cấu hình và kết quả khi kiểm tra trên giao diện. Mở **Lịch sử** trên cùng trình duyệt để xem tối đa 100 lượt gần nhất trong 30 ngày qua. Để xóa ngay, chọn **Xóa tất cả** và xác nhận trước khi xóa cookie.
+
+## Khắc phục sự cố
+
+- Nếu giao diện chưa cập nhật, dừng dịch vụ bằng **Ctrl+C** rồi chạy lại `py -3.14 run_v3.py --setup` trong thư mục đã cập nhật.
+- Nếu không nhận được điểm, chạy `py -3.14 run_v3.py --check` để kiểm tra cài đặt. Khi dịch vụ đang chạy, dùng `py -3.14 diagnose_v3.py` trong Terminal thứ hai để kiểm tra khả năng thu thập dữ liệu trực tiếp.
+- Nếu lịch sử trống, kiểm tra trình duyệt có cho phép cookie và ứng dụng có quyền ghi cơ sở dữ liệu hay không.

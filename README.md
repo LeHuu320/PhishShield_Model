@@ -1,155 +1,133 @@
-# PhishShield AI
+# PhishShield AI V3.2
 
-**V3.2 cho nghiên cứu cục bộ.** Mô hình chính XGBoost dùng 37 đặc trưng
-của URL, HTML/DOM tĩnh và dữ liệu đăng ký miền RDAP cùng DNS. Hệ thống
-chọn mô hình theo dữ liệu quan sát được. Không cần cài hoặc chạy V2.
+PhishShield AI hỗ trợ nhận diện website có dấu hiệu giả mạo. Khi người dùng gửi một đường dẫn công khai, ứng dụng phân tích địa chỉ web, nội dung HTML/DOM tĩnh và thông tin đăng ký tên miền cùng các bản ghi DNS. Kết quả gồm mức cảnh báo, điểm rủi ro, nguồn đã sử dụng và các yếu tố ảnh hưởng đến dự đoán.
 
-| Cấu hình hiển thị | Dữ liệu | Mô hình | Cột |
-|---|---|---|---:|
-| main | URL, HTML, mạng | XGBoost 3.2 | 37 |
-| network | URL, mạng | LightGBM 3.2 | 18 |
-| page | URL, HTML | XGBoost 3.2 | 23 |
-| url | Chỉ URL | XGBoost 3.1 | 39 |
+**Phạm vi sử dụng** — Ứng dụng chạy trên máy cá nhân. Điểm rủi ro hỗ trợ người dùng ra quyết định. Điểm thấp không bảo đảm website an toàn.
 
-**Giới hạn.** 98,28% F1 phishing của main chỉ đo trên 30.077 mẫu lịch sử có
-tín hiệu mạng. Chưa có tập ngoài đủ cả ba nguồn đồng thời để xác nhận hiệu
-quả thực tế. Bản phát lại 8 trang hợp pháp có hai cảnh báo nhầm. Không
-dùng để tự động chặn hoặc xác nhận an toàn. Xem [báo cáo Task 43–62](docs/V32.md)
-và [kiểm toán 66 thuộc tính](docs/AUDIT_V32.md).
+[Hướng dẫn sử dụng](docs/USER_GUIDE.md) · [Phương pháp và kết quả](docs/V32.md) · [Định nghĩa đặc trưng](docs/AUDIT_V32.md)
 
-## Chạy V3.2 trong VS Code trên Windows
+## Tải và cài đặt
 
-Nếu đang ở nhánh `research/complete-v3` và `git status` cho biết thư mục
-sạch, chạy trong Terminal tại thư mục gốc, sau khi dừng dịch vụ cũ bằng Ctrl+C.
+### 1. Chuẩn bị môi trường
+
+Cài [Python 3.14.2](https://www.python.org/downloads/release/python-3142/) 64-bit và [Node.js 24](https://nodejs.org/) kèm npm. Có thể dùng Python 3.12 với môi trường riêng. [Git](https://git-scm.com/downloads) cần thiết khi tải bằng dòng lệnh. Nếu dùng [VS Code](https://code.visualstudio.com/), mở lại Terminal sau khi cài đặt.
+
+Kiểm tra trên Windows PowerShell.
 
 ```powershell
-git pull --ff-only origin research/complete-v3
-py -3.14 run_v3.py --setup
+py -3.14 --version
+node --version
+npm.cmd --version
 ```
 
-Dùng Python 3.14.2 (64-bit) và Node.js 24. Để giữ nguyên thư mục đang làm việc, mở
-PowerShell ở thư mục cha rồi lấy bản V3.2 vào thư mục mới.
+### 2. Lấy mã nguồn
+
+**Tải trực tiếp** — [Tải PhishShield AI V3.2 dạng ZIP](https://github.com/LeHuu320/PhishShield_Model/archive/refs/heads/research/complete-v3.zip). Giải nén, chọn **File → Open Folder** trong VS Code và mở thư mục chứa `run_v3.py`.
+
+**Tải bằng Git** — Mở PowerShell trong thư mục cha và chạy hai lệnh sau.
 
 ```powershell
 git clone --depth 1 --branch research/complete-v3 https://github.com/LeHuu320/PhishShield_Model.git PhishShield-V32
 cd PhishShield-V32
+```
+
+Nếu đã có mã nguồn, dừng dịch vụ bằng **Ctrl+C** và kiểm tra `git status`. Khi thư mục làm việc sạch và đang ở nhánh `research/complete-v3`, chạy `git pull --ff-only origin research/complete-v3`. Nếu có thay đổi chưa lưu hoặc đang dùng nhánh khác, có thể tải vào thư mục mới để giữ nguyên công việc hiện tại.
+
+### 3. Cài đặt và khởi động
+
+Trong Terminal tại thư mục chứa `run_v3.py`, chạy lệnh sau lần đầu và sau mỗi lần cập nhật giao diện hoặc thư viện.
+
+```powershell
 py -3.14 run_v3.py --setup
 ```
 
-Lần đầu cần mạng để cài thư viện trong
-`.venv-v3-py314` và chạy npm ci, npm run build. Chạy lại --setup khi cập nhật thư
-viện hoặc giao diện. Không cần kích hoạt môi trường hay huấn luyện lại.
+Trình khởi động tạo môi trường Python, cài thư viện, biên dịch giao diện, kiểm tra mô hình và khởi chạy dịch vụ. Cần kết nối Internet trong bước cài đặt. Các mô hình đã được đóng gói trong [backend/models/v3](backend/models/v3). Chỉ sử dụng tệp mô hình từ nguồn tin cậy.
 
-Nếu dùng VS Code, vào **Python: Select Interpreter** và chọn
-`.venv-v3-py314\Scripts\python.exe` sau lần cài đầu. Kiểm tra riêng bằng
-`py -3.14 run_v3.py --check`. Nếu lệnh `py` không có sẵn, dùng `python`
-thay cho `py -3.14` sau khi xác nhận `python --version` là 3.14.2.
+Mở **[http://127.0.0.1:8310](http://127.0.0.1:8310)** và giữ Terminal hoạt động. Những lần sau chỉ cần chạy `py -3.14 run_v3.py`. Đổi cổng bằng `--port 8311` nếu cổng mặc định đã được sử dụng.
 
-Python 3.12 vẫn dùng được với `py -3.12 run_v3.py --setup` và môi trường
-`.venv-v3` riêng. Trình khởi động kiểm tra phiên bản trước khi cài vào môi
-trường đã tồn tại. Hai phiên bản dùng chung mô hình và giao diện.
+- Trong VS Code, dùng **Python: Select Interpreter** và chọn `.venv-v3-py314\Scripts\python.exe` nếu cần chạy mã thủ công.
+- Trên Linux, thay `py -3.14` bằng `python3.14`. Với Python 3.12, dùng `py -3.12` hoặc `python3.12`. Trình khởi động sử dụng thư mục riêng `.venv-v3` cho Python 3.12.
 
-Đợi dòng `OK | V3.2.0 | main 37 | network 18 | page 23 | url 39 | TreeSHAP` và thông báo Uvicorn,
-rồi mở [ứng dụng](http://127.0.0.1:8310). Cả API và giao diện dùng chung
-cổng. Dừng bằng Ctrl+C. Các lần sau dùng `py -3.14 run_v3.py`.
-Dùng `--port 8311` nếu cổng bận, hoặc `--check` để chỉ kiểm tra rồi thoát.
+## Kiểm tra website
 
-- [Kiểm tra Backend](http://127.0.0.1:8310/api/health) phải có version
-  3.2.0, model.configuration bằng main, feature_count 37 và bốn cấu hình
-  trong models. Kiểm tra này dùng mẫu ngoại tuyến, không kiểm tra Internet.
-- Nếu còn tùy chọn V2, kiểm tra lại nhánh và địa chỉ trên trình duyệt.
-  Không dùng cửa sổ Vite cũ ở cổng 5173 khi chạy theo cách này.
-- Bản cài mới với pandas 3.1.2 và XGBoost 3.1.3 đã tái hiện lỗi mất tên cột
-  lúc dự đoán. Dùng --setup để cài NumPy 2.3.5 và đúng bản pandas
-  (2.3.3 với Python 3.14, 2.2.3 với Python 3.12).
-  Nếu báo sai mã băm mô hình, lấy lại toàn bộ tệp
-  cùng phiên bản trong backend/models/v3. Không bỏ qua kiểm tra mã băm.
-- Kết quả review có điểm số và giải thích là trạng thái cần xác minh.
-  Trạng thái unavailable báo lỗi mô hình. Ứng dụng không chuyển về V2.
+1. Nhập tên miền hoặc đường dẫn công khai, chẳng hạn `https://example.org/`. Tránh liên kết chứa mã đăng nhập, mã đặt lại mật khẩu hoặc dữ liệu cá nhân.
+2. Nhấn **Kiểm tra**. Ứng dụng tự thu thập dữ liệu đa nguồn. Xem kết luận và dòng **Nguồn đã dùng** để biết dữ liệu nào thực sự tham gia dự đoán.
+3. Mở **Vì sao có kết quả này?** để xem các yếu tố làm tăng và giảm điểm rủi ro. Hướng tác động được tính riêng cho mỗi lần kiểm tra bằng TreeSHAP.
+4. Mở **Lịch sử** để xem tối đa 100 lượt gần nhất của trình duyệt trong 30 ngày qua. Chọn **Xóa tất cả** và xác nhận để xóa dữ liệu của trình duyệt này.
 
-## Kiểm tra thu thập trên Windows
+### Quyền riêng tư và kết nối mạng
 
-Giữ Backend V3.2 đang chạy. Trong Terminal thứ hai tại thư mục có tệp
-`diagnose_v3.py`, chạy `py -3.14 diagnose_v3.py`. Nếu đổi cổng, thêm
-`--port 8311` hoặc số cổng thực tế. Không cần kích hoạt môi trường ảo.
+Máy chạy ứng dụng truy vấn DNS, gửi tên miền đăng ký đến dịch vụ RDAP và có thể gửi đường dẫn cùng tham số đến website HTTPS đích. Ứng dụng chỉ tải HTML tĩnh qua IPv4 công khai, trên cổng mặc định, theo tối đa hai lần chuyển hướng trong cùng miền đăng ký. Ứng dụng không chạy JavaScript hoặc sử dụng phiên đăng nhập của trình duyệt. Địa chỉ HTTP chỉ được phân tích qua URL và dữ liệu mạng.
 
-Công cụ gọi API cục bộ với collect_public bật cho tám trang chủ công khai
-trong bộ hồi quy. Backend có thể truy vấn DNS, RDAP và tải HTML. Công cụ
-không lưu vào lịch sử. Mỗi lượt tạo một tệp PhishShield_Diagnostic có dấu
-thời gian UTC cạnh tệp Python. Đường dẫn xuất hiện trong Terminal.
-Kết quả được ghi sau từng trang, kể cả khi API trả lỗi. Trạng thái finished
-chỉ xác nhận hoàn tất các lời gọi API. Xem collection và inputs để biết
-nguồn nào thực sự phản hồi, vì main vẫn có thể thiếu một phần dữ liệu mạng.
+Mỗi kết quả trên giao diện được tự động lưu vào SQLite tại `~/.phishshield/history.sqlite3`. Có thể đổi vị trí bằng biến môi trường `PHISHSHIELD_DB`. Bản ghi chứa tên máy chủ, thời điểm UTC, cấu hình, điểm và nhãn nếu có. Lịch sử không lưu đường dẫn đầy đủ, tham số truy vấn hay nội dung trang. Cookie HttpOnly phân tách lịch sử theo trình duyệt. Dữ liệu quá 30 ngày được dọn khi truy cập cơ sở dữ liệu. Muốn xóa ngay, hãy xóa lịch sử trong ứng dụng trước khi xóa cookie.
 
-## Chạy riêng Backend và Frontend khi phát triển
+## Phương pháp phân tích
 
-Dùng Python 3.14.2 hoặc 3.12, Node.js 24 và hai cửa sổ terminal. Từ thư mục gốc:
+Lược đồ nghiên cứu bao gồm 66 thuộc tính, trong đó có 19 thuộc tính URL, 28 thuộc tính HTML/DOM và 19 thuộc tính đăng ký tên miền và DNS. RDAP cung cấp thông tin đăng ký tương ứng với nhóm WHOIS. Mô hình chính sử dụng 37 thuộc tính đã chọn, gồm 4 thuộc tính tên miền, 19 thuộc tính HTML và 14 thuộc tính mạng.
 
-```bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
+Các cấu hình dưới đây đều thuộc V3.2. Hệ thống tự chọn theo dữ liệu thu được.
+
+| Dữ liệu đủ điều kiện | Cấu hình | Thuật toán | Số thuộc tính |
+|---|---|---|---:|
+| URL, HTML và mạng | `main` | XGBoost | 37 |
+| URL và mạng | `network` | LightGBM | 18 |
+| URL và HTML | `page` | XGBoost | 23 |
+| Chỉ URL | Chưa đủ dữ liệu | Không chấm điểm | — |
+
+Nhóm mạng đủ điều kiện khi có tuổi tên miền hoặc ít nhất một địa chỉ IPv4/IPv6. Một số trường mạng có thể thiếu và được điền bằng trung vị học từ tập huấn luyện. Giao diện chỉ giải thích các giá trị quan sát được. Mỗi cấu hình có ngưỡng riêng. Điểm của hai cấu hình không thể so sánh trực tiếp như cùng một phép đo.
+
+Các mô hình loại bỏ `NoOfExternalRef` và không dùng độ dài đường dẫn con làm đầu vào trực tiếp. Hai trang cùng tên miền vẫn có thể nhận kết quả khác nhau do nội dung HTML hoặc dữ liệu mạng khác nhau.
+
+## Đánh giá thực nghiệm
+
+Từ 235.795 dòng của PhiUSIIL bổ sung WHOIS/DNS, quy trình giữ 235.370 URL phân biệt. Sau khi loại miền hồi quy và lọc theo tín hiệu mạng, 194.936 mẫu được chia theo miền đăng ký thành các tập huấn luyện, chọn cấu hình, hiệu chỉnh, chọn ngưỡng và kiểm thử.
+
+Kết quả của cấu hình `main` trên **30.077 mẫu kiểm thử lịch sử có tín hiệu mạng**, gồm 4.207 mẫu giả mạo và 25.870 mẫu hợp pháp.
+
+| Độ chính xác tổng thể | Precision | Recall | F1 lớp giả mạo | Tỷ lệ báo nhầm |
+|---:|---:|---:|---:|---:|
+| 99,52% | 98,31% | 98,24% | 98,28% | 0,27% |
+
+Các chỉ số trên chỉ mô tả tập kiểm thử đã chọn. Dữ liệu lịch sử thiếu phản hồi HTML và RDAP/DNS gốc thu đồng thời với nhãn. Khi phát lại tám trang hợp pháp từ dữ liệu lưu trước đây, hệ thống cảnh báo nhầm hai trang. Cần đánh giá độc lập trên dữ liệu thu trực tiếp để ước lượng hiệu quả thực tế. Xem [báo cáo đầy đủ](docs/V32.md), [độ phủ dữ liệu](results/v32/coverage.csv) và [kết quả đối chứng](results/v32/metrics.json).
+
+## Chẩn đoán và kiểm thử
+
+**Kiểm tra ngoại tuyến** — Chạy `py -3.14 run_v3.py --check` sau khi cài đặt. Kết quả mong đợi cho biết cả ba cấu hình có thể dự đoán và giải thích trên dữ liệu mẫu.
+
+```text
+OK | V3.2.0 | main 37 | network 18 | page 23 | TreeSHAP
 ```
 
-Trên PowerShell thay dòng kích hoạt bằng `.venv\Scripts\Activate.ps1`.
-Muốn bật thống kê, đặt biến môi trường PHISHSHIELD_ADMIN_TOKEN riêng trên
-máy chủ trước khi khởi động. Không ghi mã thật vào mã nguồn hoặc frontend.
+**Kiểm tra trực tiếp** — Giữ ứng dụng chạy ở cổng 8310 và mở Terminal thứ hai tại thư mục gốc. Chạy `py -3.14 diagnose_v3.py` để kiểm tra tám trang chủ công khai. Công cụ tạo tệp `PhishShield_Diagnostic_*.json` và cập nhật sau từng trang. Xem `collection`, `configuration`, `inputs` và `error` để phân biệt lỗi kết nối, nguồn thiếu và lỗi dự đoán. Không cần chuyển hướng kết quả bằng dấu `>`.
 
-```bash
+**Kiểm thử tự động** — Sau khi cài đặt trên Windows, chạy các lệnh sau.
+
+```powershell
+.\.venv-v3-py314\Scripts\python.exe -m unittest discover -s tests
 cd frontend
-npm ci
-npm run dev -- --host 127.0.0.1
+node --test
+npm.cmd run lint
+npm.cmd run build
 ```
 
-Mở [ứng dụng](http://127.0.0.1:5173) hoặc [Swagger](http://127.0.0.1:8000/docs).
-Vite chuyển /api đến cổng 8000. Chỉ chạy thử cục bộ. Môi trường triển khai
-cần kiểm soát truy cập, HTTPS và đánh giá lại với dữ liệu độc lập.
+## API cục bộ
 
-## Chức năng
+[Tài liệu API tương tác](http://127.0.0.1:8310/docs) khả dụng khi ứng dụng đang chạy. Hai yêu cầu POST nhận cùng nội dung JSON `{"url":"https://example.org/"}`.
 
-- Giao diện mặc định chọn **Phân tích đa nguồn**. Khi bạn bấm kiểm tra,
-  máy chạy Backend truy vấn DNS, gửi tên miền đăng ký tới dịch vụ RDAP và
-  có thể tải trang HTTPS công khai. Không nhập URL chứa token hay dữ liệu cá nhân.
-  Bỏ chọn trước khi gửi để chỉ phân tích chuỗi URL.
-- POST /api/v3/predict-url nhận `{"url":"https://example.org/","collect_public":true}`.
-  API mặc định chỉ đọc URL nếu thiếu cờ. Chế độ đa nguồn chỉ chấp nhận tên
-  miền công khai, cổng mặc định. HTTP không tải HTML. Chỉ tải HTTPS qua
-  IPv4 công khai, không chạy JavaScript, tối đa hai chuyển hướng nội miền.
-  Không dùng cache URL cho kết quả thu trực tiếp.
-- Đọc configuration, inputs, collection, model_version và verdict để kiểm
-  tra mô hình, số cột thực đo, trạng thái nguồn và kết quả. Hiển thị
-  39 cột là đang dùng dự phòng URL. [Cách hiểu điểm](docs/USER_GUIDE.md).
-- Lịch sử mặc định tắt. Khi chọn lưu, POST /api/history/check
-  lưu hostname, thời gian UTC, phiên bản, điểm và nhãn. Mã phiên
-  dùng cookie HttpOnly theo trình duyệt. GET và DELETE /api/history để xem
-  hoặc xóa. Tối đa 100 lượt gần nhất được hiển thị. Dọn dữ liệu quá 30 ngày
-  khi mở cơ sở dữ liệu. Đổi nơi lưu bằng PHISHSHIELD_DB, mặc định
-  ~/.phishshield/history.sqlite3. Xóa cookie không xóa ngay dữ liệu máy chủ.
-- GET /api/admin/stats chỉ trả số liệu gộp cho mã quản trị hợp lệ. Không
-  cấu hình mã thì dashboard bị tắt. Chưa hỗ trợ tài khoản đồng bộ nhiều máy.
+| Phương thức | Đường dẫn | Chức năng |
+|---|---|---|
+| GET | `/api/health` | Kiểm tra mô hình và TreeSHAP ngoại tuyến |
+| POST | `/api/history/check` | Phân tích đa nguồn và tự lưu kết quả cho giao diện |
+| POST | `/api/v3/predict-url` | Phân tích đa nguồn phục vụ chẩn đoán, tách khỏi lịch sử trình duyệt |
+| GET | `/api/history` | Đọc lịch sử theo cookie |
+| DELETE | `/api/history` | Xóa lịch sử theo cookie |
 
-## Kiểm thử và tái lập
+## Các phiên bản trước
 
-```bash
-python -m unittest discover -s tests
-python -m analysis.v3.verify  # kiểm tra đối chứng V3.0
-cd frontend
-npm run lint
-npm run build
-```
+Ứng dụng chỉ nạp V3.2. Tài liệu, kết quả và mô hình đối chứng cũ được lưu riêng để tái lập nghiên cứu.
 
-Các tài liệu Task 01–32 bên dưới phản ánh nghiên cứu cũ, kể cả hình giao diện.
-
-- [Task 01–05, kiểm toán](docs/FEATURE_SELECTION_REPORT.md) và
-  [Task 06–09, phân tích lỗi](docs/REAL_WORLD_ERROR_ANALYSIS.md).
-- [Task 10–13, pipeline 56 cột](docs/FEATURE_PIPELINE_V3.md).
-- [Task 14–24, dữ liệu, huấn luyện và FastAPI](docs/TASKS_14_24_V3.md).
-- [Task 25–26, dữ liệu ngoài](docs/EXTERNAL_TEST.md) và [Task 27, kiểm thử](docs/TEST_REPORT.md).
-- [Hướng dẫn sử dụng](docs/USER_GUIDE.md) và [báo cáo cuối đợt](docs/deliverables/README.md).
-
-Mã nghiên cứu nằm tại analysis/, mô hình V3 tại backend/models/v3/,
-kết quả tại results/. Chỉ nạp joblib từ nguồn tin cậy. Không mở các URL
-trong dataset. Dữ liệu ngoài dùng chỉ mục và nhãn dẫn xuất theo CC BY 4.0,
-xem thông tin tác giả và DOI trong báo cáo Task 25. Không đưa dữ liệu
-người dùng, mã quản trị hoặc cơ sở dữ liệu ứng dụng vào Git.
+| Phiên bản | Nội dung nghiên cứu |
+|---|---|
+| [V3.1](docs/V31.md) | Mô hình 39 thuộc tính URL, kiểm tra ảnh hưởng của đường dẫn con và hiệu chỉnh ngưỡng |
+| [V3.0](docs/TASKS_14_24_V3.md) | Chuẩn hóa lược đồ, phân chia theo miền và xây dựng mô hình đối chứng URL |
+| [V2](docs/REAL_WORLD_ERROR_ANALYSIS.md) | Đánh giá sai lệch giữa huấn luyện và suy luận, phân tích sự phụ thuộc vào số liên kết ngoài |
