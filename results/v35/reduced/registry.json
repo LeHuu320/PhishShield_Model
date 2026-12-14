@@ -1,0 +1,89 @@
+{
+  "version": "3.5.0",
+  "promoted": false,
+  "models": {
+    "main": {
+      "sha256": "a701fb4f1b45ebaf414e19e983864b47f468433e79f9397a74308dc9d2d2b3b8",
+      "features": [
+        "DomainLength",
+        "IsDomainIP",
+        "TLDLength",
+        "HasTitle",
+        "HasFavicon",
+        "Robots",
+        "IsResponsive",
+        "HasDescription",
+        "NoOfPopup",
+        "NoOfiFrame",
+        "HasExternalFormSubmit",
+        "HasSocialNet",
+        "HasSubmitButton",
+        "HasHiddenFields",
+        "HasPasswordField",
+        "Bank",
+        "Pay",
+        "Crypto",
+        "HasCopyrightInfo",
+        "NoOfImage",
+        "NoOfCSS",
+        "NoOfJS",
+        "DomainAgeDays",
+        "DomainExpirationDays",
+        "HasRegistrar",
+        "RDAPNameServerCount",
+        "DomainStatusCount",
+        "HasDNSSEC",
+        "NumberOfIPv4",
+        "NumberOfIPv6"
+      ],
+      "calibration": {
+        "slope": 1.0957961525730298,
+        "intercept": 0.0648280305621655
+      },
+      "threshold": 0.5757632225370177,
+      "review": 0.5757632225370177
+    },
+    "network": {
+      "sha256": "83d6c05921f8196ca732e93e448cba4d4d4b0813af710dc57d19907920a82198",
+      "features": [
+        "DomainLength",
+        "IsDomainIP",
+        "TLDLength",
+        "DomainAgeDays",
+        "DomainExpirationDays",
+        "HasRegistrar",
+        "RDAPNameServerCount",
+        "DomainStatusCount",
+        "HasDNSSEC",
+        "NumberOfIPv4",
+        "NumberOfIPv6"
+      ],
+      "calibration": {
+        "slope": 0.9814831993895016,
+        "intercept": -0.22259521337898605
+      },
+      "threshold": 0.512698011130157,
+      "review": 0.053202586752456385
+    },
+    "page": {
+      "sha256": "c64ee4ed357bc0e0e26d165a5f4796267d667630c8422ef4d302c909ab46ba45",
+      "features": [
+        "DomainLength",
+        "IsDomainIP",
+        "TLDLength",
+        "NoOfImage",
+        "NoOfJS",
+        "NoOfiFrame",
+        "HasTitle",
+        "HasPasswordField"
+      ],
+      "calibration": {
+        "slope": 0.9891962025914358,
+        "intercept": -0.22154058444624586
+      },
+      "threshold": 0.4531608871601575,
+      "review": 0.4531608871601575
+    }
+  },
+  "external_sha256": "e380235c9ce36c6f59ab5166df8d9530d4a085b4fe0bd61b2d9f639bd3ba4c1b"
+}

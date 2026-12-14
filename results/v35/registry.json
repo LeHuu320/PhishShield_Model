@@ -1,0 +1,101 @@
+{
+  "version": "3.5.0",
+  "promoted": false,
+  "models": {
+    "main": {
+      "sha256": "be4d158df11176f09fa9577d135d61db57940e61b53e0b79897cbdebd46fcec3",
+      "features": [
+        "DomainLength",
+        "IsDomainIP",
+        "TLDLength",
+        "NoOfSubDomain",
+        "HasTitle",
+        "HasFavicon",
+        "Robots",
+        "IsResponsive",
+        "HasDescription",
+        "NoOfPopup",
+        "NoOfiFrame",
+        "HasExternalFormSubmit",
+        "HasSocialNet",
+        "HasSubmitButton",
+        "HasHiddenFields",
+        "HasPasswordField",
+        "Bank",
+        "Pay",
+        "Crypto",
+        "HasCopyrightInfo",
+        "NoOfImage",
+        "NoOfCSS",
+        "NoOfJS",
+        "DomainAgeDays",
+        "DomainExpirationDays",
+        "HasRegistrar",
+        "RDAPNameServerCount",
+        "DomainStatusCount",
+        "HasDNSSEC",
+        "NumberOfIPv4",
+        "NumberOfIPv6",
+        "DNSNameServerCount",
+        "MXRecordCount",
+        "TXTRecordCount",
+        "CNAMERecordCount",
+        "AverageTTL"
+      ],
+      "calibration": {
+        "slope": 1.0327096699949898,
+        "intercept": 0.10264290545819665
+      },
+      "threshold": 0.5097375077301274,
+      "review": 0.5097375077301274
+    },
+    "network": {
+      "sha256": "1f19672e224b25e8f34c55676586d6c45b6f39374b9260c5957f5405503b6950",
+      "features": [
+        "DomainLength",
+        "IsDomainIP",
+        "TLDLength",
+        "NoOfSubDomain",
+        "DomainAgeDays",
+        "DomainExpirationDays",
+        "HasRegistrar",
+        "RDAPNameServerCount",
+        "DomainStatusCount",
+        "HasDNSSEC",
+        "NumberOfIPv4",
+        "NumberOfIPv6",
+        "DNSNameServerCount",
+        "MXRecordCount",
+        "TXTRecordCount",
+        "CNAMERecordCount",
+        "AverageTTL"
+      ],
+      "calibration": {
+        "slope": 1.0632658722721766,
+        "intercept": 0.06302744779577268
+      },
+      "threshold": 0.5315268186537019,
+      "review": 0.03337984896396853
+    },
+    "page": {
+      "sha256": "c64ee4ed357bc0e0e26d165a5f4796267d667630c8422ef4d302c909ab46ba45",
+      "features": [
+        "DomainLength",
+        "IsDomainIP",
+        "TLDLength",
+        "NoOfImage",
+        "NoOfJS",
+        "NoOfiFrame",
+        "HasTitle",
+        "HasPasswordField"
+      ],
+      "calibration": {
+        "slope": 0.9891962025914358,
+        "intercept": -0.22154058444624586
+      },
+      "threshold": 0.4531608871601575,
+      "review": 0.4531608871601575
+    }
+  },
+  "external_sha256": "e380235c9ce36c6f59ab5166df8d9530d4a085b4fe0bd61b2d9f639bd3ba4c1b"
+}
