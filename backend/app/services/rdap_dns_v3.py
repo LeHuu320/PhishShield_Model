@@ -51,6 +51,8 @@ def identities(url):
 
 
 def _utc(value):
+    if not isinstance(value, (datetime, str)):
+        raise ValueError("Sai kiểu thời điểm")
     dt = datetime.fromisoformat(value) if isinstance(value, str) else value
     if not isinstance(dt, datetime) or dt.utcoffset() is None:
         raise ValueError("Cần thời điểm có múi giờ")
@@ -64,6 +66,8 @@ def _event_dates(payload, now):
         if not isinstance(event, dict):
             continue
         action = str(event.get("eventAction")).strip().casefold()
+        if not isinstance(action, str):
+            continue
         if action == "expiry":
             action = "expiration"
         if action not in dates:

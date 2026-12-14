@@ -8,6 +8,7 @@ from time import monotonic
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
 import certifi
+import dns.exception
 import dns.resolver
 import urllib3
 
@@ -34,10 +35,14 @@ def public_name(url):
 
 
 def resolve(host, kind):
-    try:
-        return dns.resolver.resolve(host, kind, search=False, lifetime=2.0)
-    except Exception as error:
-        return error
+    for lifetime in (2.0, 1.0):
+        try:
+            return dns.resolver.resolve(host, kind, search=False, lifetime=lifetime)
+        except (dns.exception.Timeout, dns.resolver.NoNameservers) as exc:
+            last = exc
+        except Exception as error:
+            return error
+    return last
 
 
 def addresses(answer):
@@ -96,7 +101,32 @@ def get(url, deadline, rdap=False):
     return None
 
 
-def predict_public(url):
+def fetch_rdap(domain, deadline):
+    # Một lần thử lại khi lỗi truyền tạm thời, cùng hạn chờ với các nguồn khác.
+    for attempt in range(2):
+        try:
+            return get("https://rdap.org/domain/" + domain, deadline, True)
+        except (urllib3.exceptions.HTTPError, OSError):
+            if attempt or monotonic() + 1 >= deadline:
+                return None
+
+
+def combine_sources(raw, utc, page, rdap, records):
+    # Cô lập lỗi từng nguồn. Giữ nguyên quan sát hợp lệ của các nguồn còn lại.
+    errors = (ValueError, TypeError, AttributeError, RecursionError, OverflowError)
+    try:
+        return from_snapshot(raw, utc, page=page, rdap=rdap, records=records)
+    except errors:
+        for source in (dict(page=page, records=records), dict(rdap=rdap, records=records),
+                       dict(records=records)):
+            try:
+                return from_snapshot(raw, utc, **source)
+            except errors:
+                continue
+        return from_snapshot(raw, utc)
+
+
+def observe_public(url):
     raw = url.strip()
     if "://" not in raw:
         raw = "https://" + raw
@@ -106,7 +136,7 @@ def predict_public(url):
     from_snapshot(raw, utc)
     deadline = monotonic() + 8
     jobs = {k: _POOL.submit(resolve, host, k) for k in RECORDS}
-    jobs["rdap"] = _POOL.submit(get, "https://rdap.org/domain/" + domain, deadline, True)
+    jobs["rdap"] = _POOL.submit(fetch_rdap, domain, deadline)
     if urlsplit(raw).scheme == "https":
         jobs["page"] = _POOL.submit(get, raw, deadline)
     done, pending = wait(jobs.values(), timeout=8)
@@ -114,15 +144,13 @@ def predict_public(url):
         future.cancel()
     answers = {k: f.result() for k, f in jobs.items() if f in done and f.exception() is None}
     records = {k: dns_record(answers.get(k)) for k in RECORDS}
-    kwargs = dict(rdap=answers.get("rdap"), records=records)
-    try:
-        row = from_snapshot(raw, utc, page=answers.get("page"), **kwargs)
-    except (ValueError, TypeError, AttributeError, RecursionError, OverflowError):
-        try:
-            row = from_snapshot(raw, utc, records=records)
-        except ValueError:
-            row = from_snapshot(raw, utc)
+    return combine_sources(raw, utc, answers.get("page"), answers.get("rdap"), records)
+
+
+def predict_public(url):
+    row = observe_public(url)
     result = predict_row(row)
-    result["collection"] = {"html": row.quality["html_status"], "rdap": row.quality["rdap_status"],
+    result["collection"] = {"limited_content": row.quality["limited_content"],
+                            "html": row.quality["html_status"], "rdap": row.quality["rdap_status"],
                             "dns": row.quality["dns_status"]}
     return result

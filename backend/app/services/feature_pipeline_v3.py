@@ -88,6 +88,7 @@ def _combine(url, page, net):
     quality = dict(version=VERSION, schema_sha256=DIGEST, utc=net.utc,
                    observed=observed, available=len(COLUMNS) - len(missing),
                    complete=not missing, missing=missing, html_status=page.status,
+                   limited_content=page.limited_content,
                    rdap_status=net.rdap_status, dns_status=net.dns_status)
     return Row(values, quality, full)
 
