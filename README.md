@@ -153,11 +153,21 @@ npm.cmd run build
 | GET | `/api/history` | Đọc lịch sử theo cookie |
 | DELETE | `/api/history` | Xóa lịch sử theo cookie |
 
+## Dữ liệu nghiên cứu và kết quả lưu trữ
+
+Ứng dụng chỉ nạp Main và Page từ `backend/models/v3/`. Thư mục `results/v33/` chứa kết quả đánh giá hiện hành. Các tệp đối chứng và mã băm còn lại trong `results/` phục vụ huấn luyện, tái lập thí nghiệm hoặc kiểm thử ngoại tuyến.
+
+Các báo cáo tự sinh và mô hình cũ đã gỡ vẫn có trong [bản lưu trước khi tinh giản](https://github.com/LeHuu320/PhishShield_Model/tree/d787acbbadd2c46a127ac23c896d2f053a8e8574). Để chạy lại toàn bộ thí nghiệm cũ, dùng lệnh sau trong bản sao Git có đầy đủ lịch sử. Git sẽ tạo thư mục riêng bên cạnh dự án hiện tại.
+
+```powershell
+git worktree add --detach ../PhishShield-archive d787acbbadd2c46a127ac23c896d2f053a8e8574
+```
+
 ## Lịch sử thay đổi phiên bản
 
 | Phiên bản | Thay đổi chính |
 |---|---|
-| [V3.3.0](docs/V33.md) · hiện hành | Dùng LightGBM cho Main và Page, bổ sung dữ liệu mô phỏng trang thiếu nội dung, dựng DOM có điều kiện và giải thích bằng TreeSHAP. Gỡ chế độ đối chiếu và cấu hình Network. Hỗ trợ HTML nén, thử lại khi kết nối gặp lỗi tạm thời và hiển thị nguyên nhân khi không tải được trang. Lịch sử ghi “Chưa có điểm” khi thiếu HTML hợp lệ. |
+| [V3.3.0](docs/V33.md) · hiện hành | Dùng LightGBM cho Main và Page, bổ sung dữ liệu mô phỏng trang thiếu nội dung, dựng DOM có điều kiện và giải thích bằng TreeSHAP. Gỡ chế độ đối chiếu và cấu hình Network. Hỗ trợ HTML nén, thử lại khi kết nối gặp lỗi tạm thời và hiển thị nguyên nhân khi không tải được trang. Lịch sử ghi “Chưa có điểm” khi thiếu HTML hợp lệ. Dọn tệp mẫu và kết quả sinh tự động của các phiên bản cũ. |
 | [V3.2](docs/V32.md) | Tích hợp URL, HTML/DOM, RDAP và DNS. Tự chọn Main, Network hoặc Page, loại số liên kết ngoài khỏi đầu vào và tự lưu lịch sử. Các gói cũ chỉ dùng để [tái lập nghiên cứu](results/v32/baseline). |
 | [V3.1](docs/V31.md) | Mô hình 39 thuộc tính URL, kiểm tra ảnh hưởng của đường dẫn con và hiệu chỉnh ngưỡng |
 | [V3.0](docs/TASKS_14_24_V3.md) | Chuẩn hóa lược đồ, phân chia theo miền và xây dựng mô hình đối chứng URL |

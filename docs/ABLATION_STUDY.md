@@ -78,7 +78,7 @@ của cây, nên chênh lệch nhỏ giữa hai lượt chưa đủ kết luận
 | N | G bỏ sáu cột quy mô HTML | 56 |
 | O | B bỏ NoOfExternalRef | 46 |
 
-[Danh sách tên cột](../results/ablation/feature_sets.json) theo thứ tự V2.
+[Danh sách tên cột](https://github.com/LeHuu320/PhishShield_Model/blob/d787acbbadd2c46a127ac23c896d2f053a8e8574/results/ablation/feature_sets.json) theo thứ tự V2.
 Thực hiện 45 lượt cho 15 cấu hình × 3 mô hình và thêm 36 lượt tắt cờ thiếu
 cho 12 cấu hình chứa RDAP/DNS. Chỉ fit bộ điền trung vị trên Train. A, B và O
 không sinh thêm cột. Tắt cờ thiếu vẫn điền trung vị, không loại bỏ thông tin
@@ -106,7 +106,7 @@ gián tiếp về tình trạng thiếu trong số đếm và các giá trị m�
 
 ## Tái lập
 
-Từ gốc repo, dùng môi trường [ghi trong metadata](../results/ablation/metadata.json).
+Từ gốc repo, dùng môi trường [ghi trong metadata](https://github.com/LeHuu320/PhishShield_Model/blob/d787acbbadd2c46a127ac23c896d2f053a8e8574/results/ablation/metadata.json).
 Chạy `OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=9 python analysis/ablation_study.py`
 hoặc notebook cùng tên, sau đó `python -m unittest discover -s tests`.
 Không thay model bundle. Giữ kết quả đánh giá, xóa xác suất tạm khi hoàn tất.

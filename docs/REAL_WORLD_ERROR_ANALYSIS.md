@@ -77,7 +77,7 @@ FP và FN trên tập độc lập có hai lớp trước khi thay mô hình.
 
 ## Tái lập từ thư mục gốc
 
-Dùng môi trường của [Task 08](../results/ablation/metadata.json). Chỉ nạp
+Dùng môi trường của [Task 08](https://github.com/LeHuu320/PhishShield_Model/blob/d787acbbadd2c46a127ac23c896d2f053a8e8574/results/ablation/metadata.json). Chỉ nạp
 joblib từ nguồn tin cậy. Các bundle trong results/regression/models chỉ phục
 vụ nghiên cứu. Lệnh đầu ghi lại kết quả từ vector cố định, không cần mạng.
 

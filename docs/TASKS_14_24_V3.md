@@ -1,5 +1,7 @@
 # PhishShield V3 – Dữ liệu, huấn luyện và Backend thử nghiệm
 
+> Để chạy lại các lệnh của phiên bản cũ với đầy đủ tệp đối chứng, hãy sử dụng [bản lưu nghiên cứu](../README.md#dữ-liệu-nghiên-cứu-và-kết-quả-lưu-trữ).
+
 **Chỉ gói URL 18 cột có mô hình đã huấn luyện.** Hai cấu hình network 32
 cột và main 56 cột thiếu quan sát HTML hoặc mạng cùng thời điểm với nhãn.
 Chưa huấn luyện, hiệu chỉnh hoặc đóng gói hai cấu hình đó. Đã kiểm thử
@@ -25,7 +27,7 @@ tiền tố cố định v3/ vào ba nhóm theo tỷ lệ mục tiêu 40/30/30.
 | Chọn ngưỡng | 2.871 | 7.845 | 10.286 |
 | Test lịch sử | 9.169 | 26.318 | 34.392 |
 
-[Kiểm tra lại](../results/v3/verification.json) bằng hostname gốc xác nhận
+[Kiểm tra lại](https://github.com/LeHuu320/PhishShield_Model/blob/d787acbbadd2c46a127ac23c896d2f053a8e8574/results/v3/verification.json) bằng hostname gốc xác nhận
 không trùng miền giữa các tập. Tuy nhiên 33.158/35.487 dòng Test (93,44%)
 trùng vector 18 cột với ít nhất một dòng Train. Đặc trưng đếm có thể
 giống hệt nhau trên các miền khác nhau. Nhóm trùng có 518 lỗi, nhóm
@@ -34,9 +36,9 @@ từ vector. Không so trực tiếp với tỷ lệ lỗi V2 vì tập kiểm t
 
 ## Task 17–19 · Huấn luyện, ngưỡng và kết quả
 
-[Sáu cấu hình](../results/v3/tune.csv) · [Môi trường](../results/v3/training.json) ·
-[Hiệu chỉnh](../results/v3/calibration.json) · [Test](../results/v3/test.json) ·
-[Hồi quy](../results/v3/regression.csv) · [Danh mục](../results/v3/baseline/registry.json)
+[Sáu cấu hình](https://github.com/LeHuu320/PhishShield_Model/blob/d787acbbadd2c46a127ac23c896d2f053a8e8574/results/v3/tune.csv) · [Môi trường](https://github.com/LeHuu320/PhishShield_Model/blob/d787acbbadd2c46a127ac23c896d2f053a8e8574/results/v3/training.json) ·
+[Hiệu chỉnh](https://github.com/LeHuu320/PhishShield_Model/blob/d787acbbadd2c46a127ac23c896d2f053a8e8574/results/v3/calibration.json) · [Test](https://github.com/LeHuu320/PhishShield_Model/blob/d787acbbadd2c46a127ac23c896d2f053a8e8574/results/v3/test.json) ·
+[Hồi quy](https://github.com/LeHuu320/PhishShield_Model/blob/d787acbbadd2c46a127ac23c896d2f053a8e8574/results/v3/regression.csv) · [Danh mục](https://github.com/LeHuu320/PhishShield_Model/blob/d787acbbadd2c46a127ac23c896d2f053a8e8574/results/v3/baseline/registry.json)
 
 Ở ngưỡng 0,5, F1 phishing tốt nhất từng họ trên tập chọn tham số lần lượt
 là 96,46% (Random Forest sâu 18), 96,54% (XGBoost sâu 7) và 96,51%
@@ -78,7 +80,7 @@ quan hệ nhân quả. Chưa thay đổi giao diện, endpoint V2 hoặc triển
 
 ## Task 24 · Thời gian phản hồi
 
-[Đo FastAPI TestClient](../results/v3/latency.json) trong tiến trình, 8 URL,
+[Đo FastAPI TestClient](https://github.com/LeHuu320/PhishShield_Model/blob/d787acbbadd2c46a127ac23c896d2f053a8e8574/results/v3/latency.json) trong tiến trình, 8 URL,
 mỗi URL 30 lượt tuần tự mỗi chế độ. Đã kiểm tra nhãn và phản hồi lặp lại.
 
 | Chế độ | Trung vị | P95 |
