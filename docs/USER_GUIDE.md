@@ -1,4 +1,4 @@
-# Sử dụng PhishShield AI V3.3
+# Sử dụng PhishShield AI V3.4
 
 Sau khi [cài đặt và khởi động](../README.md), mở [PhishShield AI](http://127.0.0.1:8310). Nhập một liên kết công khai và nhấn **Kiểm tra**. Hệ thống sẽ liên hệ website HTTPS, tra cứu DNS và thông tin đăng ký tên miền. Không nhập liên kết đăng nhập cá nhân, đặt lại mật khẩu hoặc liên kết chứa thông tin riêng tư.
 

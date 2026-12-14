@@ -73,10 +73,12 @@ class CandidateTests(unittest.TestCase):
                         self.assertNotIn('comparison', r)
                         self.assertEqual(r['feature_count'],37)
                         self.assertEqual(r['model_version'],'3.3.0')
+                        self.assertEqual(r['app_version'],'3.4.0')
                         saved = client.get('/api/history').json()
                         self.assertEqual(len(saved),1)
                         self.assertEqual(saved[0]['score'],r['phishing_probability'])
                     with TestClient(run_v3.local_app()) as client:
                         default = client.post('/api/v3/predict-url',json=body).json()
                         self.assertNotIn('comparison',default)
+                        self.assertEqual(default['app_version'],r['app_version'])
                         self.assertEqual(default['phishing_probability'],r['phishing_probability'])

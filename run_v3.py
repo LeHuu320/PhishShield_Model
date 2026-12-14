@@ -1,4 +1,4 @@
-"""Khởi động PhishShield V3.3 cục bộ với giao diện và API cùng nguồn."""
+"""Khởi động PhishShield V3.4 cục bộ với giao diện và API cùng nguồn."""
 import argparse
 import os
 from pathlib import Path
@@ -70,15 +70,15 @@ def check(app):
     with TestClient(app) as client:
         client.get("/").raise_for_status()
         health = client.get("/api/health")
-        if health.status_code != 200:
-            raise RuntimeError("Backend V3.3 không vượt qua kiểm tra dự đoán. Chạy lại với --setup và kiểm tra tệp mô hình.")
+        if health.status_code != 200 or health.json().get("version") != "3.4.0":
+            raise RuntimeError("Backend V3.4 không vượt qua kiểm tra dự đoán. Chạy lại với --setup và kiểm tra tệp mô hình.")
         models = health.json()["models"]
         for role, count in {"main":37,"page":9}.items():
             model = models.get(role, {})
             version = "3.3.0"
             if (model.get("version"), model.get("configuration"), model.get("feature_count")) != (version, role, count):
                 raise RuntimeError(f"Backend sai cấu hình {role}.")
-    print("OK | V3.3.0 | main 37 | page 9 | TreeSHAP", flush=True)
+    print("OK | V3.4.0 | main 37 | page 9 | TreeSHAP", flush=True)
 
 
 def main():
@@ -121,4 +121,4 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except (ImportError, OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
-        sys.exit(f"Không thể chạy V3.3. {exc}")
+        sys.exit(f"Không thể chạy V3.4. {exc}")

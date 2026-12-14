@@ -89,13 +89,14 @@ class MultiTests(unittest.TestCase):
             self.assertEqual(res["collection"]["rdap"],"ok")
             self.assertEqual(res["collection"]["dns"]["A"],"ok")
             self.assertEqual(res["collection"]["html"],"ok")
-            self.assertEqual(client.get("/api/history").json()[0]["mode"], "v3.3-main")
+            self.assertEqual(client.get("/api/history").json()[0]["mode"], "v3.4-main")
             self.assertNotIn("body",res)
             get.side_effect = TimeoutError()
             failed = client.post(api,json=body).json()
             self.assertEqual(failed["verdict"], "insufficient_data")
             self.assertIsNone(failed["phishing_probability"])
             saved = client.post("/api/history/check", json=body).json()
+            self.assertEqual(saved["app_version"], "3.4.0")
             self.assertEqual(saved["collection"]["html"], "timeout")
             self.assertEqual(saved["collection"]["html_attempts"], 2)
             self.assertIsNone(saved["prediction"])
@@ -107,7 +108,8 @@ class MultiTests(unittest.TestCase):
     def test_health_checks_all_profiles(self):
         with TestClient(app) as client:
             data = client.get("/api/health").json()
-            self.assertEqual(data["version"],"3.3.0")
+            self.assertEqual(data["version"],"3.4.0")
+            self.assertEqual(client.get("/openapi.json").json()["info"]["version"], data["version"])
             self.assertEqual(set(data["models"]),set(PROFILES))
             self.assertFalse(data["live_network_checked"])
 

@@ -1,4 +1,4 @@
-"""Kiểm tra Backend V3.3 cục bộ, chỉ cần thư viện chuẩn Python."""
+"""Kiểm tra Backend V3.4 cục bộ, chỉ cần thư viện chuẩn Python."""
 import argparse
 from contextlib import closing
 from datetime import datetime, timezone
@@ -49,8 +49,8 @@ def diagnose(port, folder, fetch=request):
     try:
         health = fetch(port)
         report["version"] = health.get("version")
-        if health.get("status") != "healthy" or not str(health.get("version")).startswith("3.3."):
-            raise RuntimeError("Cần Backend PhishShield V3.3 trên cổng đã chọn.")
+        if health.get("status") != "healthy" or not str(health.get("version")).startswith("3.4."):
+            raise RuntimeError("Cần Backend PhishShield V3.4 trên cổng đã chọn.")
         report["status"] = "running"
         save(path, report)
         for i, host in enumerate(SITES, 1):

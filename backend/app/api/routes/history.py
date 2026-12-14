@@ -7,6 +7,7 @@ from starlette.concurrency import run_in_threadpool
 from app.api.routes.research_v3 import predict_url_research
 from app.schemas.prediction import URLPredictionRequest
 from app.services import history
+from app.version import APP_SERIES
 
 router = APIRouter()
 
@@ -20,7 +21,7 @@ async def check(body: URLPredictionRequest, request: Request, response: Response
     token = ps_history or secrets.token_urlsafe(32)
     response.headers["Cache-Control"] = "no-store"
     try:
-        version = "v3.3-" + (result.get("configuration") or "unavailable")
+        version = f"v{APP_SERIES}-" + (result.get("configuration") or "unavailable")
         await run_in_threadpool(history.save, token, body.url, version, result)
     except (sqlite3.Error, OSError, ValueError):
         return {**result, "saved": False}

@@ -1,4 +1,4 @@
-# PhishShield AI V3.3
+# PhishShield AI V3.4
 
 PhishShield AI hỗ trợ nhận diện website có dấu hiệu giả mạo. Khi người dùng gửi một đường dẫn công khai, ứng dụng phân tích địa chỉ web, nội dung HTML/DOM và thông tin đăng ký tên miền cùng các bản ghi DNS. Kết quả gồm mức cảnh báo, điểm rủi ro, nguồn đã sử dụng và các yếu tố ảnh hưởng đến dự đoán.
 
@@ -22,7 +22,7 @@ npm.cmd --version
 
 ### 2. Lấy mã nguồn
 
-**Tải trực tiếp** — [Tải PhishShield AI V3.3 dạng ZIP](https://github.com/LeHuu320/PhishShield_Model/archive/refs/heads/main.zip). Giải nén, chọn **File → Open Folder** trong VS Code và mở thư mục chứa `run_v3.py`.
+**Tải trực tiếp** — [Tải PhishShield AI V3.4 dạng ZIP](https://github.com/LeHuu320/PhishShield_Model/archive/refs/heads/main.zip). Giải nén, chọn **File → Open Folder** trong VS Code và mở thư mục chứa `run_v3.py`.
 
 **Tải bằng Git** — Mở PowerShell trong thư mục cha và chạy hai lệnh sau.
 
@@ -79,7 +79,7 @@ Mỗi kết quả trên giao diện được tự động lưu vào SQLite tại
 
 Lược đồ nghiên cứu bao gồm 66 thuộc tính, trong đó có 19 thuộc tính URL, 28 thuộc tính HTML/DOM và 19 thuộc tính đăng ký tên miền và DNS. RDAP cung cấp thông tin đăng ký tương ứng với nhóm WHOIS. Mô hình chính sử dụng 37 thuộc tính đã chọn, gồm 4 thuộc tính tên miền, 19 thuộc tính HTML và 14 thuộc tính mạng.
 
-Ứng dụng luôn thử thu thập cả ba nhóm. Mỗi lượt chỉ có một kết quả V3.3. Hai mô hình LightGBM sử dụng [danh mục đặc trưng và ngưỡng đã hiệu chỉnh](backend/models/v3/registry.json).
+Ứng dụng luôn thử thu thập cả ba nhóm. Mỗi lượt có một kết quả. PhishShield AI V3.4 giữ nguyên trọng số và ngưỡng cảnh báo của mô hình V3.3. Hai mô hình LightGBM sử dụng [danh mục đặc trưng và ngưỡng đã hiệu chỉnh](backend/models/v3/registry.json).
 
 | Dữ liệu sử dụng | Cấu hình | Số thuộc tính | Ngưỡng quyết định gần đúng |
 |---|---|---:|---|
@@ -112,7 +112,7 @@ Trên **2.330 miền tách khỏi huấn luyện** từ nguồn bổ sung, Page 
 **Kiểm tra ngoại tuyến** — Chạy `py -3.14 run_v3.py --check` sau khi cài đặt. Kết quả mong đợi cho biết cả hai cấu hình có thể dự đoán và giải thích trên dữ liệu mẫu.
 
 ```text
-OK | V3.3.0 | main 37 | page 9 | TreeSHAP
+OK | V3.4.0 | main 37 | page 9 | TreeSHAP
 OK | DOM | Chromium | ngoại tuyến
 ```
 
@@ -143,6 +143,8 @@ npm.cmd run build
 
 ## API cục bộ
 
+Trường `version` của `/api/health` và `app_version` của kết quả kiểm tra cho biết phiên bản ứng dụng (3.4.0). Trường `model_version` cho biết phiên bản mô hình (3.3.0). Lịch sử hiển thị phiên bản ứng dụng tại thời điểm kiểm tra và giữ nguyên nhãn của các lượt cũ.
+
 [Tài liệu API tương tác](http://127.0.0.1:8310/docs) khả dụng khi ứng dụng đang chạy. Hai yêu cầu POST nhận cùng nội dung JSON `{"url":"https://example.org/"}`.
 
 | Phương thức | Đường dẫn | Chức năng |
@@ -167,7 +169,8 @@ git worktree add --detach ../PhishShield-archive d787acbbadd2c46a127ac23c896d2f0
 
 | Phiên bản | Thay đổi chính |
 |---|---|
-| [V3.3.0](docs/V33.md) · hiện hành | Dùng LightGBM cho Main và Page, bổ sung dữ liệu mô phỏng trang thiếu nội dung, dựng DOM có điều kiện và giải thích bằng TreeSHAP. Gỡ chế độ đối chiếu và cấu hình Network. Hỗ trợ HTML nén, thử lại khi kết nối gặp lỗi tạm thời và hiển thị nguyên nhân khi không tải được trang. Lịch sử ghi “Chưa có điểm” khi thiếu HTML hợp lệ. Dọn tệp mẫu và kết quả sinh tự động của các phiên bản cũ. |
+| V3.4.0 · hiện hành | Hỗ trợ HTML nén, thử lại một lần khi kết nối gặp lỗi tạm thời và thông báo nguyên nhân khi tải trang thất bại. Lịch sử ghi “Chưa có điểm” khi thiếu HTML hợp lệ. Tách phiên bản ứng dụng và mô hình, dọn tệp mẫu và báo cáo cũ. |
+| [V3.3.0](docs/V33.md) | Dùng LightGBM cho Main và Page, bổ sung dữ liệu mô phỏng trang thiếu nội dung, dựng DOM có điều kiện và giải thích bằng TreeSHAP. Gỡ chế độ đối chiếu và cấu hình Network. |
 | [V3.2](docs/V32.md) | Tích hợp URL, HTML/DOM, RDAP và DNS. Tự chọn Main, Network hoặc Page, loại số liên kết ngoài khỏi đầu vào và tự lưu lịch sử. Các gói cũ chỉ dùng để [tái lập nghiên cứu](results/v32/baseline). |
 | [V3.1](docs/V31.md) | Mô hình 39 thuộc tính URL, kiểm tra ảnh hưởng của đường dẫn con và hiệu chỉnh ngưỡng |
 | [V3.0](docs/TASKS_14_24_V3.md) | Chuẩn hóa lược đồ, phân chia theo miền và xây dựng mô hình đối chứng URL |

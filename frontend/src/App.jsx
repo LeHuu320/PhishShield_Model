@@ -2,6 +2,7 @@ import { missingPage, requestError } from './loadErrors'
 import { factors } from "./explanation"
 import { useState } from 'react'
 import axios from 'axios'
+import { version } from '../package.json'
 import './App.css'
 import History from './History'
 
@@ -101,10 +102,10 @@ function Checker({ busy, setBusy }) {
       const {data} = await axios.post('/api/history/check',{url:url.trim()},{timeout:40000})
       if (data.verdict === 'unavailable') {
         setError('Dịch vụ chấm điểm chưa sẵn sàng. Hãy thử lại sau.')
-      } else if (data.model_version !== '3.3.0' || !data.collection ||
+      } else if (data.app_version !== version || data.model_version !== '3.3.0' || !data.collection ||
         (data.verdict !== 'insufficient_data' && (!['main','page'].includes(data.configuration) ||
         !Object.hasOwn(outcomes,data.verdict) || !Number.isFinite(data.phishing_probability)))) {
-        setError('Không nhận được kết quả V3.3. Hãy khởi động lại ứng dụng.')
+        setError('Không nhận được kết quả V3.4. Hãy khởi động lại ứng dụng.')
       } else setResult(data)
     } catch(err) {
       setError(requestError(err))
@@ -139,5 +140,5 @@ export default function App() {
     <nav aria-label="Điều hướng">{['Kiểm tra','Lịch sử'].map(t=><button key={t} disabled={busy} aria-current={tab===t?'page':undefined} onClick={()=>setTab(t)}>{t}</button>)}</nav>
   </div></header>
   <main className="wrap"><div hidden={tab!=='Kiểm tra'}><Checker busy={busy} setBusy={setBusy}/></div>{tab==='Lịch sử'&&<History/>}</main>
-  <footer className="wrap row"><strong>PhishShield AI</strong><span>Phiên bản 3.3</span></footer></>
+  <footer className="wrap row"><strong>PhishShield AI</strong><span>Phiên bản {version.split('.').slice(0, 2).join('.')}</span></footer></>
 }
