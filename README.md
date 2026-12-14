@@ -1,4 +1,4 @@
-# PhishShield AI V3.3
+# PhishShield AI · Nhánh đánh giá V3.4
 
 PhishShield AI hỗ trợ nhận diện website có dấu hiệu giả mạo. Khi người dùng gửi một đường dẫn công khai, ứng dụng phân tích địa chỉ web, nội dung HTML/DOM và thông tin đăng ký tên miền cùng các bản ghi DNS. Kết quả gồm mức cảnh báo, điểm rủi ro, nguồn đã sử dụng và các yếu tố ảnh hưởng đến dự đoán.
 
@@ -6,7 +6,19 @@ PhishShield AI hỗ trợ nhận diện website có dấu hiệu giả mạo. Kh
 
 [Hướng dẫn sử dụng](docs/USER_GUIDE.md) · [Phương pháp và kết quả](docs/V33.md) · [Định nghĩa đặc trưng](docs/AUDIT_V32.md)
 
-## Tải và cài đặt
+## Chạy nhánh đánh giá V3.4
+
+V3.3 vẫn là phiên bản chính. Xem [báo cáo task 78–96, kết quả và giới hạn](docs/V34.md). Sau khi cài Python 3.14.2, Node.js 24 và Git, chạy trong PowerShell ở thư mục cha.
+
+```powershell
+git clone --depth 1 --branch research/v34-review https://github.com/LeHuu320/PhishShield_Model.git PhishShield-V34
+cd PhishShield-V34
+py -3.14 run_v3.py --setup --v34 --port 8311
+```
+
+Mở [PhishShield V3.4](http://127.0.0.1:8311). Lần sau chạy `py -3.14 run_v3.py --v34 --port 8311`. Dùng `py -3.14 diagnose_v3.py --port 8311` trong Terminal thứ hai để so sánh với V3.3 trên cùng quan sát. Không có `--v34`, ứng dụng chạy mô hình V3.3. Điểm sơ bộ của Network và Page V3.4 luôn đi kèm yêu cầu xác minh.
+
+## Tải và cài đặt bản chính V3.3
 
 ### 1. Chuẩn bị môi trường
 
@@ -59,7 +71,7 @@ Mở **[http://127.0.0.1:8310](http://127.0.0.1:8310)** và giữ Terminal hoạ
 
 ### Thời gian tải trang
 
-Đối với HTML qua HTTPS, backend chờ tối đa 5 giây để kết nối và tối đa 7 giây giữa các lần đọc dữ liệu. Các bước cùng dùng ngân sách 8 giây cho toàn bộ lượt thu thập, kể cả DNS và chuyển hướng. Trang phản hồi sớm được xử lý ngay. Nếu yêu cầu HTML hết thời gian chờ, xem `collection.html` trong báo cáo chẩn đoán. Trang đã trả HTML nhưng còn phụ thuộc JavaScript có thể có `collection.limited_content` bằng `true` dù tải thành công.
+Trên nhánh đánh giá, backend chờ tối đa 7 giây để kết nối HTTPS và tối đa 10 giây giữa các lần đọc dữ liệu. Các bước cùng dùng ngân sách 15 giây cho toàn bộ lượt thu thập, kể cả DNS và chuyển hướng. Trang phản hồi sớm được xử lý ngay. Nếu yêu cầu HTML hết thời gian chờ, xem `collection.html` trong báo cáo chẩn đoán. Trang đã trả HTML nhưng còn phụ thuộc JavaScript có thể có `collection.limited_content` bằng `true` dù tải thành công.
 
 ### Dựng DOM khi cần
 
@@ -71,11 +83,11 @@ Khi dòng **Nguồn đã dùng** ghi **nội dung sau khi trang tải thêm**, h
 
 ### Quyền riêng tư và kết nối mạng
 
-Máy chạy ứng dụng truy vấn DNS, gửi tên miền đăng ký đến dịch vụ RDAP và có thể gửi đường dẫn cùng tham số đến website HTTPS đích. Ứng dụng tải HTML qua IPv4 công khai, trên cổng mặc định, theo tối đa hai lần chuyển hướng trong cùng miền đăng ký. Khi cần dựng DOM, backend có thể tải thêm tệp JavaScript. Trình duyệt dùng phiên mới, không dùng cookie đăng nhập cá nhân. Các trang phụ thuộc API, tài nguyên khác nguồn hoặc đăng nhập có thể hiển thị thiếu. Địa chỉ HTTP không có HTML đủ điều kiện để chấm điểm.
+Máy chạy ứng dụng truy vấn DNS, gửi tên miền đăng ký đến dịch vụ RDAP và có thể gửi đường dẫn cùng tham số đến website HTTPS đích. Nhánh đánh giá tải HTML qua IPv4 hoặc IPv6 công khai, trên cổng mặc định, theo tối đa hai lần chuyển hướng trong cùng miền đăng ký. Khi cần dựng DOM, backend có thể tải thêm tệp JavaScript. Trình duyệt dùng phiên mới, không dùng cookie đăng nhập cá nhân. Các trang phụ thuộc API, tài nguyên khác nguồn hoặc đăng nhập có thể hiển thị thiếu. Địa chỉ HTTP không có HTML đủ điều kiện để chấm điểm.
 
 Mỗi kết quả trên giao diện được tự động lưu vào SQLite tại `~/.phishshield/history.sqlite3`. Có thể đổi vị trí bằng biến môi trường `PHISHSHIELD_DB`. Bản ghi chứa tên máy chủ, thời điểm UTC, cấu hình, điểm và nhãn nếu có. Lịch sử không lưu đường dẫn đầy đủ, tham số truy vấn hay nội dung trang. Cookie HttpOnly phân tách lịch sử theo trình duyệt. Dữ liệu quá 30 ngày được dọn khi truy cập cơ sở dữ liệu. Muốn xóa ngay, hãy xóa lịch sử trong ứng dụng trước khi xóa cookie.
 
-## Phương pháp phân tích
+## Phương pháp phân tích V3.3
 
 Lược đồ nghiên cứu bao gồm 66 thuộc tính, trong đó có 19 thuộc tính URL, 28 thuộc tính HTML/DOM và 19 thuộc tính đăng ký tên miền và DNS. RDAP cung cấp thông tin đăng ký tương ứng với nhóm WHOIS. Mô hình chính sử dụng 37 thuộc tính đã chọn, gồm 4 thuộc tính tên miền, 19 thuộc tính HTML và 14 thuộc tính mạng.
 
@@ -107,7 +119,7 @@ Trên cùng tập lịch sử, số cảnh báo nhầm giảm từ 71 xuống 49
 
 Trên **2.330 miền tách khỏi huấn luyện** từ nguồn bổ sung, Page phát hiện 133 trong 220 mẫu giả mạo (recall 60,45%), cảnh báo nhầm 173 trong 2.110 mẫu hợp pháp (8,20%). Nguồn này cũng cung cấp các miền khác cho huấn luyện Page. Hai tập kiểm thử có thành phần khác nhau. Xem [thiết kế thí nghiệm](docs/V33.md) và [bảng kết quả](results/v33/comparison.csv).
 
-## Chẩn đoán và kiểm thử
+## Chẩn đoán và kiểm thử trên nhánh đánh giá
 
 **Kiểm tra ngoại tuyến** — Chạy `py -3.14 run_v3.py --check` sau khi cài đặt. Kết quả mong đợi cho biết cả hai cấu hình có thể dự đoán và giải thích trên dữ liệu mẫu.
 
@@ -122,7 +134,7 @@ Khi chưa có điểm, xem `collection.html`. Trình duyệt cá nhân và Phish
 
 | Mã trong báo cáo | Ý nghĩa |
 |---|---|
-| `dns_error`, `connection_error`, `tls_error`, `timeout` | Không lấy được IPv4, lỗi kết nối, lỗi HTTPS hoặc hết thời gian chờ |
+| `dns_error`, `connection_error`, `tls_error`, `timeout` | Không lấy được địa chỉ mạng, lỗi kết nối, lỗi HTTPS hoặc hết thời gian chờ |
 | `http_403`, `http_429`, `challenge` | Máy chủ từ chối, giới hạn truy cập hoặc yêu cầu xác minh |
 | `too_large` | Dữ liệu truyền hoặc nội dung HTML sau giải nén vượt 1.500.000 byte |
 | `unsupported_encoding`, `invalid_encoding` | Kiểu nén chưa hỗ trợ hoặc dữ liệu nén không hợp lệ. Bộ tải hỗ trợ HTML không nén, gzip và deflate |
@@ -155,6 +167,7 @@ npm.cmd run build
 
 | Phiên bản | Thay đổi chính |
 |---|---|
+| [V3.4.0](docs/V34.md) · đang đánh giá | Thử IPv6 và nhiều IP công khai, phân loại chất lượng DOM, bổ sung điểm sơ bộ Network, kiểm toán SHAP và đo riêng độ phủ chấm điểm và quyết định. |
 | [V3.3.0](docs/V33.md) · hiện hành | Dùng LightGBM cho Main và Page, bổ sung dữ liệu mô phỏng trang thiếu nội dung, dựng DOM có điều kiện và giải thích bằng TreeSHAP. Gỡ chế độ đối chiếu và cấu hình Network. Mỗi lượt lưu một kết quả có nhãn phiên bản. |
 | [V3.2](docs/V32.md) | Tích hợp URL, HTML/DOM, RDAP và DNS. Tự chọn Main, Network hoặc Page, loại số liên kết ngoài khỏi đầu vào và tự lưu lịch sử. Các gói cũ chỉ dùng để [tái lập nghiên cứu](results/v32/baseline). |
 | [V3.1](docs/V31.md) | Mô hình 39 thuộc tính URL, kiểm tra ảnh hưởng của đường dẫn con và hiệu chỉnh ngưỡng |
